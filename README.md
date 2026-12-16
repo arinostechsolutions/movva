@@ -98,6 +98,8 @@ Uma pessoa identificada pode dar de 1 a 5 estrelas e escrever de 10 a 1.000 cara
 
 A carga de 15/12/2026 usa scripts/lagos-20261215.json e roda uma vez no projeto MOVVA. Para uma base PostgreSQL local vazia, execute npm run migrate com IMPORT_LAGOS=1. O histórico inclui divulgações sem confirmação, identificadas como tal. Os resumos recebidos são anônimos. O conteúdo original da planilha não é enviado no deploy.
 
+A carga da Zip Sports usa scripts/zip-20261216.json e scripts/zip.ts e também roda uma vez no projeto MOVVA. Se a prova já existir, completa só os campos vazios. A Corrida São Sebastião, sem data, entra em radar_sources para revisão.
+
 A simples instalação do site não ativa o serviço extra. Não execute npm run radar sem intenção de utilizar créditos.
 ## Transparência e atendimento
 

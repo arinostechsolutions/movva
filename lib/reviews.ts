@@ -89,7 +89,7 @@ export async function opinions(event: string, athlete: string | null) {
     await one(sql`select p.title,p.starts::date::text as day,p.info->'reports' reports,p.info->'summary' as summary,
     case when p.id=e.id then 'current' when e.info->'prior' ? p.starts::date::text then 'previous' else 'organizer' end as scope
     from radar_events e join radar_events p on p.id=e.id or
-      (lower(p.organizer)=lower(e.organizer) and e.organizer<>'' and p.starts<e.starts and p.starts>=e.starts-interval '24 months')
+      (lower(p.organizer)=lower(e.organizer) and e.organizer<>'' and p.starts<e.starts and p.starts<now() at time zone 'America/Sao_Paulo' and p.starts>=e.starts-interval '24 months')
     where e.id=${event} and jsonb_array_length(p.info->'reports')>0 and not coalesce((p.info->>'unconfirmed')::boolean,false)
     order by (p.id=e.id) desc, coalesce(e.info->'prior' ? p.starts::date::text,false) desc,p.starts desc limit 1`);
   return { reviews, stats, feedback, history, evidence };
