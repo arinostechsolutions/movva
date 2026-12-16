@@ -7,10 +7,11 @@ import {
   MapPin,
   Star,
   Search,
+  UsersRound,
 } from "lucide-react";
 import { api, fmt, EventItem } from "../lib/shared";
 import { clockRJ, cost, stage, Opinion, Race } from "../lib/races";
-import Feedback, { type Evidence } from "./Feedback";
+import Feedback, { Topics, type Evidence } from "./Feedback";
 
 function useClock() {
   const [now, tick] = useState(clockRJ());
@@ -38,7 +39,13 @@ const normalize = (s: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-export function Events({ open }: { open: (e: Race) => void }) {
+export function Events({
+  open,
+  clubs = [],
+}: {
+  clubs?: import("../lib/shared").Data["clubs"];
+  open: (e: Race) => void;
+}) {
   const [races, set] = useState<Race[]>([]),
     [period, choose] = useState("Próximas"),
     [city, locate] = useState(""),
@@ -67,6 +74,17 @@ export function Events({ open }: { open: (e: Race) => void }) {
       window.removeEventListener("focus", refresh);
     };
   }, [now.slice(0, 10)]);
+  const [view, change] = useState("Eventos"),
+    [query, find] = useState("");
+  const groups = new Map<string, Race[]>();
+  for (const e of races) {
+    const key = e.organizer?.trim().toLowerCase();
+    if (!key || e.kind !== "Prova") continue;
+    groups.set(key, [...(groups.get(key) ?? []), e]);
+  }
+  const matches = [...groups]
+    .filter(([k]) => normalize(k).includes(normalize(query.trim())))
+    .sort(([a], [b]) => a.localeCompare(b, "pt"));
   const results = races.filter((e) => {
     const status = stage(e, now);
     return (
@@ -85,111 +103,211 @@ export function Events({ open }: { open: (e: Race) => void }) {
   if (period === "Histórico") results.reverse();
   return (
     <section className="catalog">
-      <h1 className="intro">Eventos</h1>
-      <p className="eventNotice">
-        Agenda independente. A MOVVA não organiza provas nem vende inscrições.{" "}
-        <a href="/termos#eventos" target="_blank" rel="noopener">
-          Saiba mais
-        </a>
-      </p>
-      <div className="tools">
-        <label className="search">
-          <Search />
+      <h1 className="intro">{view}</h1>
+      <div className="directories">
+        {["Eventos", "Organizadoras", "Equipes"]
+          .filter((x) => x !== view)
+          .map((x) => (
+            <button
+              key={x}
+              onClick={() => {
+                change(x);
+                find("");
+              }}
+            >
+              {x} ↗
+            </button>
+          ))}
+      </div>
+      {view === "Equipes" ? (
+        <div className="clubGrid">
+          {clubs.map((c) => (
+            <a
+              href={c.url}
+              key={c.city + c.name}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <UsersRound />
+              <div>
+                <span>{c.city}</span>
+                <b>{c.name}</b>
+                <p>{c.note}</p>
+              </div>
+              <ArrowUpRight aria-label="Abrir fonte" />
+            </a>
+          ))}
+        </div>
+      ) : view === "Organizadoras" ? (
+        <div className="orgList">
           <input
             type="search"
-            aria-label="Buscar eventos"
-            placeholder="Prova, treino, local ou grupo"
-            value={term}
-            onChange={(e) => search(e.target.value)}
+            aria-label="Buscar organizadora"
+            placeholder="Organizadora ou assessoria"
+            value={query}
+            onChange={(e) => find(e.target.value)}
           />
-        </label>
-        <select
-          aria-label="Cidade dos eventos"
-          value={city}
-          onChange={(e) => locate(e.target.value)}
-        >
-          <option value="">Todas as cidades</option>
-          {[...new Set(races.map((r) => r.city))].sort().map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Preço"
-          value={price}
-          onChange={(e) => pick(e.target.value)}
-        >
-          <option value="">Todos os preços</option>
-          <option value="free">Gratuitos</option>
-          <option value="paid">Pagos</option>
-        </select>
-      </div>
-      <div className="periods">
-        {["Próximas", "Inscrições abertas", "Histórico"].map((s) => (
-          <button aria-pressed={period === s} key={s} onClick={() => choose(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      {msg === undefined ? (
-        <Loader size="section" label="Buscando provas" />
-      ) : msg ? (
-        <p role="status">{msg}</p>
-      ) : !results.length ? (
-        <p className="panel">Nenhum evento encontrado nesta seleção.</p>
-      ) : (
-        <div className="raceGrid">
-          {results.map((e) => {
-            const status = stage(e, now);
+          {msg || (!matches.length && "Nenhuma organizadora encontrada.")}
+          {matches.map(([key, list]) => {
+            const profile = list.find((e) => e.info?.profile)?.info?.profile;
             return (
-              <button key={e.id} className="raceCard" onClick={() => open(e)}>
-                <span className="raceDate">
-                  <strong>{e.starts.slice(8, 10)}</strong>
-                  {fmt(e.starts, { month: "short" })}
-                  <span>{e.starts.slice(0, 4)}</span>
-                </span>
-                <span className="raceInfo">
-                  <span className="badges">
-                    <small
-                      className={
-                        status === "Inscrições abertas" ? "openBadge" : ""
-                      }
-                    >
-                      {e.info?.unconfirmed
-                        ? "Só divulgação"
-                        : e.kind === "Treino" && status === "A confirmar"
-                          ? "Treino"
-                          : status}
-                    </small>
-                  </span>
-                  <b>{e.title}</b>
-                  <span className="meta">
-                    {!e.info?.proof && (
-                      <>
-                        <Clock3 />
-                        {e.info?.unknown
-                          ? "Hora a confirmar"
-                          : e.starts.slice(11)}
-                      </>
-                    )}
-                    <MapPin />
-                    {e.city}
-                  </span>
-                  <span className="venue">{e.info?.distance || e.place}</span>
-                  {!e.info?.proof && (
-                    <span className="raceCost">{cost(e.price)}</span>
-                  )}
-                  {e.kind === "Prova" &&
-                    status === "Realizado" &&
-                    !e.info?.unconfirmed && (
-                      <Score score={e.score} votes={e.votes} />
-                    )}
-                </span>
-                <ChevronRight />
-              </button>
+              <details key={key}>
+                <summary>
+                  {list[0].organizer} · {list.length}{" "}
+                  {list.length === 1 ? "prova" : "provas"}
+                </summary>
+                {profile?.about && <p>{profile.about}</p>}
+                {profile?.url && (
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Fonte oficial ↗
+                  </a>
+                )}
+                {list.some((e) => e.topics?.length) && (
+                  <>
+                    <p className="fine">
+                      Temas citados por participantes nas provas abaixo
+                    </p>
+                    <Topics items={list.flatMap((e) => e.topics ?? [])} />
+                  </>
+                )}
+                {list
+                  .slice()
+                  .reverse()
+                  .map((e) => (
+                    <button key={e.id} onClick={() => open(e)}>
+                      {e.title}
+                      <small>
+                        {fmt(e.starts, { dateStyle: "short" })} · {e.city}
+                      </small>
+                    </button>
+                  ))}
+              </details>
             );
           })}
         </div>
-      )}
+      ) : (
+        <>
+          <p className="eventNotice">
+            Agenda independente. A MOVVA não organiza provas nem vende
+            inscrições.{" "}
+            <a href="/termos#eventos" target="_blank" rel="noopener">
+              Saiba mais
+            </a>
+          </p>
+          <div className="tools">
+            <label className="search">
+              <Search />
+              <input
+                type="search"
+                aria-label="Buscar eventos"
+                placeholder="Prova, treino, local ou grupo"
+                value={term}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <select
+              aria-label="Cidade dos eventos"
+              value={city}
+              onChange={(e) => locate(e.target.value)}
+            >
+              <option value="">Todas as cidades</option>
+              {[...new Set(races.map((r) => r.city))].sort().map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Preço"
+              value={price}
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">Todos os preços</option>
+              <option value="free">Gratuitos</option>
+              <option value="paid">Pagos</option>
+            </select>
+          </div>
+          <div className="periods">
+            {["Próximas", "Inscrições abertas", "Histórico"].map((s) => (
+              <button
+                aria-pressed={period === s}
+                key={s}
+                onClick={() => choose(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          {msg === undefined ? (
+            <Loader size="section" label="Buscando provas" />
+          ) : msg ? (
+            <p role="status">{msg}</p>
+          ) : !results.length ? (
+            <p className="panel">Nenhum evento encontrado nesta seleção.</p>
+          ) : (
+            <div className="raceGrid">
+              {results.map((e) => {
+                const status = stage(e, now);
+                return (
+                  <button
+                    key={e.id}
+                    className="raceCard"
+                    onClick={() => open(e)}
+                  >
+                    <span className="raceDate">
+                      <strong>{e.starts.slice(8, 10)}</strong>
+                      {fmt(e.starts, { month: "short" })}
+                      <span>{e.starts.slice(0, 4)}</span>
+                    </span>
+                    <span className="raceInfo">
+                      <span className="badges">
+                        <small
+                          className={
+                            status === "Inscrições abertas" ? "openBadge" : ""
+                          }
+                        >
+                          {e.info?.unconfirmed
+                            ? "Só divulgação"
+                            : e.kind === "Treino" && status === "A confirmar"
+                              ? "Treino"
+                              : status}
+                        </small>
+                      </span>
+                      <b>{e.title}</b>
+                      <span className="meta">
+                        {!e.info?.proof && (
+                          <>
+                            <Clock3 />
+                            {e.info?.unknown
+                              ? "Hora a confirmar"
+                              : e.starts.slice(11)}
+                          </>
+                        )}
+                        <MapPin />
+                        {e.city}
+                      </span>
+                      <span className="venue">
+                        {e.info?.distance || e.place}
+                      </span>
+                      {!e.info?.proof && (
+                        <span className="raceCost">{cost(e.price)}</span>
+                      )}
+                      {e.kind === "Prova" &&
+                        status === "Realizado" &&
+                        !e.info?.unconfirmed && (
+                          <Score score={e.score} votes={e.votes} />
+                        )}
+                    </span>
+                    <ChevronRight />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}{" "}
     </section>
   );
 }
@@ -299,79 +417,83 @@ export function RaceDetails({
                   Entrar para avaliar
                 </button>
               ) : !own || own.status === "rejected" ? (
-                <form
-                  onSubmit={async (ev) => {
-                    ev.preventDefault();
-                    const fields = new FormData(ev.currentTarget);
-                    wait(true);
-                    say("");
-                    try {
-                      await api("rate", {
-                        event: e.id,
-                        stars,
-                        comment: fields.get("comment"),
-                        participated: fields.has("participated"),
-                      });
-                      await load();
-                    } catch (err: any) {
-                      say(err.message);
-                    } finally {
-                      wait(false);
-                    }
-                  }}
-                >
-                  {own && (
-                    <p>
-                      Sua avaliação não foi publicada. Revise o texto e envie
-                      novamente.
-                    </p>
-                  )}
-                  <b>Como foi correr aqui?</b>
-                  <div
-                    className="stars"
-                    role="group"
-                    aria-label="Nota da prova"
+                <details>
+                  <summary>Avaliar prova</summary>
+                  <form
+                    onSubmit={async (ev) => {
+                      ev.preventDefault();
+                      const fields = new FormData(ev.currentTarget);
+                      wait(true);
+                      say("");
+                      try {
+                        await api("rate", {
+                          event: e.id,
+                          stars,
+                          comment: fields.get("comment"),
+                          participated: fields.has("participated"),
+                        });
+                        await load();
+                      } catch (err: any) {
+                        say(err.message);
+                      } finally {
+                        wait(false);
+                      }
+                    }}
                   >
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={stars === n}
-                        aria-label={n + (n === 1 ? " estrela" : " estrelas")}
-                        onClick={() => rate(n)}
-                      >
-                        <Star fill={n <= stars ? "currentColor" : "none"} />
-                      </button>
-                    ))}
-                  </div>
-                  <label>
-                    Seu comentário
-                    <textarea
-                      name="comment"
-                      required
-                      minLength={10}
-                      maxLength={1000}
-                      defaultValue={own?.comment}
-                      rows={4}
-                      placeholder="O que funcionou? O que poderia melhorar?"
-                    />
-                  </label>
-                  <p className="fine">
-                    Descreva sua experiência sem ataques ou dados pessoais. Seu
-                    apelido, nota e comentário serão públicos após revisão.
-                  </p>
-                  <label>
-                    <input type="checkbox" name="participated" required />{" "}
-                    Participei desta edição.
-                  </label>
-                  <button className="cta" disabled={busy || !stars}>
-                    {busy ? (
-                      <Loader size="inline" label="Enviando avaliação" />
-                    ) : (
-                      "Enviar avaliação"
+                    {own && (
+                      <p>
+                        Sua avaliação não foi publicada. Revise o texto e envie
+                        novamente.
+                      </p>
                     )}
-                  </button>
-                </form>
+                    <b>Como foi correr aqui?</b>
+                    <div
+                      className="stars"
+                      role="group"
+                      aria-label="Nota da prova"
+                    >
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          aria-pressed={stars === n}
+                          aria-label={n + (n === 1 ? " estrela" : " estrelas")}
+                          onClick={() => rate(n)}
+                        >
+                          <Star fill={n <= stars ? "currentColor" : "none"} />
+                        </button>
+                      ))}
+                    </div>
+                    <label>
+                      Seu comentário
+                      <textarea
+                        name="comment"
+                        required
+                        minLength={10}
+                        maxLength={1000}
+                        defaultValue={own?.comment}
+                        rows={4}
+                        placeholder="O que funcionou? O que poderia melhorar?"
+                      />
+                    </label>
+                    <p className="fine">
+                      Descreva sua experiência sem ataques ou dados pessoais.
+                      Seu apelido, nota e comentário serão públicos após
+                      revisão.
+                    </p>
+                    <label>
+                      <input type="checkbox" name="participated" required />{" "}
+                      Participei desta edição.
+                    </label>
+                    <button className="cta" disabled={busy || !stars}>
+                      {busy ? (
+                        <Loader size="inline" label="Enviando avaliação" />
+                      ) : (
+                        "Enviar avaliação"
+                      )}
+                    </button>
+                  </form>
+                </details>
               ) : own.status === "pending" ? (
                 <p role="status">
                   Sua avaliação aguarda revisão. A nota ainda não entrou na
@@ -394,24 +516,29 @@ export function RaceDetails({
                 ))}
               </details>
             )}
-            {detail.reviews
-              .filter((r) => r.status === "approved")
-              .map((r) => (
-                <article key={r.id}>
-                  <b>
-                    {r.name}
-                    {r.mine ? " (você)" : ""}
-                  </b>{" "}
-                  · {r.posted}
-                  <div
-                    className="score"
-                    aria-label={r.stars + " de 5 estrelas"}
-                  >
-                    {"★".repeat(r.stars) + "☆".repeat(5 - r.stars)}
-                  </div>
-                  <p>{r.comment}</p>
-                </article>
-              ))}
+            {detail.reviews.some((r) => r.status === "approved") && (
+              <details>
+                <summary>Comentários dos atletas</summary>
+                {detail.reviews
+                  .filter((r) => r.status === "approved")
+                  .map((r) => (
+                    <article key={r.id}>
+                      <b>
+                        {r.name}
+                        {r.mine ? " (você)" : ""}
+                      </b>{" "}
+                      · {r.posted}
+                      <div
+                        className="score"
+                        aria-label={r.stars + " de 5 estrelas"}
+                      >
+                        {"★".repeat(r.stars) + "☆".repeat(5 - r.stars)}
+                      </div>
+                      <p>{r.comment}</p>
+                    </article>
+                  ))}
+              </details>
+            )}{" "}
           </>
         )}
         {msg && <p role="alert">{msg}</p>}

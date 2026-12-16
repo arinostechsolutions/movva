@@ -46,7 +46,11 @@ export type RaceFields = {
   checked: string;
   sample: boolean;
 };
-export type Race = EventItem & { score: number | null; votes: number };
+export type Race = EventItem & {
+  topics?: { type: string; topic: string }[] | null;
+  score: number | null;
+  votes: number;
+};
 export type Opinion = {
   id: string;
   name: string;

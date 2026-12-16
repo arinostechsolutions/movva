@@ -314,3 +314,44 @@
     padding: 35px 16px;
   }
 }
+.directories {
+  display: flex;
+  gap: 22px;
+  margin: 0 0 18px;
+}
+.directories button,
+.orgList button {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  padding: 10px 0;
+  text-align: left;
+}
+.directories button {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.orgList details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.orgList summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.orgList button,
+.orgList small {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.orgList small {
+  opacity: 0.7;
+}
+.reportLine strong {
+  color: var(--lime);
+  margin-right: 6px;
+}
+.reportLine + .reportLine strong {
+  color: #ffc987;
+}

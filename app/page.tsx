@@ -10,7 +10,7 @@ import Account from "./Account";
 import Feedback from "./Feedback";
 import RaceInfo from "./RaceInfo";
 import { useState, useEffect, useRef } from "react";
-import { UsersRound } from "lucide-react";
+
 import { cost } from "../lib/races";
 import {
   MapPin,
@@ -217,15 +217,6 @@ export default function Home() {
     window.scrollTo(0, 0);
   }
   const master = data?.partners.find((p) => p.master);
-  const clubs =
-    data?.clubs?.filter(
-      (c) =>
-        (filter === "Todas as cidades" || filter === c.city) &&
-        (sport === "Modalidades" ||
-          sport === "Corrida" ||
-          (sport === "Minhas modalidades" &&
-            data.profile?.activities.includes("Corrida"))),
-    ) ?? [];
   const events = data?.events.filter(
     (e) =>
       (filter === "Todas as cidades" || e.city === filter) &&
@@ -291,7 +282,7 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events open={show} />
+              <Events clubs={data.clubs} open={show} />
             ) : tab === 0 ? (
               <>
                 <div className="spread intro">
@@ -323,7 +314,7 @@ export default function Home() {
                           "Todas as cidades",
                           ...new Set([
                             ...cities,
-                            ...(data.clubs ?? []).map((c) => c.city),
+
                             ...data.events.map((e) => e.city),
                           ]),
                         ]}
@@ -394,31 +385,6 @@ export default function Home() {
                     )}
                   </div>
                 </section>
-                {clubs.length > 0 && (
-                  <section className="runClubs">
-                    <div className="agenda">
-                      <h2>Grupos de corrida</h2>
-                    </div>
-                    <div className="clubGrid">
-                      {clubs.map((c) => (
-                        <a
-                          href={c.url}
-                          key={c.city + c.name}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <UsersRound />
-                          <div>
-                            <span>{c.city}</span>
-                            <b>{c.name}</b>
-                            <p>{c.note}</p>
-                          </div>
-                          <ArrowUpRight aria-label="Abrir fonte" />
-                        </a>
-                      ))}
-                    </div>
-                  </section>
-                )}
               </>
             ) : (
               <Challenges

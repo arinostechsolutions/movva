@@ -18,7 +18,15 @@ async function main() {
         await tx`insert into radar_imports(batch) values('lagos-20261215') on conflict do nothing returning batch`;
       const reportsPatch =
         await tx`insert into radar_imports(batch) values('lagos-whatsapp-v1') on conflict do nothing returning batch`;
-      if (!batch.length && !reportsPatch.length) return;
+      const link = async () => {
+        const applied =
+          await tx`insert into radar_imports(batch) values('org-saquarema-2025-v1') on conflict do nothing returning batch`;
+        if (applied.length)
+          await tx`update radar_events set organizer='Prefeitura de Saquarema',
+          info=coalesce(info,'{}'::jsonb) || '{"profile":{"name":"Prefeitura de Saquarema","about":"Realização da Servidores Run 2025 em parceria com o CREF.","url":"https://www.saquarema.rj.gov.br/saquarema-promove-corrida-voltada-a-servidores-municipais-em-outubro/"}}'::jsonb
+          where title='Servidores Run' and city='Saquarema' and starts::date='2025-10-05' and organizer='' and coalesce(info->>'profile','')=''`;
+      };
+      if (!batch.length && !reportsPatch.length) return link();
       const records = JSON.parse(
         readFileSync("scripts/lagos-20261215.json", "utf8"),
       );
@@ -34,6 +42,7 @@ async function main() {
         await tx`insert into radar_events(title,city,sport,kind,organizer,starts,place,details,registration,price,website,checked,info)
         values (${r.title},${r.city},${r.sport},'Prova',${r.organizer},${r.starts},${r.place},${r.details},${r.registration},${r.price},${r.website},'2026-12-15',${tx.json(r.info)})`;
       }
+      await link();
     });
   } finally {
     await db.end();

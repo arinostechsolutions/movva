@@ -57,6 +57,8 @@ export function datesOk(e: EventInput) {
 }
 export async function catalog() {
   return q(sql`select e.id,e.title,e.place,e.city,e.sport,e.kind,e.organizer,e.details,e.price,e.website,e.registration,e.opens,e.closes,e.ends,e.sample,e.checked::text as checked,e.info-'reports'-'summary' as info,
+ case when not coalesce((e.info->>'unconfirmed')::boolean,false) then
+ (select jsonb_agg(jsonb_build_object('type',x->>'type','topic',x->>'topic')) from jsonb_array_elements(e.info->'reports') x where x->>'type' in ('Positivo','Negativo')) end as topics,
  to_char(e.starts,'YYYY-MM-DD"T"HH24:MI') as starts,round(avg(r.stars),1)::float score,count(r.id)::int votes
  from radar_events e left join event_reviews r on e.id=r.event_id and r.status='approved'
  where e.kind in ('Prova','Treino') group by e.id order by e.starts`);

@@ -14,6 +14,32 @@ export type Evidence = {
   }[];
   summary?: string;
 };
+export function Topics({
+  items,
+}: {
+  items: { type: string; topic: string }[];
+}) {
+  return (
+    <>
+      {["Positivo", "Negativo"].map((type, i) => {
+        const names = [
+          ...new Set(
+            items
+              .filter((r) => r.type === type)
+              .map((r) => r.topic)
+              .filter(Boolean),
+          ),
+        ];
+        return names.length ? (
+          <p key={type} className="reportLine">
+            <strong>{i ? "Atenção" : "Elogios"}</strong>{" "}
+            {names.slice(0, 3).join(" · ")}
+          </p>
+        ) : null;
+      })}
+    </>
+  );
+}
 export default function Feedback({
   event,
   evidence,
@@ -29,6 +55,7 @@ export default function Feedback({
     event.starts.slice(0, 10),
   );
   const items = evidence?.reports ?? [];
+  if (!items.length && !text && !evidence?.summary) return null;
   const highlights = ["Positivo", "Negativo"]
     .map((t) => items.find((r) => r.type === t)?.text)
     .filter(Boolean)
@@ -36,7 +63,7 @@ export default function Feedback({
   const note = evidence?.summary || highlights || items[0]?.text;
   return (
     <section className="feedback">
-      <h3>O que as pessoas acham desse evento?</h3>
+      <h3>Relatos de participantes</h3>
       {note && evidence && (
         <>
           {evidence.scope !== "current" && (
@@ -47,9 +74,13 @@ export default function Feedback({
               · {evidence.title} ({evidence.day.slice(0, 4)})
             </p>
           )}
-          <p className="takeaway">{note}</p>
+          <Topics items={items} />
+          {!items.some((r) => ["Positivo", "Negativo"].includes(r.type)) && (
+            <p className="takeaway">{note}</p>
+          )}
           <details>
-            <summary>Ver relatos e fontes</summary>
+            <summary>Ver resumo e fontes</summary>
+            <p>{note}</p>
             <p>
               Síntese de relatos reunidos em 15/12/2026. Vários pontos podem vir
               da mesma pessoa. Esses relatos não entram na nota.
@@ -80,9 +111,10 @@ export default function Feedback({
       )}
       {text ? (
         <>
-          <p className="takeaway">{text}</p>
+          {!note && <p className="takeaway">{text}</p>}
           <details>
             <summary>Ver fontes e detalhes</summary>
+            {note && <p>{text}</p>}
             {selected.map((p) => (
               <article key={p.id}>
                 <b>{p.edition}</b> · {fmt(p.day, { dateStyle: "short" })}
