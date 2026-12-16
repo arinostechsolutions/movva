@@ -2,6 +2,7 @@
 import type { WeatherData } from "../lib/weather";
 import Loader from "./Loader";
 import PullRefresh, { onPullRefresh } from "./PullRefresh";
+import UpdateCheck from "./UpdateCheck";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -291,6 +292,7 @@ export default function Home() {
       </header>
       <main className="wrap">
         <PullRefresh />
+        <UpdateCheck />
         {!data ? (
           <section className="panel" role="alert">
             <p>{message}</p>
