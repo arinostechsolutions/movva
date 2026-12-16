@@ -314,39 +314,101 @@
     padding: 35px 16px;
   }
 }
+
 .directories {
   display: flex;
-  gap: 22px;
-  margin: 0 0 18px;
-}
-.directories button,
-.orgList button {
-  background: none;
-  border: 0;
-  color: var(--ink);
-  padding: 10px 0;
-  text-align: left;
+  gap: 3px;
+  background: var(--panel);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 0 0 20px;
+  max-width: 500px;
 }
 .directories button {
+  flex: 1 0 auto;
+  border: none;
+  padding: 11px 4px;
+  border-radius: 12px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  font-weight: 750;
+  color: var(--muted);
+  background: none;
+}
+.directories button[aria-pressed="true"] {
+  color: var(--lime);
+  background: #292929;
+}
+.orgPage {
+  max-width: 760px;
+  margin: auto;
+  padding: 54px 20px 90px;
+  overflow-wrap: anywhere;
+}
+.orgPage h1 {
+  font-size: clamp(34px, 7vw, 60px);
+  margin: 32px 0 12px;
+  line-height: 1.16;
+}
+.orgPage section {
+  background: var(--panel);
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  margin-top: 18px;
+}
+.orgPage h2 {
+  font-size: 24px;
+  margin: 0 0 15px;
+}
+.orgPage p,
+.orgRow em,
+.orgRow small {
+  color: var(--muted);
   font-size: 14px;
-  opacity: 0.8;
+  line-height: 1.55;
 }
-.orgList details {
-  border-bottom: 1px solid var(--line);
-  padding: 16px 0;
-}
-.orgList summary {
-  font-weight: 700;
+.orgPage summary,
+.orgLink,
+.orgRating {
+  color: var(--lime);
+  font-weight: 750;
   cursor: pointer;
 }
-.orgList button,
-.orgList small {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
+.orgRating,
+.orgRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
-.orgList small {
-  opacity: 0.7;
+.orgRow {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 17px 0;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.orgRow em {
+  flex: none;
+  font-style: normal;
+}
+.orgRow small {
+  display: block;
+  background: none;
+  padding: 0;
+}
+.orgRow:hover,
+.directories button:hover {
+  color: var(--lime);
+}
+.orgPage details,
+.orgPage article {
+  margin-top: 16px;
+}
+.orgList input {
+  width: 100%;
+  margin-bottom: 18px;
 }
 .reportLine strong {
   color: var(--lime);

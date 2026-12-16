@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { api, fmt, EventItem } from "../lib/shared";
 import { clockRJ, cost, stage, Opinion, Race } from "../lib/races";
-import Feedback, { Topics, type Evidence } from "./Feedback";
+import Feedback, { type Evidence } from "./Feedback";
 
+const orgLink = (name: string) =>
+  "/organizadora?nome=" + encodeURIComponent(name.trim());
 function useClock() {
   const [now, tick] = useState(clockRJ());
   useEffect(() => {
@@ -55,11 +57,20 @@ export function Events({
   const now = useClock();
   useEffect(() => {
     let live = true;
+    const params = new URLSearchParams(location.search);
+    if (params.has("organizadoras")) change("Organizadoras");
     function refresh() {
       api("catalog")
         .then((data) => {
           if (live) {
             set(data);
+            const id = new URLSearchParams(location.search).get("prova");
+            if (id) {
+              const race = data.find((r: Race) => r.id === id);
+              history.replaceState(null, "", "/?organizadoras");
+              change("Organizadoras");
+              if (race) open(race);
+            }
             say("");
           }
         })
@@ -103,21 +114,13 @@ export function Events({
   if (period === "Histórico") results.reverse();
   return (
     <section className="catalog">
-      <h1 className="intro">{view}</h1>
-      <div className="directories">
-        {["Eventos", "Organizadoras", "Equipes"]
-          .filter((x) => x !== view)
-          .map((x) => (
-            <button
-              key={x}
-              onClick={() => {
-                change(x);
-                find("");
-              }}
-            >
-              {x} ↗
-            </button>
-          ))}
+      <h1 className="intro">Eventos</h1>
+      <div className="directories" role="group" aria-label="Explorar eventos">
+        {["Eventos", "Organizadoras", "Equipes"].map((x) => (
+          <button key={x} aria-pressed={x === view} onClick={() => change(x)}>
+            {x === "Eventos" ? "Agenda" : x}
+          </button>
+        ))}
       </div>
       {view === "Equipes" ? (
         <div className="clubGrid">
@@ -148,46 +151,14 @@ export function Events({
             onChange={(e) => find(e.target.value)}
           />
           {msg || (!matches.length && "Nenhuma organizadora encontrada.")}
-          {matches.map(([key, list]) => {
-            const profile = list.find((e) => e.info?.profile)?.info?.profile;
-            return (
-              <details key={key}>
-                <summary>
-                  {list[0].organizer} · {list.length}{" "}
-                  {list.length === 1 ? "prova" : "provas"}
-                </summary>
-                {profile?.about && <p>{profile.about}</p>}
-                {profile?.url && (
-                  <a
-                    href={profile.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Fonte oficial ↗
-                  </a>
-                )}
-                {list.some((e) => e.topics?.length) && (
-                  <>
-                    <p className="fine">
-                      Temas citados por participantes nas provas abaixo
-                    </p>
-                    <Topics items={list.flatMap((e) => e.topics ?? [])} />
-                  </>
-                )}
-                {list
-                  .slice()
-                  .reverse()
-                  .map((e) => (
-                    <button key={e.id} onClick={() => open(e)}>
-                      {e.title}
-                      <small>
-                        {fmt(e.starts, { dateStyle: "short" })} · {e.city}
-                      </small>
-                    </button>
-                  ))}
-              </details>
-            );
-          })}
+          {matches.map(([key, list]) => (
+            <a className="orgRow" key={key} href={orgLink(list[0].organizer)}>
+              <span>{list[0].organizer}</span>
+              <em>
+                {list.length} {list.length === 1 ? "prova" : "provas"}
+              </em>
+            </a>
+          ))}
         </div>
       ) : (
         <>
@@ -381,7 +352,14 @@ export function RaceDetails({
           <ArrowUpRight />
         </a>
       )}
-      {e.organizer && <p className="fine">Organização: {e.organizer}</p>}
+      {e.organizer && (
+        <p className="fine">
+          Organização:{" "}
+          <a className="orgLink" href={orgLink(e.organizer)}>
+            {e.organizer}
+          </a>
+        </p>
+      )}
       {detail && !e.info?.unconfirmed && (
         <Feedback
           event={{ ...e, feedback: detail.feedback }}

@@ -197,6 +197,11 @@ export default function Home() {
     timer.current = setTimeout(() => say(""), 5000);
   }
   useEffect(() => {
+    if (
+      new URLSearchParams(location.search).has("organizadoras") ||
+      new URLSearchParams(location.search).has("prova")
+    )
+      select(3);
     locate(localStorage.getItem("city") || cities[0]);
     load().catch((e) => say(e.message));
     if ("serviceWorker" in navigator) {
@@ -212,6 +217,8 @@ export default function Home() {
     return () => document.removeEventListener("visibilitychange", refresh);
   }, []);
   function go(i: number) {
+    if (location.search.includes("organizadoras"))
+      history.replaceState(null, "", "/");
     select(i);
     show(null);
     window.scrollTo(0, 0);
