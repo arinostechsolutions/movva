@@ -417,3 +417,44 @@
   margin-top: 10px;
   font-size: 13px;
 }
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.shareRow button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.shareRow svg {
+  width: 16px;
+  height: 16px;
+}
+.shareRow .fine {
+  flex-basis: 100%;
+  margin: 0;
+}
+.campaign.focused {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+.sharedChallenge {
+  max-width: 560px;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+.sharedBrand {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.sharedChallenge .inner {
+  display: grid;
+  gap: 12px;
+}
+.sharedChallenge .cta,
+.sharedChallenge .counter {
+  text-align: center;
+  text-decoration: none;
+}

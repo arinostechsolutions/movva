@@ -356,9 +356,16 @@ async function handle(b: any) {
 }
 export async function POST(req: Request) {
   try {
-    const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
+    // Main domain plus EXTRA_ORIGINS (comma-separated), e.g. the old Railway address,
+    // so PWAs installed from it keep working.
+    const allowed = [
+      process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin,
+      ...(process.env.EXTRA_ORIGINS || "").split(","),
+    ]
+      .filter((v): v is string => !!v)
+      .map((v) => new URL(v.trim()).origin);
     check(
-      (req.headers.get("origin") === new URL(origin).origin ||
+      (allowed.includes(req.headers.get("origin") || "") ||
         (process.env.NODE_ENV !== "production" &&
           /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(
             req.headers.get("origin") || "",

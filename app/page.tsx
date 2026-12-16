@@ -211,6 +211,7 @@ export default function Home() {
       new URLSearchParams(location.search).has("prova")
     )
       select(3);
+    if (new URLSearchParams(location.search).has("desafio")) select(1);
     const saved = localStorage.getItem("city") || "";
     locate(isCity(saved) ? saved : cities[0]);
     load().catch((e) => say(e.message));

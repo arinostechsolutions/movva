@@ -49,6 +49,7 @@ A publicação inicial usou a CLI a partir da pasta local. Para atualizar, confi
 | ANTHROPIC_API_KEY | Chave Anthropic com acesso ao modelo |
 | ADMIN_PASSWORD | Senha longa e aleatória, exclusiva do painel |
 | NEXT_PUBLIC_APP_URL | Origem HTTPS final da MOVVA |
+| EXTRA_ORIGINS | Outras origens aceitas pela API, separadas por vírgula (ex.: o endereço antigo do Railway, para PWAs instalados por ele) |
 | WEATHERAPI_KEY | [WeatherAPI Free](https://www.weatherapi.com/signup), somente no serviço movva |
 | RESEND_API_KEY | Chave de envio do Resend, somente no serviço movva |
 | RESEND_FROM_EMAIL | Endereço sem nome de exibição em domínio verificado no Resend |

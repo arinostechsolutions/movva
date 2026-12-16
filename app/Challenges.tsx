@@ -1,6 +1,7 @@
 import { goals } from "../lib/goals";
 import Loader from "./Loader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ShareChallenge from "./ShareChallenge";
 import { clockRJ } from "../lib/races";
 import {
   Trophy,
@@ -25,6 +26,16 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
   const [busy, setBusy] = useState(""),
     [message, say] = useState("");
   const joined = data.slots.filter((s) => s.code || s.ticket != null);
+  // Opened from a shared link (/?desafio=id): scroll to that card and highlight it.
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("desafio");
+    if (!id || club) return;
+    history.replaceState(null, "", "/");
+    const card = document.getElementById("desafio-" + id);
+    if (!card) return say("Este desafio não está mais disponível.");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("focused");
+  }, [club]);
   async function act(s: Slot, action: string) {
     if (
       action === "use" &&
@@ -104,7 +115,11 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
           const count = row?.count ?? 0,
             complete = count >= g.goal;
           return (
-            <article className="campaign personal" key={g.id}>
+            <article
+              className="campaign personal"
+              key={g.id}
+              id={"desafio-" + g.id}
+            >
               {!club && (
                 <div className="cover">
                   <div className={"art " + g.art} />
@@ -170,6 +185,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                     <ChevronRight />
                   </button>
                 )}
+                {!club && <ShareChallenge id={g.id} title={g.title} />}
               </div>
             </article>
           );
@@ -183,7 +199,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
             (!!s.outcome ||
               (!!s.giveaway?.deadline && clockRJ() >= s.giveaway.deadline));
           return (
-            <article className="campaign" key={s.id}>
+            <article className="campaign" key={s.id} id={"desafio-" + s.id}>
               {!club && (
                 <div className={"cover cover" + (i % 4)}>
                   {s.banner ? (
@@ -310,6 +326,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                     </button>
                   )
                 )}
+                {!club && <ShareChallenge id={s.id} title={s.title} />}
               </div>
             </article>
           );
