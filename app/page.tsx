@@ -1,6 +1,7 @@
 "use client";
 import type { WeatherData } from "../lib/weather";
 import Loader from "./Loader";
+import PullRefresh, { onPullRefresh } from "./PullRefresh";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -73,7 +74,7 @@ function Weather({ city }: { city: string }) {
   useEffect(() => {
     let live = true;
     function refresh() {
-      fetch("/api/weather?city=" + encodeURIComponent(city))
+      return fetch("/api/weather?city=" + encodeURIComponent(city))
         .then((r) => r.json())
         .then((v) => {
           if (live) set(v);
@@ -85,8 +86,10 @@ function Weather({ city }: { city: string }) {
     set(undefined);
     refresh();
     const t = setInterval(refresh, 900000);
+    const off = onPullRefresh(refresh);
     return () => {
       live = false;
+      off();
       clearInterval(t);
     };
   }, [city]);
@@ -213,8 +216,12 @@ export default function Home() {
     const refresh = () => {
       if (document.visibilityState === "visible") load().catch(() => {});
     };
+    const off = onPullRefresh(load);
     document.addEventListener("visibilitychange", refresh);
-    return () => document.removeEventListener("visibilitychange", refresh);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   function go(i: number) {
     if (location.search.includes("organizadoras"))
@@ -279,6 +286,7 @@ export default function Home() {
         </div>
       </header>
       <main className="wrap">
+        <PullRefresh />
         {!data ? (
           <section className="panel" role="alert">
             <p>{message}</p>

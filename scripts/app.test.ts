@@ -198,11 +198,32 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     assert.equal(result.status, status, action + " " + body.error);
     return body;
   }
-  assert.equal((await call("catalog")).length, 0);
+  const { catalogPage } = await import("../lib/reviews");
+  assert.equal((await catalogPage("upcoming")).items.length, 0);
+  await call("catalog", {}, 400);
   await call("merchantLogin", { sample: true }, 400);
   const { fixtures } = await import("./fixtures");
   await fixtures(q);
-  const catalog = await call("catalog");
+  const { GET } = await import("../app/api/events/route");
+  const first = await GET(new Request("http://localhost/api/events?scope=past"));
+  assert.match(first.headers.get("cache-control") || "", /public, max-age=60/);
+  const etag = first.headers.get("etag") || "";
+  const pastPage = await first.json();
+  assert.ok(pastPage.items.every((e: any) => e.starts <= today() + "T23:59"));
+  const again = await GET(
+    new Request("http://localhost/api/events?scope=past", {
+      headers: { "if-none-match": etag },
+    }),
+  );
+  assert.equal(again.status, 304);
+  assert.equal(
+    (await GET(new Request("http://localhost/api/events?scope=x"))).status,
+    400,
+  );
+  const catalog = [
+    ...(await catalogPage("upcoming")).items,
+    ...pastPage.items,
+  ];
   const past = catalog.find((e: any) => e.sample && e.price === 5500);
   const upcoming = catalog.find((e: any) => e.sample && e.price === 6500);
   const vote = {

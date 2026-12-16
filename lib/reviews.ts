@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
 import { check } from "./shared";
@@ -55,13 +55,50 @@ export function datesOk(e: EventInput) {
     (!e.opens || !e.closes || e.opens < e.closes)
   );
 }
-export async function catalog() {
+const nowRJ = sql`(now() at time zone 'America/Sao_Paulo')`;
+// Mirrors the "Realizado" rule of stage() in lib/races.ts.
+const finished = sql`(case when coalesce(e.ends,'')<>'' then e.ends<=to_char(${nowRJ},'YYYY-MM-DD"T"HH24:MI') else e.starts::date<${nowRJ}::date end)`;
+export const pageSize = 30;
+// Public catalog pages. Upcoming is bounded by time; history is paginated by (starts,id) keyset.
+export async function catalogPage(
+  scope: "upcoming" | "past",
+  cursor?: { starts: string; id: string },
+) {
+  if (scope === "upcoming")
+    return { items: await catalog(sql`not ${finished}`) };
+  const items = await catalog(
+    cursor
+      ? sql`${finished} and (e.starts,e.id)<(${cursor.starts}::timestamp,${cursor.id}::uuid)`
+      : finished,
+    sql`e.starts desc,e.id desc`,
+    pageSize + 1,
+  );
+  const more = items.length > pageSize;
+  if (more) items.pop();
+  const last = items.at(-1);
+  return {
+    items,
+    next: more && last ? last.starts + "|" + last.id : null,
+  };
+}
+export function catalogItem(id: string) {
+  return catalog(sql`e.id=${id}`).then((r) => r[0] ?? null);
+}
+export function organizers() {
+  return q(sql`select min(trim(organizer)) as name,count(*)::int as races from radar_events
+ where kind='Prova' and trim(organizer)<>'' group by lower(trim(organizer)) order by 1`);
+}
+async function catalog(
+  where: SQL = sql`true`,
+  order: SQL = sql`e.starts,e.id`,
+  limit = 2000,
+) {
   return q(sql`select e.id,e.title,e.place,e.city,e.sport,e.kind,e.organizer,e.details,e.price,e.website,e.registration,e.opens,e.closes,e.ends,e.sample,e.checked::text as checked,e.info-'reports'-'summary' as info,
  case when not coalesce((e.info->>'unconfirmed')::boolean,false) then
  (select jsonb_agg(jsonb_build_object('type',x->>'type','topic',x->>'topic')) from jsonb_array_elements(e.info->'reports') x where x->>'type' in ('Positivo','Negativo')) end as topics,
  to_char(e.starts,'YYYY-MM-DD"T"HH24:MI') as starts,round(avg(r.stars),1)::float score,count(r.id)::int votes
  from radar_events e left join event_reviews r on e.id=r.event_id and r.status='approved'
- where e.kind in ('Prova','Treino') group by e.id order by e.starts`);
+ where e.kind in ('Prova','Treino') and ${where} group by e.id order by ${order} limit ${limit}`);
 }
 export async function opinions(event: string, athlete: string | null) {
   const race = await one(

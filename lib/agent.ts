@@ -4,8 +4,14 @@ import { z } from "zod";
 import { topics, uniqueComments } from "./feedback";
 
 const list = <T extends z.ZodType>(item: T) =>
-  z.array(item).nullish().transform((v) => v ?? []);
-const text = z.string().nullish().transform((v) => v ?? "");
+  z
+    .array(item)
+    .nullish()
+    .transform((v) => v ?? []);
+const text = z
+  .string()
+  .nullish()
+  .transform((v) => v ?? "");
 export const agentOutput = z.object({
   run_date: text,
   events: list(
@@ -28,9 +34,7 @@ export const agentOutput = z.object({
       edition: text,
       day: text,
       url: text,
-      comments: list(
-        z.object({ text: z.string(), topics: list(z.number()) }),
-      ),
+      comments: list(z.object({ text: z.string(), topics: list(z.number()) })),
       flagged: list(z.string()),
     }),
   ),

@@ -1,4 +1,5 @@
 import Loader from "./Loader";
+import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -36,6 +37,36 @@ function Score({ votes, score }: { votes: number; score: number | null }) {
     </span>
   );
 }
+const EVENTS = "/api/events",
+  UPCOMING = EVENTS + "?scope=upcoming",
+  PAGE = 20,
+  MAX_AGE = 5 * 60_000;
+// Last copy of a public list saved on the device, so reopening the app needs no request.
+function cached<T = unknown>(url: string): { at: number; body: T } | null {
+  try {
+    return JSON.parse(localStorage.getItem("movva:" + url) || "null");
+  } catch {
+    return null;
+  }
+}
+async function getJSON<T>(
+  url: string,
+  save = false,
+  reload = false,
+): Promise<T> {
+  // reload skips the browser HTTP cache (pull to refresh); the server cache still applies.
+  const res = await fetch(url, reload ? { cache: "no-cache" } : undefined);
+  const body = await res.json();
+  if (!res.ok) throw Error(body.error || "Tente novamente");
+  if (save)
+    try {
+      localStorage.setItem(
+        "movva:" + url,
+        JSON.stringify({ at: Date.now(), body }),
+      );
+    } catch {}
+  return body;
+}
 const normalize = (s: string) =>
   s
     .normalize("NFD")
@@ -48,7 +79,10 @@ export function Events({
   clubs?: import("../lib/shared").Data["clubs"];
   open: (e: Race) => void;
 }) {
-  const [races, set] = useState<Race[]>([]),
+  const [upcoming, set] = useState<Race[]>([]),
+    [past, setPast] = useState<{ items: Race[]; next: string | null }>(),
+    [orgs, setOrgs] = useState<{ name: string; races: number }[]>(),
+    [shown, show] = useState(PAGE),
     [period, choose] = useState("Próximas"),
     [city, locate] = useState(""),
     [price, pick] = useState(""),
@@ -59,43 +93,86 @@ export function Events({
     let live = true;
     const params = new URLSearchParams(location.search);
     if (params.has("organizadoras")) change("Organizadoras");
-    function refresh() {
-      api("catalog")
+    // Shows the copy saved on the phone and only asks the server when it is older than MAX_AGE.
+    function refresh(force = false) {
+      const saved = cached(UPCOMING);
+      if (!force && saved && Date.now() - saved.at < MAX_AGE)
+        return Promise.resolve();
+      return getJSON<{ items: Race[] }>(UPCOMING, true, force)
         .then((data) => {
           if (live) {
-            set(data);
-            const id = new URLSearchParams(location.search).get("prova");
-            if (id) {
-              const race = data.find((r: Race) => r.id === id);
-              history.replaceState(null, "", "/?organizadoras");
-              change("Organizadoras");
-              if (race) open(race);
-            }
+            set(data.items);
             say("");
           }
         })
         .catch((e) => {
-          if (live) say(e.message);
+          if (live && !cached(UPCOMING)) say(e.message);
         });
     }
+    const saved = cached<{ items: Race[] }>(UPCOMING);
+    if (saved) {
+      set(saved.body.items);
+      say("");
+    }
     refresh();
-    window.addEventListener("focus", refresh);
+    const id = params.get("prova");
+    if (id)
+      getJSON<{ item: Race | null }>(EVENTS + "?scope=item&id=" + id)
+        .then(({ item }) => {
+          history.replaceState(null, "", "/?organizadoras");
+          change("Organizadoras");
+          if (live && item) open(item);
+        })
+        .catch(() => {});
+    const onFocus = () => refresh();
+    window.addEventListener("focus", onFocus);
+    const off = onPullRefresh(() => {
+      setPast(undefined);
+      setOrgs(undefined);
+      return refresh(true);
+    });
     return () => {
       live = false;
-      window.removeEventListener("focus", refresh);
+      off();
+      window.removeEventListener("focus", onFocus);
     };
   }, [now.slice(0, 10)]);
   const [view, change] = useState("Eventos"),
     [query, find] = useState("");
-  const groups = new Map<string, Race[]>();
-  for (const e of races) {
-    const key = e.organizer?.trim().toLowerCase();
-    if (!key || e.kind !== "Prova") continue;
-    groups.set(key, [...(groups.get(key) ?? []), e]);
+  useEffect(() => {
+    if (view === "Organizadoras" && !orgs)
+      getJSON<{ items: { name: string; races: number }[] }>(
+        EVENTS + "?scope=organizers",
+      )
+        .then((d) => setOrgs(d.items))
+        .catch((e) => say(e.message));
+  }, [view, orgs]);
+  function loadPast() {
+    getJSON<{ items: Race[]; next: string | null }>(
+      EVENTS +
+        "?scope=past" +
+        (past?.next ? "&cursor=" + encodeURIComponent(past.next) : ""),
+    )
+      .then((d) =>
+        setPast({ items: [...(past?.items ?? []), ...d.items], next: d.next }),
+      )
+      .catch((e) => say(e.message));
   }
-  const matches = [...groups]
-    .filter(([k]) => normalize(k).includes(normalize(query.trim())))
-    .sort(([a], [b]) => a.localeCompare(b, "pt"));
+  useEffect(() => show(PAGE), [period, city, price, term]);
+  useEffect(() => {
+    if (period === "Histórico" && !past) loadPast();
+  }, [period, past]);
+  // Events that finished after the upcoming list was saved show up in the history too.
+  const races =
+    period === "Histórico"
+      ? [
+          ...upcoming.filter((e) => !past?.items.some((p) => p.id === e.id)),
+          ...(past?.items ?? []),
+        ]
+      : upcoming;
+  const matches = (orgs ?? [])
+    .filter((o) => normalize(o.name).includes(normalize(query.trim())))
+    .map((o) => [o.name.toLowerCase(), o] as const);
   const results = races.filter((e) => {
     const status = stage(e, now);
     return (
@@ -111,7 +188,8 @@ export function Events({
       ).includes(normalize(term.trim()))
     );
   });
-  if (period === "Histórico") results.reverse();
+  if (period === "Histórico")
+    results.sort((a, b) => b.starts.localeCompare(a.starts));
   return (
     <section className="catalog">
       <h1 className="intro">Eventos</h1>
@@ -150,12 +228,16 @@ export function Events({
             value={query}
             onChange={(e) => find(e.target.value)}
           />
-          {msg || (!matches.length && "Nenhuma organizadora encontrada.")}
-          {matches.map(([key, list]) => (
-            <a className="orgRow" key={key} href={orgLink(list[0].organizer)}>
-              <span>{list[0].organizer}</span>
+          {!orgs ? (
+            <Loader size="section" label="Buscando organizadoras" />
+          ) : (
+            msg || (!matches.length && "Nenhuma organizadora encontrada.")
+          )}
+          {matches.map(([key, o]) => (
+            <a className="orgRow" key={key} href={orgLink(o.name)}>
+              <span>{o.name}</span>
               <em>
-                {list.length} {list.length === 1 ? "prova" : "provas"}
+                {o.races} {o.races === 1 ? "prova" : "provas"}
               </em>
             </a>
           ))}
@@ -219,7 +301,7 @@ export function Events({
             <p className="panel">Nenhum evento encontrado nesta seleção.</p>
           ) : (
             <div className="raceGrid">
-              {results.map((e) => {
+              {results.slice(0, shown).map((e) => {
                 const status = stage(e, now);
                 return (
                   <button
@@ -276,6 +358,18 @@ export function Events({
                 );
               })}
             </div>
+          )}
+          {results.length > shown ? (
+            <button className="more" onClick={() => show(shown + PAGE)}>
+              Mostrar mais ({results.length - shown})
+            </button>
+          ) : (
+            period === "Histórico" &&
+            past?.next && (
+              <button className="more" onClick={loadPast}>
+                Carregar provas anteriores
+              </button>
+            )
           )}
         </>
       )}{" "}

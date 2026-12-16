@@ -1,6 +1,5 @@
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
-  catalog,
   moderation,
   opinions,
   eventInput,
@@ -101,7 +100,6 @@ async function handle(b: any) {
     );
     return { id: ticket.id };
   }
-  if (action === "catalog") return catalog();
   if (action.startsWith("merchant"))
     return merchantAction(action, b, admin, quota);
   const session = jar.get("athlete")?.value;

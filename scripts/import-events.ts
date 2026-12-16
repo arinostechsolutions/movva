@@ -46,7 +46,8 @@ async function main() {
   const db = postgres(url, { max: 1 });
   const day = today();
   try {
-    const existing = await db`select id,title,city,sport,place,kind,details,organizer,price,registration,website,opens,closes,ends,
+    const existing =
+      await db`select id,title,city,sport,place,kind,details,organizer,price,registration,website,opens,closes,ends,
       to_char(starts,'YYYY-MM-DD"T"HH24:MI') starts from radar_events`;
     const byLink = new Map(
       existing.filter((e) => e.website).map((e) => [linkKey(e.website), e]),
@@ -59,7 +60,8 @@ async function main() {
       report: string[] = [];
     const lead = (link: string, title: string, reason: string) => {
       const key = linkKey(link);
-      if (key && !byLink.has(key)) leads.push([link.trim(), title.slice(0, 300)]);
+      if (key && !byLink.has(key))
+        leads.push([link.trim(), title.slice(0, 300)]);
       report.push(`  ↪ revisão: ${title} (${reason})`);
     };
 
@@ -113,7 +115,9 @@ async function main() {
 
     for (const l of out.leads) lead(l.url, l.title || l.url, l.why || "lead");
 
-    console.log(`Agente ${out.run_date || "?"} · ${apply ? "GRAVANDO" : "simulação"}`);
+    console.log(
+      `Agente ${out.run_date || "?"} · ${apply ? "GRAVANDO" : "simulação"}`,
+    );
     console.log(report.join("\n") || "  (nada novo)");
     console.log(
       `\n${inserts.length} novos · ${updates.length} atualizações · ${leads.length} links para revisão · ${out.feedback.length} lotes de opiniões`,

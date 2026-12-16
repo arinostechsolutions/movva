@@ -691,3 +691,21 @@ summary {
   cursor: pointer;
   margin: 16px 0;
 }
+/* Pull to refresh (app/PullRefresh.tsx) */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+.pullRefresh {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pullRefresh .movvaLoader.inline {
+  width: 34px;
+}
+.pullArrow {
+  font-size: 22px;
+  color: var(--lime);
+  transition: transform 0.2s;
+}
