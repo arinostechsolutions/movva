@@ -165,3 +165,6 @@ create table if not exists event_views (
  primary key(event_id,day)
 );
 alter table contact_requests add column if not exists whatsapp text;
+-- Pedidos de patrocínio: dados do negócio e preço sugerido pela IA
+alter table contact_requests add column if not exists details jsonb,
+ add column if not exists quote jsonb;

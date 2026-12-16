@@ -4,6 +4,7 @@ import Loader from "../Loader";
 import { stages, stage, clockRJ } from "../../lib/races";
 import SlotAdmin from "./SlotAdmin";
 import FeedbackEditor from "./FeedbackEditor";
+import { tiers } from "../../lib/pricing";
 import { useState, useEffect, FormEvent } from "react";
 import {
   Data,
@@ -116,6 +117,45 @@ export default function Admin() {
                   {r.received} · {r.id}
                 </p>
                 <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
+                {r.details && (
+                  <p>
+                    {r.details.store} · {r.details.category} · {r.details.city}{" "}
+                    · {r.details.age} · {r.details.units}
+                    {r.details.link && " · " + r.details.link}
+                  </p>
+                )}
+                {r.quote && (
+                  <p className="quote">
+                    <b>
+                      Sugestão da IA: R$ {r.quote.value}/mês · faixa{" "}
+                      {r.quote.tier} ({tiers[r.quote.tier].label})
+                    </b>
+                    <br />
+                    {r.quote.reasons}
+                  </p>
+                )}
+                {r.details && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      wait(true);
+                      try {
+                        await api("quoteRequest", { id: r.id });
+                        await load();
+                        say("Preço sugerido.");
+                      } catch (err: any) {
+                        say(err.message);
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  >
+                    {r.quote
+                      ? "Recalcular preço com IA"
+                      : "Sugerir preço com IA"}
+                  </button>
+                )}
                 <a
                   href={
                     "mailto:" +
@@ -128,7 +168,20 @@ export default function Admin() {
                 </a>
                 {r.whatsapp && (
                   <a
-                    href={"https://wa.me/55" + r.whatsapp}
+                    href={
+                      "https://wa.me/55" +
+                      r.whatsapp +
+                      (r.quote && r.details
+                        ? "?text=" +
+                          encodeURIComponent(
+                            "Olá! Aqui é da MOVVA. Recebemos o pedido de patrocínio de " +
+                              r.details.store +
+                              ". O valor para um desafio no app é R$ " +
+                              r.quote.value +
+                              " por mês.",
+                          )
+                        : "")
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                   >

@@ -461,6 +461,30 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   await call("contact", promo, 400);
   await call("contact", { ...promo, whatsapp: "22 1234" }, 400);
   await call("contact", { ...promo, whatsapp: "(22) 99999-9999" });
+  const { sponsorSubject, settle } = await import("../lib/pricing");
+  const shop = {
+    subject: sponsorSubject,
+    email: "loja@example.org",
+    message: "Queremos patrocinar um desafio de corrida",
+    whatsapp: "22999998888",
+    store: "Açaí da Orla",
+    city: "Iguaba Grande",
+    category: "Açaí",
+    age: "Menos de 1 ano",
+    units: "1 unidade",
+  };
+  await call("contact", { ...shop, store: undefined }, 400);
+  await call("contact", { ...shop, whatsapp: undefined }, 400);
+  await call("contact", { ...shop, age: "Desde sempre" }, 400);
+  const sponsorTicket = await call("contact", shop);
+  const saved = await one(
+    sql`select details from contact_requests where id=${sponsorTicket.id}`,
+  );
+  assert.equal(saved.details.store, "Açaí da Orla");
+  assert.equal(saved.details.link, "");
+  assert.equal(settle({ tier: "A", value: 999, reasons: "x" }).value, 100);
+  assert.equal(settle({ tier: "C", value: 10, reasons: "x" }).value, 250);
+  assert.equal(settle({ tier: "B", value: 184, reasons: " a  b " }).value, 180);
   await call("partner", {
     name: "Teste",
     category: "Teste",

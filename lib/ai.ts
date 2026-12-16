@@ -120,3 +120,15 @@ export async function suggestHighlight(material: string) {
   const h = out.diferencial?.replace(/\s+/g, " ").trim();
   return h && h.length >= 10 ? h.slice(0, 160) : null;
 }
+// Suggested monthly sponsorship price; the admin reviews it before sending.
+export async function priceSponsor(
+  details: import("./pricing").SponsorDetails,
+  message: string,
+) {
+  const { quoteSchema, pricingPrompt, settle } = await import("./pricing");
+  return settle(
+    await extract(quoteSchema, [
+      { type: "text", text: pricingPrompt(details, message) },
+    ]),
+  );
+}

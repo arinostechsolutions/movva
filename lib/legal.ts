@@ -13,6 +13,8 @@ export type Ticket = {
   subject: string;
   message: string;
   whatsapp: string | null;
+  details: import("./pricing").SponsorDetails | null;
+  quote: import("./pricing").Quote | null;
   received: string;
 };
 export const promoteSubject = "Destacar minha prova na agenda";

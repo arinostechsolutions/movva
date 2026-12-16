@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { subjects, promoteSubject } from "../../lib/legal";
+import { sponsorSubject, ages, units } from "../../lib/pricing";
+import { cities } from "../../lib/shared";
 import { api } from "../../lib/shared";
 export default function Contact() {
   const [busy, wait] = useState(false),
@@ -22,7 +24,8 @@ export default function Contact() {
       );
     }
   }, []);
-  const promote = subject === promoteSubject;
+  const promote = subject === promoteSubject,
+    sponsor = subject === sponsorSubject;
   return (
     <>
       {ticket ? (
@@ -81,16 +84,77 @@ export default function Contact() {
             />
           </label>
           <label>
-            {promote ? "WhatsApp com DDD" : "WhatsApp com DDD (opcional)"}
+            {promote || sponsor
+              ? "WhatsApp com DDD"
+              : "WhatsApp com DDD (opcional)"}
             <input
               type="tel"
               name="whatsapp"
               autoComplete="tel"
               maxLength={22}
-              required={promote}
+              required={promote || sponsor}
               placeholder="(22) 99999-9999"
             />
           </label>
+          {sponsor && (
+            <>
+              <label>
+                Nome do negócio
+                <input name="store" required minLength={2} maxLength={100} />
+              </label>
+              <label>
+                Cidade
+                <select name="city" required defaultValue="">
+                  <option value="" disabled>
+                    Selecione
+                  </option>
+                  {[...cities, "Outra"].map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Ramo
+                <input
+                  name="category"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  placeholder="Ex.: academia, loja de suplementos, açaí"
+                />
+              </label>
+              <label>
+                Instagram ou site (opcional)
+                <input name="link" maxLength={200} placeholder="@seunegocio" />
+              </label>
+              <label>
+                Há quanto tempo existe
+                <select name="age" required defaultValue="">
+                  <option value="" disabled>
+                    Selecione
+                  </option>
+                  {ages.map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Unidades
+                <select name="units" required defaultValue="">
+                  <option value="" disabled>
+                    Selecione
+                  </option>
+                  {units.map((u) => (
+                    <option key={u}>{u}</option>
+                  ))}
+                </select>
+              </label>
+              <p className="fine">
+                O valor depende do porte do negócio e da cidade. Enviamos a
+                proposta pelo WhatsApp.
+              </p>
+            </>
+          )}
           {promote && (
             <p className="fine">
               O destaque coloca a prova no topo da agenda, identificada como

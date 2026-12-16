@@ -28,7 +28,8 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { one, q, current, summary } from "../../../lib/db";
 import { check, Notice, today } from "../../../lib/shared";
-import { readEvent, suggestHighlight } from "../../../lib/ai";
+import { readEvent, suggestHighlight, priceSponsor } from "../../../lib/ai";
+import { sponsorDetails, sponsorSubject } from "../../../lib/pricing";
 import { verify, sign } from "../../../lib/media";
 import { media, merchantAction, participate } from "../../../lib/slots";
 const secret = () => randomBytes(32).toString("hex");
@@ -48,6 +49,17 @@ async function quota(key: string, max: number) {
     ),
     "Limite por hora atingido. Tente mais tarde.",
   );
+}
+async function quoteRequest(id: string) {
+  const r = await one(
+    sql`select message,details from contact_requests where id=${id} and details is not null`,
+  );
+  check(r, "Pedido sem dados de patrocínio.");
+  const quote = await priceSponsor(sponsorDetails.parse(r.details), r.message);
+  await q(
+    sql`update contact_requests set quote=${JSON.stringify(quote)}::jsonb where id=${id}`,
+  );
+  return quote;
 }
 async function handle(b: any) {
   const jar = await cookies();
@@ -99,14 +111,23 @@ async function handle(b: any) {
     const phone =
       form.whatsapp?.replace(/\D/g, "").replace(/^55(?=\d{11}$)/, "") || null;
     check(
-      phone ? /^[1-9]\d9\d{8}$/.test(phone) : form.subject !== promoteSubject,
+      phone
+        ? /^[1-9]\d9\d{8}$/.test(phone)
+        : form.subject !== promoteSubject && form.subject !== sponsorSubject,
       "Informe um WhatsApp com DDD para receber a proposta.",
     );
+    const details =
+      form.subject === sponsorSubject ? sponsorDetails.parse(b) : null;
     await quota("contact:" + hash(form.email), 8);
     await quota("contact-total", 300);
     const ticket = await one(
-      sql`insert into contact_requests(email,subject,message,whatsapp) values(${form.email},${form.subject},${form.message},${phone}) returning id`,
+      sql`insert into contact_requests(email,subject,message,whatsapp,details) values(${form.email},${form.subject},${form.message},${phone},${details ? JSON.stringify(details) : null}::jsonb) returning id`,
     );
+    // The AI price is usually ready when the team opens the request; it can be redone from the panel.
+    if (details)
+      quota("pricing-total", 60)
+        .then(() => quoteRequest(ticket.id))
+        .catch(() => {});
     return { id: ticket.id };
   }
   if (action === "view") {
@@ -195,7 +216,7 @@ async function handle(b: any) {
           : undefined,
       requests: panel
         ? await q(
-            sql`select id,email,subject,message,whatsapp,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
+            sql`select id,email,subject,message,whatsapp,details,quote,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
           )
         : undefined,
       sources: panel
@@ -325,6 +346,8 @@ async function handle(b: any) {
       await q(
         sql`update radar_events set info=info-'unknown' where id=${id.parse(b.id)}`,
       );
+  } else if (action === "quoteRequest") {
+    return quoteRequest(id.parse(b.id));
   } else if (action === "highlights") {
     // Suggests the diferencial for up to 12 upcoming races that have none yet.
     const rows = await q(
