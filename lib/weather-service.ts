@@ -4,8 +4,20 @@ import { one, q } from "./db";
 import { clockRJ } from "./races";
 import { condition, labels, type WeatherData } from "./weather";
 
-const cities = { Araruama: "-22.87,-42.34", Saquarema: "-22.93,-42.51" };
-type City = keyof typeof cities;
+import type { City } from "./shared";
+
+// One WeatherAPI call per city every 15 minutes (~2.900 per city per month).
+const cities: Record<City, string> = {
+  Araruama: "-22.87,-42.34",
+  Saquarema: "-22.93,-42.51",
+  "Cabo Frio": "-22.88,-42.02",
+  "Arraial do Cabo": "-22.97,-42.03",
+  "Armação dos Búzios": "-22.75,-41.88",
+  "São Pedro da Aldeia": "-22.84,-42.10",
+  "Iguaba Grande": "-22.84,-42.23",
+  "Rio das Ostras": "-22.53,-41.95",
+  "Casimiro de Abreu": "-22.48,-42.20",
+};
 const interval = 900_000;
 const hour = z.object({
   time: z.string().regex(/^\d{4}-\d\d-\d\d \d\d:00$/),

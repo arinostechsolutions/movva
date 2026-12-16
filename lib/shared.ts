@@ -1,4 +1,18 @@
-export const cities = ["Araruama", "Saquarema"];
+// Região dos Lagos. Weather coordinates live in lib/weather-service.ts.
+export const cities = [
+  "Araruama",
+  "Saquarema",
+  "Cabo Frio",
+  "Arraial do Cabo",
+  "Armação dos Búzios",
+  "São Pedro da Aldeia",
+  "Iguaba Grande",
+  "Rio das Ostras",
+  "Casimiro de Abreu",
+] as const;
+export type City = (typeof cities)[number];
+export const isCity = (v: string): v is City =>
+  (cities as readonly string[]).includes(v);
 export const passwordMin = 6;
 export const sports = [
   "Corrida",

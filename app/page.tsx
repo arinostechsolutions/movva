@@ -33,6 +33,7 @@ import {
   api,
   upload,
   cities,
+  isCity,
   sports,
   fmt,
   Data,
@@ -189,7 +190,7 @@ function Modal({
 export default function Home() {
   const install = useInstall();
   const [tab, select] = useState(0),
-    [city, locate] = useState(cities[0]),
+    [city, locate] = useState<string>(cities[0]),
     [filter, filterBy] = useState("Todas as cidades"),
     [sport, choose] = useState("Modalidades");
   const [data, set] = useState<Data>(),
@@ -210,7 +211,8 @@ export default function Home() {
       new URLSearchParams(location.search).has("prova")
     )
       select(3);
-    locate(localStorage.getItem("city") || cities[0]);
+    const saved = localStorage.getItem("city") || "";
+    locate(isCity(saved) ? saved : cities[0]);
     load().catch((e) => say(e.message));
     if ("serviceWorker" in navigator) {
       if (process.env.NODE_ENV === "production")
@@ -272,7 +274,7 @@ export default function Home() {
             <Filter
               label="Cidade do clima"
               location
-              items={cities}
+              items={[...cities]}
               value={city}
               set={(x) => {
                 locate(x);
