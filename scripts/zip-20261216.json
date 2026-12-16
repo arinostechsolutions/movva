@@ -1,0 +1,394 @@
+[
+  {
+    "title": "Circuito Popular Zip Sports, etapa Morro Grande",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "Estrada de Morro Grande, atrás da igreja N. Sra. da Conceição",
+    "starts": "2026-12-20T07:00",
+    "price": null,
+    "website": "https://www.instagram.com/p/DgsiwxDp5Jr/",
+    "registration": "A confirmar",
+    "details": "Percurso em terra. Em 01/12 a organização anunciou as últimas 50 vagas, sem lote extra. Confirme se ainda há inscrição. Não há entrega de kit fora dos horários marcados.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "lot": "Últimas 50 vagas anunciadas em 01/12",
+      "pickup": "18/12, 10h às 17h; 19/12, 10h às 13h, Moto Chefe Araruama (Av. Getúlio Vargas, 1201, loja 3, Centro)",
+      "kits": [],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Corrida da Superação",
+    "city": "Saquarema",
+    "organizer": "Zip Sports",
+    "place": "Praia de Vilatur",
+    "starts": "2027-01-10T07:00",
+    "price": 8500,
+    "website": "https://zipsports.com.br/eventos/931aca97-da9c-47ba-8318-d8ef82e233d5",
+    "registration": "Inscrições abertas",
+    "details": "Era em 08/11/2026 e foi adiada por causa do tempo. Kits já retirados continuam valendo. Arena às 6h e largada PCD às 7h10. Cronometragem experimental por vídeo, com classificação pelo tempo bruto. O regulamento não cita desconto para idosos.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "De R$ 85 a R$ 105, sem data de virada",
+      "pickup": "8 e 9/01, Pousada Pimenta Rosa; horário não informado",
+      "kits": [
+        {
+          "name": "Kit Econômico",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Número de peito e medalha"
+        },
+        {
+          "name": "Kit Superação",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Camisa oficial, número de peito e medalha"
+        }
+      ],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      },
+      "prior": [],
+      "reports": [
+        {
+          "type": "Negativo",
+          "topic": "Desconto para idosos",
+          "text": "Uma pessoa relatou que o desconto para idoso não aparecia na inscrição, só o preço cheio. Na consulta, a pergunta estava sem resposta na página.",
+          "origin": "Pergunta na página da prova",
+          "url": "https://zipsports.com.br/eventos/931aca97-da9c-47ba-8318-d8ef82e233d5"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Atendimento",
+          "text": "Depois do adiamento, uma pessoa disse que não teve retorno de uma mensagem direta. O comentário dela recebeu resposta.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dfh19o0lusx/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Retirada do kit",
+          "text": "Três pessoas perguntaram onde e quando retirar o kit. Na consulta, as perguntas estavam sem resposta na página.",
+          "origin": "Perguntas na página da prova",
+          "url": "https://zipsports.com.br/eventos/931aca97-da9c-47ba-8318-d8ef82e233d5"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Adiamento",
+          "text": "A prova de 08/11/2026 foi adiada na véspera por previsão de vento forte e raios. A organização informou que a Defesa Civil não autorizou a realização.",
+          "origin": "Publicação da organização no Instagram",
+          "url": "https://www.instagram.com/p/DfdtWnVllp8/"
+        }
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Popular Zip Sports, etapa Praia Seca",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "Praia Seca, ponto exato a confirmar",
+    "starts": "2027-02-14T07:00",
+    "price": 8500,
+    "website": "https://zipsports.com.br/eventos/d863a2ea-1d9b-4749-9335-7a69fc9a9f67",
+    "registration": "Inscrições abertas",
+    "details": "Sem tempo individual: a classificação será por ordem de chegada. Arena às 6h, largada PCD às 7h10 e kids às 9h, de 4 a 14 anos. O regulamento não cita desconto para idosos.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "De R$ 85 a R$ 105, sem data de virada",
+      "pickup": "Data e local a divulgar; há opção de envio com taxa",
+      "kits": [
+        {
+          "name": "Kit Popular",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Número de peito e medalha"
+        },
+        {
+          "name": "Kit Sport",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Camiseta, número de peito e medalha"
+        }
+      ],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Corrida de Aniversário da Equipe Superando Limites",
+    "city": "Araruama",
+    "organizer": "Equipe Superando Limites",
+    "place": "Complexo Esportivo do Colégio Darcy Ribeiro",
+    "starts": "2027-02-20T19:00",
+    "price": 4000,
+    "website": "https://zipsports.com.br/eventos/8d7b4b9b-2b9f-43ac-b990-6812c9b0a4e3",
+    "registration": "Inscrições abertas",
+    "details": "Inscrições pelo site da Zip Sports. Concentração às 16h e kids às 17h, de 2 a 14 anos. Chip nos 5 km. Desconto de 50% para PCD e 60+, com comprovante.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "Preço muda depois de 100 e de 200 inscritos",
+      "pickup": "A anunciar pela organização",
+      "kits": [
+        {
+          "name": "Kit com camisa",
+          "audience": "Geral",
+          "value": 80,
+          "fee": null,
+          "total": null,
+          "lot": "Até 100 inscritos; R$ 90 até 200; depois R$ 100",
+          "items": "Camisa oficial, número de peito e medalha"
+        },
+        {
+          "name": "Kit sem camisa",
+          "audience": "Geral",
+          "value": 40,
+          "fee": null,
+          "total": null,
+          "lot": "Até 100 inscritos; R$ 45 até 200; depois R$ 50",
+          "items": "Número de peito e medalha"
+        }
+      ],
+      "profile": {
+        "name": "Equipe Superando Limites",
+        "about": "Equipe de corrida de Araruama.",
+        "total": 0,
+        "next": "2ª Corrida de Aniversário, 20/02/2027",
+        "channel": "Página da prova",
+        "url": "https://zipsports.com.br/eventos/8d7b4b9b-2b9f-43ac-b990-6812c9b0a4e3"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Popular Zip Sports, etapa São Vicente",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "São Vicente, ponto exato a confirmar",
+    "starts": "2027-04-18T07:00",
+    "price": 8500,
+    "website": "https://zipsports.com.br/eventos/7abea850-28e7-4ad5-9a3b-18d664f05287",
+    "registration": "Inscrições abertas",
+    "details": "Arena às 6h, largada PCD às 7h10 e kids às 9h. O regulamento padrão não cita desconto para idosos.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "De R$ 85 a R$ 105, sem data de virada",
+      "pickup": "Não informada",
+      "kits": [
+        {
+          "name": "Kit Popular",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Número de peito e medalha; chip só na corrida de 5 km"
+        },
+        {
+          "name": "Kit Sport",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Camiseta, número de peito, chip e medalha"
+        }
+      ],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Popular Zip Sports, etapa Iguabinha",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "Iguabinha, ponto exato a confirmar",
+    "starts": "2027-06-13T07:00",
+    "price": 8500,
+    "website": "https://zipsports.com.br/eventos/a892362a-be41-4aa7-9ceb-e5c467f71109",
+    "registration": "Inscrições abertas",
+    "details": "Arena às 6h, largada PCD às 7h10 e kids às 9h. A página também mostra Morro Grande como local; confirme antes de ir. O regulamento padrão não cita desconto para idosos.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "De R$ 85 a R$ 105, sem data de virada",
+      "pickup": "Não informada",
+      "kits": [
+        {
+          "name": "Kit Popular",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Número de peito e medalha; chip só na corrida de 5 km"
+        },
+        {
+          "name": "Kit Sport",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "De R$ 85 a R$ 105 na prova; o site não separa o preço por kit",
+          "items": "Camiseta, número de peito, chip e medalha"
+        }
+      ],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Zip Run Experience",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "Praça de Eventos da Pontinha",
+    "starts": "2026-11-15T00:00",
+    "price": null,
+    "website": "https://esportecorrida.com.br/v3/evento.php?evt=2417",
+    "registration": "A confirmar",
+    "details": "Nenhum resultado ou publicação encontrada mostra que a prova aconteceu.",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Só divulgação",
+      "source": "Esporte Corrida",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Popular Zip Sports, etapa Centro",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "Praça de Eventos da Pontinha",
+    "starts": "2026-10-18T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Primeira das cinco etapas do circuito.",
+    "info": {
+      "unknown": true,
+      "distance": "5 km; caminhada 3 km; kids",
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Participante elogiou a energia e o ambiente da prova. A publicação também divulga a etapa seguinte.",
+          "origin": "Publicação no Instagram",
+          "url": "https://www.instagram.com/p/De0FSujRr4Y/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Medalha",
+          "text": "Participante comemorou a primeira das cinco medalhas do circuito e pretende ir à próxima etapa.",
+          "origin": "Publicação no Instagram",
+          "url": "https://www.instagram.com/p/DeolDPlx327/"
+        }
+      ],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Cãorrida e Cãominhada de Araruama",
+    "city": "Araruama",
+    "organizer": "Zip Sports",
+    "place": "",
+    "starts": "2026-08-16T00:00",
+    "price": null,
+    "website": "https://esportecorrida.com.br/v3/evento.php?evt=2479",
+    "registration": "A confirmar",
+    "details": "Nenhum resultado ou publicação encontrada mostra que a prova aconteceu.",
+    "info": {
+      "unknown": true,
+      "distance": null,
+      "proof": "Só divulgação",
+      "source": "Esporte Corrida",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "Zip Sports",
+        "about": "Produtora de corridas de Araruama, com site próprio de inscrições.",
+        "total": 1,
+        "next": "Circuito Popular, etapa Morro Grande, 20/12/2026",
+        "channel": "@zipsports.run",
+        "url": "https://www.instagram.com/zipsports.run/"
+      }
+    },
+    "sport": "Corrida"
+  }
+]

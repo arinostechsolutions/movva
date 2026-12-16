@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { candidate } from "../lib/discovery";
-import { linkKey } from "../lib/agent";
-import { stage } from "../lib/races";
+import { candidate, towns } from "../lib/discovery";
+import { linkKey, titleKey } from "../lib/agent";
+import { stage, stages } from "../lib/races";
 
 test("O agente precisa de fonte encontrada e data válida, e não recadastra a prova", () => {
   const e = {
@@ -66,4 +66,27 @@ test("Conciliação dos registros da Região dos Lagos", () => {
       stage(row, "2027-03-20T00:00") === "Inscrições abertas",
       false,
     );
+});
+test("Carga da Zip Sports com fontes, sem repetir a carga regional", () => {
+  const read = (file: string): any[] =>
+    JSON.parse(readFileSync("scripts/" + file, "utf8"));
+  const rows = read("zip-20261216.json");
+  assert.equal(rows.length, 9);
+  const key = (r: any) => titleKey(r.title, r.starts);
+  const before = new Set(read("lagos-20261215.json").map(key));
+  assert.equal(new Set(rows.map(key)).size, 9);
+  assert.equal(rows.filter((r) => before.has(key(r))).length, 0);
+  for (const r of rows) {
+    assert.ok(towns.includes(r.city), r.city);
+    assert.ok(stages.includes(r.registration), r.registration);
+    assert.ok(r.details.length <= 1000 && r.place.length <= 100);
+    assert.ok(r.price === null || Number.isInteger(r.price));
+  }
+  const reports = rows.flatMap((r) => r.info.reports ?? []);
+  assert.equal(reports.length, 6);
+  assert.ok(reports.every((r) => r.url.startsWith("https://")));
+  assert.equal(
+    rows.filter((r) => r.info.unconfirmed && r.info.reports.length).length,
+    0,
+  );
 });
