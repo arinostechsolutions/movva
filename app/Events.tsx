@@ -1,0 +1,421 @@
+import Loader from "./Loader";
+import { useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Clock3,
+  MapPin,
+  Star,
+  Search,
+} from "lucide-react";
+import { api, fmt, EventItem } from "../lib/shared";
+import { clockRJ, cost, stage, Opinion, Race } from "../lib/races";
+import Feedback, { type Evidence } from "./Feedback";
+
+function useClock() {
+  const [now, tick] = useState(clockRJ());
+  useEffect(() => {
+    const t = setInterval(() => tick(clockRJ()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+function Score({ votes, score }: { votes: number; score: number | null }) {
+  return (
+    <span className="score">
+      <Star size={16} fill={votes ? "currentColor" : "none"} />
+      {votes
+        ? score?.toFixed(1).replace(".", ",") +
+          " de 5 · " +
+          votes +
+          (votes === 1 ? " avaliação" : " avaliações")
+        : "Sem avaliações"}
+    </span>
+  );
+}
+const normalize = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+export function Events({ open }: { open: (e: Race) => void }) {
+  const [races, set] = useState<Race[]>([]),
+    [period, choose] = useState("Próximas"),
+    [city, locate] = useState(""),
+    [price, pick] = useState(""),
+    [term, search] = useState(""),
+    [msg, say] = useState<string>();
+  const now = useClock();
+  useEffect(() => {
+    let live = true;
+    function refresh() {
+      api("catalog")
+        .then((data) => {
+          if (live) {
+            set(data);
+            say("");
+          }
+        })
+        .catch((e) => {
+          if (live) say(e.message);
+        });
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", refresh);
+    };
+  }, [now.slice(0, 10)]);
+  const results = races.filter((e) => {
+    const status = stage(e, now);
+    return (
+      (period === "Histórico"
+        ? status === "Realizado"
+        : period === "Inscrições abertas"
+          ? status === "Inscrições abertas"
+          : status !== "Realizado" && status !== "Cancelado") &&
+      (!city || e.city === city) &&
+      (!price || (price === "free" ? e.price === 0 : !!e.price)) &&
+      normalize(
+        [e.title, e.city, e.place, e.organizer, e.sport].join(" "),
+      ).includes(normalize(term.trim()))
+    );
+  });
+  if (period === "Histórico") results.reverse();
+  return (
+    <section className="catalog">
+      <h1 className="intro">Eventos</h1>
+      <p className="eventNotice">
+        Agenda independente. A MOVVA não organiza provas nem vende inscrições.{" "}
+        <a href="/termos#eventos" target="_blank" rel="noopener">
+          Saiba mais
+        </a>
+      </p>
+      <div className="tools">
+        <label className="search">
+          <Search />
+          <input
+            type="search"
+            aria-label="Buscar eventos"
+            placeholder="Prova, treino, local ou grupo"
+            value={term}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Cidade dos eventos"
+          value={city}
+          onChange={(e) => locate(e.target.value)}
+        >
+          <option value="">Todas as cidades</option>
+          {[...new Set(races.map((r) => r.city))].sort().map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Preço"
+          value={price}
+          onChange={(e) => pick(e.target.value)}
+        >
+          <option value="">Todos os preços</option>
+          <option value="free">Gratuitos</option>
+          <option value="paid">Pagos</option>
+        </select>
+      </div>
+      <div className="periods">
+        {["Próximas", "Inscrições abertas", "Histórico"].map((s) => (
+          <button aria-pressed={period === s} key={s} onClick={() => choose(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      {msg === undefined ? (
+        <Loader size="section" label="Buscando provas" />
+      ) : msg ? (
+        <p role="status">{msg}</p>
+      ) : !results.length ? (
+        <p className="panel">Nenhum evento encontrado nesta seleção.</p>
+      ) : (
+        <div className="raceGrid">
+          {results.map((e) => {
+            const status = stage(e, now);
+            return (
+              <button key={e.id} className="raceCard" onClick={() => open(e)}>
+                <span className="raceDate">
+                  <strong>{e.starts.slice(8, 10)}</strong>
+                  {fmt(e.starts, { month: "short" })}
+                  <span>{e.starts.slice(0, 4)}</span>
+                </span>
+                <span className="raceInfo">
+                  <span className="badges">
+                    <small
+                      className={
+                        status === "Inscrições abertas" ? "openBadge" : ""
+                      }
+                    >
+                      {e.info?.unconfirmed
+                        ? "Só divulgação"
+                        : e.kind === "Treino" && status === "A confirmar"
+                          ? "Treino"
+                          : status}
+                    </small>
+                  </span>
+                  <b>{e.title}</b>
+                  <span className="meta">
+                    {!e.info?.proof && (
+                      <>
+                        <Clock3 />
+                        {e.info?.unknown
+                          ? "Hora a confirmar"
+                          : e.starts.slice(11)}
+                      </>
+                    )}
+                    <MapPin />
+                    {e.city}
+                  </span>
+                  <span className="venue">{e.info?.distance || e.place}</span>
+                  {!e.info?.proof && (
+                    <span className="raceCost">{cost(e.price)}</span>
+                  )}
+                  {e.kind === "Prova" &&
+                    status === "Realizado" &&
+                    !e.info?.unconfirmed && (
+                      <Score score={e.score} votes={e.votes} />
+                    )}
+                </span>
+                <ChevronRight />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type Stats = {
+  votes: number;
+  score: number | null;
+  average: number | null;
+  total: number;
+  races: number;
+};
+type Detail = {
+  evidence?: Evidence;
+  history: Opinion[];
+  reviews: Opinion[];
+  feedback: EventItem["feedback"];
+  stats: Stats;
+};
+export function RaceDetails({
+  event: e,
+  name,
+  join,
+}: {
+  event: EventItem;
+  name: string;
+  join: () => void;
+}) {
+  const [detail, set] = useState<Detail>(),
+    [stars, rate] = useState(0),
+    [msg, say] = useState(""),
+    [busy, wait] = useState(false);
+  const status = stage(e, useClock()),
+    done = status === "Realizado";
+  const load = () => api("opinions", { event: e.id }).then(set);
+  useEffect(() => {
+    load().catch((err) => say(err.message));
+  }, [e.id]);
+  const own = detail?.reviews.find((r) => r.mine);
+  const until =
+    status === "Em breve"
+      ? e.opens
+      : status === "Inscrições abertas"
+        ? e.closes
+        : null;
+  return (
+    <>
+      <div className="badges">
+        <small>
+          {e.info?.unconfirmed ? "Realização não confirmada" : status}
+        </small>
+        {!e.info?.proof && <b>{cost(e.price)}</b>}
+      </div>
+      {until && (
+        <p>
+          {status === "Em breve"
+            ? "Inscrições a partir de "
+            : "Inscrições até "}
+          {fmt(until, { dateStyle: "short" })} às {until.slice(11)}
+        </p>
+      )}
+      {e.website && (
+        <a
+          className="cta official"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={e.website}
+        >
+          {status === "Inscrições abertas"
+            ? "Consultar inscrição"
+            : "Página da prova"}
+          <ArrowUpRight />
+        </a>
+      )}
+      {e.organizer && <p className="fine">Organização: {e.organizer}</p>}
+      {detail && !e.info?.unconfirmed && (
+        <Feedback
+          event={{ ...e, feedback: detail.feedback }}
+          evidence={detail.evidence}
+        />
+      )}
+      <section className="community">
+        {detail && (
+          <>
+            {done && detail.stats.votes > 0 && (
+              <>
+                <h3>Avaliações MOVVA</h3>
+                <Score {...detail.stats} />
+              </>
+            )}
+            {e.organizer && detail.stats.total > 0 && (
+              <div className="orgScore">
+                <b>Nota da organizadora</b>
+                <Score
+                  votes={detail.stats.total}
+                  score={detail.stats.average}
+                />
+                <span>
+                  Histórico de {detail.stats.races}{" "}
+                  {detail.stats.races === 1 ? "prova" : "provas"}
+                </span>
+              </div>
+            )}
+            {done &&
+              !e.info?.unconfirmed &&
+              (!name ? (
+                <button className="cta" onClick={join}>
+                  Entrar para avaliar
+                </button>
+              ) : !own || own.status === "rejected" ? (
+                <form
+                  onSubmit={async (ev) => {
+                    ev.preventDefault();
+                    const fields = new FormData(ev.currentTarget);
+                    wait(true);
+                    say("");
+                    try {
+                      await api("rate", {
+                        event: e.id,
+                        stars,
+                        comment: fields.get("comment"),
+                        participated: fields.has("participated"),
+                      });
+                      await load();
+                    } catch (err: any) {
+                      say(err.message);
+                    } finally {
+                      wait(false);
+                    }
+                  }}
+                >
+                  {own && (
+                    <p>
+                      Sua avaliação não foi publicada. Revise o texto e envie
+                      novamente.
+                    </p>
+                  )}
+                  <b>Como foi correr aqui?</b>
+                  <div
+                    className="stars"
+                    role="group"
+                    aria-label="Nota da prova"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={stars === n}
+                        aria-label={n + (n === 1 ? " estrela" : " estrelas")}
+                        onClick={() => rate(n)}
+                      >
+                        <Star fill={n <= stars ? "currentColor" : "none"} />
+                      </button>
+                    ))}
+                  </div>
+                  <label>
+                    Seu comentário
+                    <textarea
+                      name="comment"
+                      required
+                      minLength={10}
+                      maxLength={1000}
+                      defaultValue={own?.comment}
+                      rows={4}
+                      placeholder="O que funcionou? O que poderia melhorar?"
+                    />
+                  </label>
+                  <p className="fine">
+                    Descreva sua experiência sem ataques ou dados pessoais. Seu
+                    apelido, nota e comentário serão públicos após revisão.
+                  </p>
+                  <label>
+                    <input type="checkbox" name="participated" required />{" "}
+                    Participei desta edição.
+                  </label>
+                  <button className="cta" disabled={busy || !stars}>
+                    {busy ? (
+                      <Loader size="inline" label="Enviando avaliação" />
+                    ) : (
+                      "Enviar avaliação"
+                    )}
+                  </button>
+                </form>
+              ) : own.status === "pending" ? (
+                <p role="status">
+                  Sua avaliação aguarda revisão. A nota ainda não entrou na
+                  média.
+                </p>
+              ) : null)}
+            {detail.history.length > 0 && (
+              <details>
+                <summary>Outras provas da organizadora</summary>
+                {detail.history.map((r) => (
+                  <article key={r.id}>
+                    <b>
+                      {r.title} · {r.posted}
+                    </b>
+                    <div className="score">
+                      {r.name} · {r.stars}/5
+                    </div>
+                    <p>{r.comment}</p>
+                  </article>
+                ))}
+              </details>
+            )}
+            {detail.reviews
+              .filter((r) => r.status === "approved")
+              .map((r) => (
+                <article key={r.id}>
+                  <b>
+                    {r.name}
+                    {r.mine ? " (você)" : ""}
+                  </b>{" "}
+                  · {r.posted}
+                  <div
+                    className="score"
+                    aria-label={r.stars + " de 5 estrelas"}
+                  >
+                    {"★".repeat(r.stars) + "☆".repeat(5 - r.stars)}
+                  </div>
+                  <p>{r.comment}</p>
+                </article>
+              ))}
+          </>
+        )}
+        {msg && <p role="alert">{msg}</p>}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,392 @@
+.campaigns .intro {
+  margin-bottom: 2px;
+}
+.campaigns > .intro + p {
+  margin: 2px 0 22px;
+}
+.campaignGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.campaign {
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.cover {
+  height: 152px;
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right;
+}
+.cover:has(.art) {
+  height: auto;
+  aspect-ratio: 1.85;
+}
+.cover .art {
+  height: 100%;
+  background: url(/esportes.webp) center 1% / auto 310% no-repeat;
+}
+.cover .pedal {
+  background-position: center 50%;
+}
+.cover .passos {
+  background-position: center 99%;
+}
+.cover .orla {
+  background: url(/orla.webp) center top/cover no-repeat;
+}
+.cover:has(.art)::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, var(--panel));
+}
+.cover:has(.art) + .inner {
+  position: relative;
+  margin-top: -78px;
+}
+.campaign .inner {
+  padding: 22px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+}
+.campaign h2 {
+  margin-top: 17px;
+  font-size: 23px;
+}
+.campaign p {
+  font-size: 14px;
+  margin: 9px 0 14px;
+}
+.brandLine,
+.counter,
+.joined > span,
+.sponsorLink,
+.ticketCode b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brandLine img,
+.brandLine > span {
+  object-fit: contain;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+}
+.brandLine > span {
+  background: var(--raised);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 850;
+}
+.brandLine b {
+  font-size: 15px;
+  color: var(--ink);
+}
+.brandLine {
+  color: var(--muted);
+  font-size: 12px;
+}
+.counter {
+  font-size: 13px;
+  color: var(--lime);
+  gap: 3px;
+}
+.voucher {
+  background: var(--raised);
+  border: 1px dashed #444;
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: auto;
+}
+.voucher > span,
+.ticketCode > span {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.ticketCode {
+  border-top: 1px dashed #444;
+  margin-top: 10px;
+  padding-top: 9px;
+}
+.ticketCode strong {
+  letter-spacing: 0.045em;
+  font-size: 19px;
+  display: block;
+  font-family: monospace;
+  margin-top: 7px;
+}
+.joined {
+  margin-top: 16px;
+  font-size: 14px;
+}
+.joined > span {
+  color: var(--lime);
+  font-weight: 750;
+}
+.campaign .cta {
+  justify-content: space-between;
+  width: 100%;
+}
+.sponsorLink {
+  margin: 30px auto;
+  width: fit-content;
+  text-decoration: none;
+  font-weight: 750;
+}
+.merchant {
+  max-width: 690px;
+  padding: 26px 0;
+}
+.merchant > .over {
+  margin: 40px 0 10px;
+}
+.merchant footer {
+  margin-top: 36px;
+}
+.merchant .panel {
+  margin: 20px 0;
+}
+.merchant details summary {
+  margin: 0;
+}
+.merchant input,
+.merchant textarea {
+  margin-top: 5px;
+  min-width: 0;
+}
+.merchant .history,
+.rosterButton {
+  display: block;
+  padding: 12px 0;
+  color: var(--lime);
+}
+.merchantLogo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.merchantBanner {
+  width: 100%;
+  border-radius: 14px;
+  max-height: 240px;
+  object-fit: cover;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 14px 6px;
+  background: var(--raised);
+  text-align: center;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.metrics strong {
+  display: block;
+  font-size: 24px;
+}
+@media (max-width: 730px) {
+  .campaignGrid {
+    grid-template-columns: 1fr;
+  }
+  .campaign .inner {
+    padding: 16px;
+  }
+  .cover {
+    height: 120px;
+  }
+  .campaign h2 {
+    font-size: 21px;
+  }
+  .counter {
+    font-size: 12px;
+  }
+  .campaigns > .intro + p {
+    font-size: 14px;
+  }
+  .merchant h1 {
+    line-height: 1.12;
+  }
+  .merchant .panel {
+    padding: 16px;
+  }
+}
+.merchant .panel > label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 700;
+}
+.merchant .panel > label > input {
+  display: block;
+  width: 100%;
+}
+.drawInfo,
+.drawFields,
+.drawPanel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.drawPanel {
+  margin: 16px 0;
+}
+.drawInfo,
+.drawFields {
+  background: var(--raised);
+  color: #ddd;
+  border-radius: 16px;
+  padding: 16px;
+  line-height: 1.45;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.drawInfo strong {
+  font-size: 17px;
+  color: var(--ink);
+}
+.drawInfo a {
+  text-decoration: underline;
+}
+.drawFields input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+}
+.drawFields input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.drawPanel .rosterButton {
+  display: flex;
+}
+.roster {
+  max-height: 260px;
+  overflow: auto;
+}
+.roster > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.roster span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.roster b {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.drawWinner {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: white;
+  background: radial-gradient(ellipse at top, #383838, #070707);
+  padding: 24px 12px;
+  border-radius: 20px;
+  text-align: center;
+}
+.drawWinner strong,
+.drawWinner svg {
+  color: var(--lime);
+}
+.drawWinner strong {
+  font-size: 44px;
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawWinner strong {
+    animation: revealTicket 0.45s ease-out;
+  }
+}
+@keyframes revealTicket {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.85);
+  }
+}
+.campaignBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.campaignBadges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #080808;
+  font-weight: 850;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 24px;
+}
+.campaign .brandLine {
+  margin: 8px 0;
+}
+.campaign .drawInfo {
+  margin: 12px 0;
+}
+.quantity > div {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.quantity button {
+  background: #282828;
+  min-height: 44px;
+  min-width: 46px;
+  flex: 1;
+  border-radius: 10px;
+}
+.quantity button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #070707;
+}
+.quantity input[type="number"] {
+  margin: 0;
+  text-align: center;
+  appearance: textfield;
+  font-weight: 800;
+}
+.quantity input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.winnerList {
+  max-height: 280px;
+  overflow: auto;
+  width: 100%;
+}
+.winnerList strong {
+  display: block;
+}
+.winnerList > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}

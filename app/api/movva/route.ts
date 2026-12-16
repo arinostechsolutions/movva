@@ -1,0 +1,323 @@
+import { classifyComments, publishFeedback } from "../../../lib/comments";
+import {
+  catalog,
+  moderation,
+  opinions,
+  eventInput,
+  raceSchema,
+  datesOk,
+  datesMessage,
+  rate,
+} from "../../../lib/reviews";
+import {
+  signedIn,
+  endSession,
+  authenticate,
+  changePassword,
+  editProfile,
+  lifetime,
+} from "../../../lib/auth";
+import { subjects } from "../../../lib/legal";
+import { cookies } from "next/headers";
+import { after } from "next/server";
+import { requestCode, resetPassword } from "../../../lib/recovery";
+import { sql } from "drizzle-orm";
+import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { one, q, current, summary } from "../../../lib/db";
+import { check, Notice, today } from "../../../lib/shared";
+import { readEvent } from "../../../lib/ai";
+import { verify, sign } from "../../../lib/media";
+import { media, merchantAction, participate } from "../../../lib/slots";
+const secret = () => randomBytes(32).toString("hex");
+const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+const value = z.string().trim().min(1).max(100);
+const id = z.uuid();
+const cookie = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
+async function quota(key: string, max: number) {
+  check(
+    await one(
+      sql`insert into quotas values(${key},1,now()+interval '1 hour') on conflict(bucket) do update set hits=case when quotas.expires<=now() then 1 else quotas.hits+1 end, expires=case when quotas.expires<=now() then now()+interval '1 hour' else quotas.expires end where quotas.hits<${max} or quotas.expires<=now() returning hits`,
+    ),
+    "Limite por hora atingido. Tente mais tarde.",
+  );
+}
+async function handle(b: any) {
+  const jar = await cookies();
+  const pass = process.env.ADMIN_PASSWORD;
+  const [expires, mac] = jar.get("admin")?.value.split(".") || [];
+  const admin =
+    !!pass &&
+    Number(expires) > Date.now() &&
+    mac === hash("movva-admin:" + expires + ":" + pass);
+  const action = z.string().parse(b.action);
+  if (action === "forgotPassword") {
+    await requestCode(b.email, quota, after);
+    return {};
+  }
+  if (action === "resetPassword") {
+    await resetPassword(b, quota);
+    return {};
+  }
+  if (action === "login") {
+    await quota("login", 15);
+    check(
+      pass &&
+        timingSafeEqual(
+          Buffer.from(hash(pass)),
+          Buffer.from(hash(z.string().parse(b.password))),
+        ),
+      "Senha inválida ou ADMIN_PASSWORD ausente.",
+    );
+    const end = Date.now() + 28800000;
+    jar.set("admin", end + "." + hash("movva-admin:" + end + ":" + pass), {
+      ...cookie,
+      maxAge: 28800,
+    });
+    return {};
+  }
+  if (action === "logout") {
+    jar.delete("admin");
+    return {};
+  }
+  if (action === "contact") {
+    const form = z
+      .object({
+        email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+        subject: z.enum(subjects),
+        message: z.string().trim().min(10).max(1500),
+      })
+      .parse(b);
+    await quota("contact:" + hash(form.email), 8);
+    await quota("contact-total", 300);
+    const ticket = await one(
+      sql`insert into contact_requests(email,subject,message) values(${form.email},${form.subject},${form.message}) returning id`,
+    );
+    return { id: ticket.id };
+  }
+  if (action === "catalog") return catalog();
+  if (action.startsWith("merchant"))
+    return merchantAction(action, b, admin, quota);
+  const session = jar.get("athlete")?.value;
+  if (action === "signOut") {
+    if (session) await endSession(session);
+    jar.delete("athlete");
+    return {};
+  }
+  const a = await signedIn(session);
+  if (action === "register" || action === "signIn" || action === "password") {
+    const token = secret();
+    if (action === "password") {
+      check(a?.email, "Entre novamente.");
+      await quota("password:" + a.id, 8);
+      await changePassword(a.id, b.current, b.password, token);
+    } else {
+      check(
+        !a || (action === "register" && !a.email),
+        "Você já está conectado.",
+      );
+      await authenticate(action, b, token, quota, a ? session : undefined);
+    }
+    jar.set("athlete", token, { ...cookie, maxAge: lifetime });
+    return {};
+  }
+  if (action === "profile") {
+    check(a?.email, "Entre novamente.");
+    await editProfile(a.id, b);
+    return {};
+  }
+  const day = today(),
+    c = await current(day);
+  if (action === "opinions") return opinions(id.parse(b.event), a?.id ?? null);
+  if (action === "rate") {
+    check(a, "Entre na MOVVA para avaliar.");
+    await quota("rate:" + a.id, 15);
+    return rate(b, a.id);
+  }
+  if (action === "load") {
+    const panel = !!b.panel && admin;
+    if (b.panel && !panel) return { admin: false };
+    const reportMonth =
+      panel && b.month
+        ? z.iso.date().parse(b.month + "-01")
+        : day.slice(0, 7) + "-01";
+    const data = await summary(day, c, a, panel, reportMonth);
+    return {
+      ...data,
+      clubs: await q(
+        sql`select name,city,note,url from run_clubs order by city,name`,
+      ),
+      drafts: panel
+        ? await q(
+            sql`select id,category,payload from radar_drafts where not dismissed order by created desc limit 100`,
+          )
+        : undefined,
+      profile:
+        !panel && a
+          ? {
+              name: a.name,
+              email: a.email,
+              full_name: a.full_name,
+              birth_date: a.birth_date,
+              gender: a.gender,
+              activities: a.activities,
+              whatsapp: a.whatsapp,
+            }
+          : undefined,
+      requests: panel
+        ? await q(
+            sql`select id,email,subject,message,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
+          )
+        : undefined,
+      sources: panel
+        ? await q(
+            sql`select id,url,title from radar_sources s where not dismissed and not exists(select 1 from radar_events e where e.website=s.url) order by found desc limit 50`,
+          )
+        : undefined,
+      moderation: panel ? await moderation() : undefined,
+      partners: data.partners.map((p) => ({
+        ...p,
+        logo: media(p.logo),
+        ...(!panel ? { fee: undefined, clicks: 0, issued: 0, used: 0 } : {}),
+      })),
+      slots: data.slots.map((s) => ({ ...s, banner: media(s.banner, true) })),
+    };
+  }
+  if (action === "sign") {
+    check(admin && b.logo === true, "Envio indisponível.");
+    await quota("logos", 30);
+    return sign("logos", true);
+  }
+  if (["participate", "use"].includes(action)) {
+    check(a, "Entre na MOVVA para participar.");
+    return participate(action, b.id, a.id, c.id);
+  }
+  check(admin, "Entre no painel.");
+  if (action === "publishClub") {
+    const note = z.string().trim().min(6).max(320).parse(b.note);
+    const name = z.string().trim().min(2).max(100).parse(b.name);
+    const saved = await one(sql`with picked as (
+      update radar_drafts set dismissed=true where id=${id.parse(b.id)} and not dismissed and category='Grupo de corrida' and payload->>'url' like 'https://%' and payload->>'city' is not null returning payload
+    ) insert into run_clubs(name,city,note,url) select ${name},payload->>'city',${note},payload->>'url' from picked returning name`);
+    check(saved, "Grupo indisponível.");
+    return {};
+  }
+  if (action === "draft") {
+    const draft = id.parse(b.id);
+    if (b.publish === true) {
+      const note = z.string().trim().min(8).max(460).parse(b.note);
+      const published = await one(sql`with picked as (
+        update radar_drafts set dismissed=true where id=${draft} and not dismissed and category='Síntese' returning payload
+      ) update radar_events e set info=jsonb_set(e.info,'{summary}',to_jsonb(${note}::text))
+        from picked where e.id=(picked.payload->>'target')::uuid returning e.id`);
+      check(published, "Resumo indisponível.");
+    } else
+      await q(sql`update radar_drafts set dismissed=true where id=${draft}`);
+    return {};
+  }
+  if (action === "resolveRequest") {
+    await q(
+      sql`update contact_requests set resolved_at=now() where id=${id.parse(b.id)} and resolved_at is null`,
+    );
+    return {};
+  }
+  if (action === "dismissSource") {
+    await q(
+      sql`update radar_sources set dismissed=true where id=${id.parse(b.id)}`,
+    );
+    return {};
+  }
+  if (action === "moderateOpinion") {
+    const status = z.enum(["approved", "rejected"]).parse(b.status);
+    check(
+      await one(
+        sql`update event_reviews set status=${status} where id=${id.parse(b.id)} and (status='pending' or (status='approved' and ${status}::text='rejected')) returning id`,
+      ),
+      "Avaliação indisponível.",
+    );
+    return {};
+  }
+  if (action === "analyzeFeedback") {
+    await quota("feedback", 30);
+    return classifyComments(b.raw);
+  }
+  if (action === "publishFeedback") return publishFeedback(b, day);
+  if (action === "withdrawFeedback") {
+    await q(sql`delete from event_feedback where id=${id.parse(b.id)}`);
+    return {};
+  }
+  if (action === "parse")
+    return readEvent(z.string().min(10).max(4000).parse(b.text), day);
+  if (action === "event") {
+    const e = eventInput.parse(b);
+    const draft = b.draft ? id.parse(b.draft) : null;
+    if (draft)
+      check(
+        await one(
+          sql`select id from radar_drafts where id=${draft} and not dismissed`,
+        ),
+        "Sugestão já processada.",
+      );
+    const duplicate = await one(
+      sql`select id from radar_events where id is distinct from ${b.id ? id.parse(b.id) : null}::uuid and (lower(title)=lower(${e.title}) and starts::date=${e.starts}::timestamp::date or (${e.website}<>'' and website=${e.website} and starts::date=${e.starts}::timestamp::date))`,
+    );
+    check(!duplicate, "Esta prova já está na agenda.");
+    check(datesOk(e), datesMessage);
+    await q(
+      sql`insert into radar_events(id,title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked) values(coalesce(${id.optional().parse(b.id) ?? null}::uuid,gen_random_uuid()),${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day}) on conflict(id) do update set title=excluded.title,city=excluded.city,sport=excluded.sport,place=excluded.place,starts=excluded.starts,kind=excluded.kind,details=excluded.details,organizer=excluded.organizer,price=excluded.price,registration=excluded.registration,website=excluded.website,opens=excluded.opens,closes=excluded.closes,ends=excluded.ends,checked=excluded.checked`,
+    );
+    if (draft)
+      await q(sql`update radar_drafts set dismissed=true where id=${draft}`);
+    if (b.id && !e.starts.endsWith("T00:00"))
+      await q(
+        sql`update radar_events set info=info-'unknown' where id=${id.parse(b.id)}`,
+      );
+  } else if (action === "partner") {
+    const pid = b.id ? id.parse(b.id) : null;
+    const logo = b.image
+      ? await verify(b.image, "logos", true)
+      : (await one(sql`select logo from sponsors where id=${pid}`))?.logo;
+    const fee = b.fee ? raceSchema.price.parse(b.fee) : null;
+    await q(
+      sql`with p as(insert into sponsors(id,name,category,logo,master,fee) values(coalesce(${pid}::uuid,gen_random_uuid()),${value.parse(b.name)},${value.parse(b.category)},${logo || ""},${!!b.master},${fee}) on conflict(id) do update set fee=excluded.fee,name=excluded.name,category=excluded.category,logo=excluded.logo,master=excluded.master returning id) insert into coupons(sponsor,benefit,active) select id,${b.benefit ? value.parse(b.benefit) : ""},${!!b.active} from p on conflict(sponsor) do update set benefit=excluded.benefit,active=excluded.active`,
+    );
+  } else throw new Notice("Operação inválida.");
+  return {};
+}
+export async function POST(req: Request) {
+  try {
+    const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
+    check(
+      (req.headers.get("origin") === new URL(origin).origin ||
+        (process.env.NODE_ENV !== "production" &&
+          /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(
+            req.headers.get("origin") || "",
+          ))) &&
+        req.headers.get("content-type") === "application/json",
+      "Origem inválida.",
+    );
+    check(
+      Number(req.headers.get("content-length")) < 24000,
+      "Dados muito grandes.",
+    );
+    return Response.json(await handle(await req.json()), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (e: any) {
+    const duplicate = (e.cause?.code || e.code) === "23505";
+    const error =
+      e instanceof Notice
+        ? e.message
+        : e instanceof z.ZodError
+          ? "Confira os campos informados."
+          : duplicate
+            ? "Treino, categoria ou patrocinador master já cadastrado."
+            : "Falha no serviço. Confira a configuração ou tente novamente.";
+    return Response.json({ error }, { status: 400 });
+  }
+}

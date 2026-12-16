@@ -1,0 +1,3891 @@
+[
+  {
+    "title": "2ª Corrida Panetone",
+    "city": "São Pedro da Aldeia",
+    "organizer": "W'Sports",
+    "place": "Praça Hemógenes Freire",
+    "starts": "2026-12-19T20:00",
+    "price": null,
+    "website": "https://todascorridas.com.br/corrida/rj/sao-pedro-da-aldeia/2a-corrida-panetone-2026/",
+    "registration": "Inscrições encerradas",
+    "details": "Kit Premium tinha camisa, ecobag, copo e medalha.",
+    "info": {
+      "unknown": false,
+      "distance": "6 km (corrida e caminhada)",
+      "deadline": "2026-11-15",
+      "lot": "Vendas encerradas",
+      "pickup": "Divulgada no Instagram @wsports.oficial",
+      "kits": [],
+      "profile": {
+        "name": "W'Sports",
+        "about": "Produtora de corridas, também escrita Warriors Sports",
+        "total": 1,
+        "next": "2ª Corrida Panetone, 19/12/2026",
+        "channel": "@wsports.oficial",
+        "url": "https://www.instagram.com/wsports.oficial/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida Rústica Força Total",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Força Total",
+    "place": "Av. Porto Feliz, 526, Lagoa do Balneário",
+    "starts": "2026-12-20T07:00",
+    "price": 10990,
+    "website": "https://www.022runners.com.br/evento/forca-total-trail-run",
+    "registration": "Inscrições abertas",
+    "details": "Percurso em terra. O kit sem camiseta esgotou.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "deadline": "2026-12-18",
+      "lot": "Já no 2º lote",
+      "pickup": "18 e 19/12, 14h às 18h, Empório ArtGranel (Rua Adolfo Silveira, 33)",
+      "kits": [
+        {
+          "name": "Kit Completo, 5 km ou 3 km",
+          "audience": "Geral",
+          "value": 109.9,
+          "fee": null,
+          "total": null,
+          "lot": "2º lote",
+          "items": "Camiseta, medalha, número de peito e bag"
+        },
+        {
+          "name": "Kit Econômico, 5 km ou 3 km",
+          "audience": "Geral",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "Esgotado",
+          "items": "Sem camiseta"
+        }
+      ],
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Fluir Run",
+    "city": "Cabo Frio",
+    "organizer": "Associação de Atletismo de Búzios",
+    "place": "Praça do Novo Portinho",
+    "starts": "2026-12-20T07:30",
+    "price": 9000,
+    "website": "https://www.ticketsports.com.br/e/fluir-run-88274",
+    "registration": "Inscrições abertas",
+    "details": "Era em 29/11 e foi adiada. Parte do texto do site ainda cita a data antiga.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "deadline": "2026-12-19",
+      "lot": "2º lote sem data publicada",
+      "pickup": "19/12, 14h às 20h, Igreja Fluir (Rua Mandacaru, 23)",
+      "kits": [
+        {
+          "name": "Kit Completo, 5 km",
+          "audience": "Geral",
+          "value": 100,
+          "fee": 12,
+          "total": 112,
+          "lot": "Valor do 1º lote; o 2º prevê R$ 120, sem data",
+          "items": "Camisa, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Completo, 5 km",
+          "audience": "60+ e PCD",
+          "value": 80,
+          "fee": 9.6,
+          "total": 89.6,
+          "lot": "20% de desconto",
+          "items": "Camisa, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Econômico, 5 km",
+          "audience": "Geral",
+          "value": 90,
+          "fee": 10.8,
+          "total": 100.8,
+          "lot": "2º lote",
+          "items": "Medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Econômico, 5 km",
+          "audience": "60+ e PCD",
+          "value": 72,
+          "fee": 8.64,
+          "total": 80.64,
+          "lot": "20% de desconto",
+          "items": "Medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Caminhada, 3 km",
+          "audience": "Geral",
+          "value": 100,
+          "fee": 12,
+          "total": 112,
+          "lot": "2º lote",
+          "items": "Camisa, medalha e número de peito"
+        },
+        {
+          "name": "Kit Caminhada, 3 km",
+          "audience": "60+ e PCD",
+          "value": 80,
+          "fee": 9.6,
+          "total": 89.6,
+          "lot": "20% de desconto",
+          "items": "Camisa, medalha e número de peito"
+        }
+      ],
+      "profile": {
+        "name": "Associação de Atletismo de Búzios",
+        "about": "Associação de corredores de Búzios",
+        "total": 1,
+        "next": "Fluir Run, 20/12/2026",
+        "channel": "@fluir_run",
+        "url": "https://www.instagram.com/fluir_run/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Legacy Run",
+    "city": "Rio das Ostras",
+    "organizer": "Alpha One Esportes",
+    "place": "Praia do Abricó",
+    "starts": "2026-12-20T07:30",
+    "price": 11000,
+    "website": "https://www.ticketsports.com.br/e/e-89016",
+    "registration": "Inscrições abertas",
+    "details": "A página não descreve o kit.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "deadline": "2026-12-19",
+      "lot": "Não publicada",
+      "pickup": "Não informada",
+      "kits": [
+        {
+          "name": "Corrida 5 km ou caminhada 3 km",
+          "audience": "Geral",
+          "value": 110,
+          "fee": 16.5,
+          "total": 126.5,
+          "lot": "Não publicada",
+          "items": "Não informado"
+        }
+      ],
+      "profile": {
+        "name": "Alpha One Esportes",
+        "about": "Produtora de corridas de Rio das Ostras",
+        "total": 0,
+        "next": "Legacy Run, 20/12/2026, e Alpha One Run, 21/02/2027",
+        "channel": "Página da prova",
+        "url": "https://www.ticketsports.com.br/e/e-88506"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "6ª Corrida da Virada",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "Av. Quatro Estações, Novo Portinho; chegada na Praia do Forte",
+    "starts": "2026-12-31T06:00",
+    "price": 9000,
+    "website": "https://www.ticketsports.com.br/e/e-85280",
+    "registration": "Inscrições abertas",
+    "details": "A prefeitura divulgou prazo até 22/12, mas a Ticket Sports mostra 20/12.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km (corrida e caminhada)",
+      "deadline": "2026-12-20",
+      "lot": "No 3º lote (Seven.in), sem data da próxima virada",
+      "pickup": "29/12, 11h às 17h30, Gotrix Mega; 30/12, 11h às 15h, Praça do Guta",
+      "kits": [
+        {
+          "name": "Corrida 5 km, Kit Completo (Ticket Sports)",
+          "audience": "Geral",
+          "value": 129.9,
+          "fee": 12.99,
+          "total": 142.89000000000001,
+          "lot": "Sem data publicada",
+          "items": "Camisa, medalha, número de peito e chip"
+        },
+        {
+          "name": "Corrida 5 km, Kit Eco (Ticket Sports)",
+          "audience": "Geral",
+          "value": 90,
+          "fee": 7.2,
+          "total": 97.2,
+          "lot": "Sem data publicada",
+          "items": "Medalha, número de peito e chip"
+        },
+        {
+          "name": "Caminhada 5 km, Kit Completo (Ticket Sports)",
+          "audience": "Geral",
+          "value": 120,
+          "fee": 9.6,
+          "total": 129.6,
+          "lot": "Sem data publicada",
+          "items": "Camisa, medalha e número de peito"
+        },
+        {
+          "name": "Caminhada 5 km, Kit Eco (Ticket Sports)",
+          "audience": "Geral",
+          "value": 90,
+          "fee": 9,
+          "total": 99,
+          "lot": "Sem data publicada",
+          "items": "Medalha e número de peito"
+        },
+        {
+          "name": "Corrida 5 km (Ticket Sports)",
+          "audience": "60+ e PCD",
+          "value": 80,
+          "fee": 8,
+          "total": 88,
+          "lot": "Metade do valor do último lote",
+          "items": "Confirmar o kit na inscrição"
+        },
+        {
+          "name": "Corrida ou caminhada 5 km (Seven.in)",
+          "audience": "Geral",
+          "value": 90,
+          "fee": 4.5,
+          "total": 94.5,
+          "lot": "3º lote",
+          "items": "A página não diz qual kit está incluído"
+        },
+        {
+          "name": "Corrida 5 km (Seven.in)",
+          "audience": "60+ e PCD",
+          "value": 75,
+          "fee": 3.75,
+          "total": 78.75,
+          "lot": "PCD: metade do valor do último lote",
+          "items": "A página não diz qual kit está incluído"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      },
+      "prior": [
+        "2025-12-31",
+        "2024-12-31"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "4ª Volta da Lagoa",
+    "city": "Saquarema",
+    "organizer": "Saquatrilhas",
+    "place": "Praça do Bem Estar",
+    "starts": "2026-12-31T07:00",
+    "price": 12000,
+    "website": "https://esportecorrida.com.br/v3/evento.php?evt=2748",
+    "registration": "A confirmar",
+    "details": "O perfil oficial avisou em 14/12 que as inscrições fechavam naquele dia.  Kits: Básico R$ 120, Completo R$ 140 e Premium R$ 180. Prêmio em dinheiro para os 3 primeiros dos 15 km: R$ 600, R$ 400 e R$ 200.",
+    "info": {
+      "unknown": false,
+      "distance": "15 km; 5 km; caminhada 3 km",
+      "deadline": "2026-12-14",
+      "lot": "Não publicada",
+      "pickup": "Será divulgada no Instagram @voltadalagoasaquarema",
+      "kits": [
+        {
+          "name": "Kit Premium",
+          "audience": "Geral",
+          "value": 180,
+          "fee": null,
+          "total": null,
+          "lot": "Preço divulgado no Instagram em 10/12; o site mostrava R$ 170",
+          "items": "Camisa, meias, viseira, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Completo",
+          "audience": "Geral",
+          "value": 140,
+          "fee": null,
+          "total": null,
+          "lot": "Preço divulgado no Instagram em 10/12",
+          "items": "Camisa, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Básico",
+          "audience": "Geral",
+          "value": 120,
+          "fee": null,
+          "total": null,
+          "lot": "Preço divulgado no Instagram em 10/12",
+          "items": "Medalha, número de peito e chip"
+        }
+      ],
+      "profile": {
+        "name": "Saquatrilhas",
+        "about": "Agência de trilhas e ecoturismo de Saquarema",
+        "total": 2,
+        "next": "4ª Volta da Lagoa, 31/12/2026",
+        "channel": "@voltadalagoasaquarema",
+        "url": "https://www.instagram.com/voltadalagoasaquarema/"
+      },
+      "prior": [
+        "2025-12-31"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corre Respirex (recreativa)",
+    "city": "Rio das Ostras",
+    "organizer": "Respirex",
+    "place": "Lagoa de Iriry",
+    "starts": "2027-01-09T07:00",
+    "price": 0,
+    "website": "https://www.sympla.com.br/evento/corre-respirex-lagoa-do-iriri/3677616",
+    "registration": "Inscrições abertas",
+    "details": "Pede 1 kg de alimento. Sem medalha nem premiação.",
+    "info": {
+      "unknown": false,
+      "distance": "Corrida e caminhada",
+      "lot": "Gratuita",
+      "pickup": "Sem kit",
+      "kits": [
+        {
+          "name": "Corrida e caminhada",
+          "audience": "Geral",
+          "value": 0,
+          "fee": 0,
+          "total": 0,
+          "lot": "Gratuita, com 1 kg de alimento",
+          "items": "Sem kit"
+        }
+      ],
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Energia em Movimento",
+    "city": "Cabo Frio",
+    "organizer": "Circuito Energia em Movimento",
+    "place": "Praça do Guta, Praia do Forte",
+    "starts": "2027-01-10T00:00",
+    "price": 6000,
+    "website": "https://www.circuitoenergiaemmovimento.com.br",
+    "registration": "Inscrições abertas",
+    "details": "1.000 vagas. O evento vai de 9 a 10/01 e tem espaço infantil gratuito. O site oficial não abriu na consulta; dados da imprensa.",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "lot": "Preço único divulgado",
+      "pickup": "Não informada",
+      "kits": [
+        {
+          "name": "5 km, inteira",
+          "audience": "Geral",
+          "value": 60,
+          "fee": null,
+          "total": null,
+          "lot": "Preço único divulgado",
+          "items": "Camisa, sacochila, viseira, número de peito e chip; medalha na chegada"
+        },
+        {
+          "name": "5 km, meia-entrada",
+          "audience": "Meia-entrada",
+          "value": 30,
+          "fee": null,
+          "total": null,
+          "lot": "Preço único divulgado",
+          "items": "Camisa, sacochila, viseira, número de peito e chip; medalha na chegada"
+        }
+      ],
+      "profile": {
+        "name": "Circuito Energia em Movimento",
+        "about": "Circuito de corridas",
+        "total": 0,
+        "next": "Etapa Cabo Frio, 10/01/2027",
+        "channel": "Site oficial",
+        "url": "https://www.circuitoenergiaemmovimento.com.br"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Treinão Panobianco Mariléia",
+    "city": "Rio das Ostras",
+    "organizer": "Academia Panobianco",
+    "place": "Academia Panobianco, Av. Jane Maria Martins Figueira, 1547",
+    "starts": "2027-01-10T06:00",
+    "price": 5000,
+    "website": "https://www.sympla.com.br/evento/treinao-panobianco-marileia-5km/3670124",
+    "registration": "Inscrições abertas",
+    "details": "",
+    "info": {
+      "unknown": false,
+      "distance": "5 km (corrida e caminhada)",
+      "deadline": "2027-01-04",
+      "lot": "Preço único",
+      "pickup": "09/01, 14h às 18h, na academia",
+      "kits": [
+        {
+          "name": "5 km, corrida ou caminhada",
+          "audience": "Geral",
+          "value": 50,
+          "fee": 5,
+          "total": 55,
+          "lot": "Preço único",
+          "items": "Camisa"
+        }
+      ],
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Gaivota Run 2027",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Clube Recreativo Gaivota",
+    "place": "Clube Recreativo Gaivota",
+    "starts": "2027-01-17T08:00",
+    "price": 6000,
+    "website": "https://www.022runners.com.br/evento/gaivota-run-2027",
+    "registration": "Inscrições abertas",
+    "details": "Pelo regulamento, o 2º lote (R$ 85) vale de 16/11 a 20/12, mas o site ainda cobra o 1º. Vagas: 300 na corrida e 50 na caminhada.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3,5 km",
+      "deadline": "2026-12-31",
+      "lot": "Pode subir para R$ 85 a qualquer momento",
+      "pickup": "16/01, na sede do clube",
+      "kits": [
+        {
+          "name": "Corrida 5 km, Kit Completo",
+          "audience": "Geral",
+          "value": 70,
+          "fee": null,
+          "total": null,
+          "lot": "1º lote no site; R$ 85 no 2º, pelo regulamento",
+          "items": "Camiseta, medalha, número de peito e chip"
+        },
+        {
+          "name": "Corrida 5 km, Kit Econômico",
+          "audience": "Geral",
+          "value": 60,
+          "fee": null,
+          "total": null,
+          "lot": "1º lote no site",
+          "items": "Medalha, número de peito e chip"
+        },
+        {
+          "name": "Caminhada 3,5 km, Kit Completo",
+          "audience": "Geral",
+          "value": 50,
+          "fee": null,
+          "total": null,
+          "lot": "Valor do 1º lote; R$ 85 no 2º, pelo regulamento",
+          "items": "Camiseta, medalha e número de peito"
+        },
+        {
+          "name": "Caminhada 3,5 km, Kit Econômico",
+          "audience": "Geral",
+          "value": 40,
+          "fee": null,
+          "total": null,
+          "lot": "Não publicada",
+          "items": "Medalha e número de peito"
+        }
+      ],
+      "profile": {
+        "name": "Clube Recreativo Gaivota",
+        "about": "Clube de São Pedro da Aldeia",
+        "total": 0,
+        "next": "Gaivota Run, 17/01/2027",
+        "channel": "Página da prova",
+        "url": "https://www.022runners.com.br/evento/gaivota-run-2027"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Iron Run",
+    "city": "Iguaba Grande",
+    "organizer": "Iron Fox Sport Center",
+    "place": "Não informado",
+    "starts": "2027-01-17T00:00",
+    "price": 9000,
+    "website": "https://esportecorrida.com.br/v3/evento.php?evt=2948",
+    "registration": "Inscrições abertas",
+    "details": "O cartaz anuncia R$ 65 promocional, sem prazo. Prêmio em dinheiro para os 3 primeiros dos 6 km: R$ 600, R$ 400 e R$ 200.",
+    "info": {
+      "unknown": true,
+      "distance": "6 km; caminhada 3 km",
+      "lot": "Não publicada",
+      "pickup": "Será divulgada",
+      "kits": [
+        {
+          "name": "Corrida 6 km ou caminhada 3 km",
+          "audience": "Geral",
+          "value": 90,
+          "fee": null,
+          "total": null,
+          "lot": "Cartaz anuncia R$ 65 promocional, sem prazo",
+          "items": "Camiseta e número de peito; medalha na chegada"
+        },
+        {
+          "name": "Corrida 6 km ou caminhada 3 km",
+          "audience": "60+",
+          "value": 45,
+          "fee": null,
+          "total": null,
+          "lot": "Metade do valor geral",
+          "items": "Camiseta e número de peito; medalha na chegada"
+        }
+      ],
+      "profile": {
+        "name": "Iron Fox Sport Center",
+        "about": "Academia",
+        "total": 0,
+        "next": "Iron Run, 17/01/2027",
+        "channel": "Página da prova",
+        "url": "https://esportecorrida.com.br/v3/evento.php?evt=2948"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Brasil Kids Run (infantil)",
+    "city": "Rio das Ostras",
+    "organizer": "Folha Entretenimento",
+    "place": "Shopping Plaza Rio das Ostras",
+    "starts": "2027-01-23T11:00",
+    "price": 5999,
+    "website": "https://www.boracorrerbrasil.com.br/rj/rio-das-ostras/corrida/brasil-kids-run-shopping-plaza-rio-das-ostras-2027-01-23",
+    "registration": "Inscrições abertas",
+    "details": "Há uma segunda opção de R$ 129; a página não explica a diferença.",
+    "info": {
+      "unknown": false,
+      "distance": "50 m a 300 m, de 2 a 14 anos",
+      "deadline": "2027-01-21",
+      "lot": "Não publicada",
+      "pickup": "Não informada",
+      "kits": [
+        {
+          "name": "Opção mais barata",
+          "audience": "Infantil",
+          "value": 59.99,
+          "fee": null,
+          "total": null,
+          "lot": "Não publicada",
+          "items": "Não informado; medalha de participação"
+        },
+        {
+          "name": "Opção mais cara",
+          "audience": "Infantil",
+          "value": 129,
+          "fee": null,
+          "total": null,
+          "lot": "Não publicada",
+          "items": "Não informado; medalha de participação"
+        }
+      ],
+      "profile": {
+        "name": "Folha Entretenimento",
+        "about": "Produtora da Sun Race",
+        "total": 2,
+        "next": "Brasil Kids Run, 23/01/2027, e SUN RACE, 21/03/2027",
+        "channel": "@sun.race",
+        "url": "https://www.instagram.com/sun.race/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Summer Night Run",
+    "city": "Arraial do Cabo",
+    "organizer": "Santorine Produções",
+    "place": "Orla Flávia Alessandra, Praia Grande",
+    "starts": "2027-01-30T18:00",
+    "price": 7000,
+    "website": "https://www.ticketsports.com.br/e/CORRIDA+SUMMER+NIGHT+RUN+-88555",
+    "registration": "Inscrições abertas",
+    "details": "O kit de R$ 90 com camisa esgotou. O texto do site cita prazo até 25/01.",
+    "info": {
+      "unknown": false,
+      "distance": "6 km",
+      "deadline": "2027-01-27",
+      "lot": "Por quantidade de vagas, sem data",
+      "pickup": "Arena na Praia Grande; datas não informadas",
+      "kits": [
+        {
+          "name": "Kit Premium 1",
+          "audience": "Geral e 60+",
+          "value": 120,
+          "fee": 12,
+          "total": 132,
+          "lot": "Por quantidade de vagas",
+          "items": "Camisa, boné, medalha, número com chip e sacola"
+        },
+        {
+          "name": "Kit Verão",
+          "audience": "Geral e 60+",
+          "value": 70,
+          "fee": 7,
+          "total": 77,
+          "lot": "Por quantidade de vagas",
+          "items": "Medalha, número, chip e sacola, sem camisa"
+        },
+        {
+          "name": "Kit Meia-entrada",
+          "audience": "60+ e PCD",
+          "value": 60,
+          "fee": null,
+          "total": null,
+          "lot": "Por quantidade de vagas",
+          "items": "Camisa, medalha, número de peito e certificado digital"
+        },
+        {
+          "name": "Kit Atleta",
+          "audience": "Geral e 60+",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "Esgotado (custava R$ 90)",
+          "items": "Camisa, medalha, número de peito e certificado digital"
+        },
+        {
+          "name": "Kit Premium",
+          "audience": "Geral e 60+",
+          "value": null,
+          "fee": null,
+          "total": null,
+          "lot": "Esgotado",
+          "items": "Camisa, canga ou chinelo, medalha, número de peito e certificado digital"
+        }
+      ],
+      "profile": {
+        "name": "Santorine Produções",
+        "about": "Produtora da Summer Night Run e da Meia Maratona Internacional de Cabo Frio",
+        "total": 3,
+        "next": "Summer Night Run, 30/01/2027",
+        "channel": "@summernightrunarraial",
+        "url": "https://www.instagram.com/summernightrunarraial/"
+      },
+      "prior": [
+        "2026-01-31"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corre Pra Ver Se Estou No Esquina",
+    "city": "São Pedro da Aldeia",
+    "organizer": "022 Runners",
+    "place": "Av. Getúlio Vargas, 453, Centro",
+    "starts": "2027-01-31T07:30",
+    "price": 8990,
+    "website": "https://www.022runners.com.br/evento/corre-pra-ver-se-estou-no-esquina",
+    "registration": "Inscrições abertas",
+    "details": "Pré-carnaval com 2 pontos de chope no percurso e roda de samba na chegada.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km",
+      "deadline": "2027-01-29",
+      "lot": "Não publicada",
+      "pickup": "29/01, Esquina Pub",
+      "kits": [
+        {
+          "name": "Kit Completo, 5 km",
+          "audience": "Geral",
+          "value": 89.9,
+          "fee": null,
+          "total": null,
+          "lot": "Não publicada",
+          "items": "Camiseta, medalha, bag e copo personalizado"
+        }
+      ],
+      "profile": {
+        "name": "022 Runners",
+        "about": "Equipe e site de inscrições de São Pedro da Aldeia",
+        "total": 1,
+        "next": "Corre Pra Ver Se Estou No Esquina, 31/01/2027",
+        "channel": "022runners.com.br",
+        "url": "https://www.022runners.com.br"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Night Run Music, etapa Pagode",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "Calçadão Oscar Niemeyer (Clube Náutico)",
+    "starts": "2027-02-13T18:00",
+    "price": 7500,
+    "website": "https://esportecorrida.com.br/v3/evento.php?evt=2927",
+    "registration": "Inscrições abertas",
+    "details": "O site lista a cidade como Rio de Janeiro, mas cartaz e regulamento confirmam Araruama.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "deadline": "2027-02-10",
+      "lot": "1º lote até 05/01; 2º até 07/02; depois, valor integral",
+      "pickup": "12/02, 19h às 21h; 13/02, 8h às 13h, loja Hipergranel (Rua Ary Barroso, 100)",
+      "kits": [
+        {
+          "name": "Kit VIP",
+          "audience": "Geral",
+          "value": 130,
+          "fee": null,
+          "total": null,
+          "lot": "1º lote até 05/01; R$ 140 até 07/02; depois R$ 240",
+          "items": "Camiseta, copo com alça, viseira, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Básico",
+          "audience": "Geral",
+          "value": 100,
+          "fee": null,
+          "total": null,
+          "lot": "1º lote até 05/01; R$ 110 até 07/02; depois R$ 180",
+          "items": "Camiseta, medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Econômico",
+          "audience": "Geral",
+          "value": 75,
+          "fee": null,
+          "total": null,
+          "lot": "1º lote até 05/01; R$ 85 até 07/02; depois R$ 130",
+          "items": "Medalha, número de peito e chip"
+        }
+      ],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      },
+      "prior": [
+        "2026-09-19"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida Alpha One Run",
+    "city": "Rio das Ostras",
+    "organizer": "Alpha One Esportes",
+    "place": "Lagoa de Iriry",
+    "starts": "2027-02-21T07:00",
+    "price": 12000,
+    "website": "https://www.ticketsports.com.br/e/e-88506",
+    "registration": "Inscrições abertas",
+    "details": "Grupos de 5 ou mais têm 10% de desconto.",
+    "info": {
+      "unknown": false,
+      "distance": "10 km; 5 km; caminhada 3 km; kids",
+      "deadline": "2027-01-21",
+      "lot": "Não publicada",
+      "pickup": "Será divulgada",
+      "kits": [
+        {
+          "name": "10 km, 5 km, 3 km ou kids",
+          "audience": "Geral e 60+",
+          "value": 120,
+          "fee": 18,
+          "total": 138,
+          "lot": "Não publicada",
+          "items": "Camiseta; demais itens não informados"
+        },
+        {
+          "name": "10 km, 5 km, 3 km ou kids",
+          "audience": "PCD",
+          "value": 60,
+          "fee": 9,
+          "total": 69,
+          "lot": "Não publicada",
+          "items": "Camiseta; demais itens não informados"
+        }
+      ],
+      "profile": {
+        "name": "Alpha One Esportes",
+        "about": "Produtora de corridas de Rio das Ostras",
+        "total": 0,
+        "next": "Legacy Run, 20/12/2026, e Alpha One Run, 21/02/2027",
+        "channel": "Página da prova",
+        "url": "https://www.ticketsports.com.br/e/e-88506"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Tropical Run",
+    "city": "Saquarema",
+    "organizer": "Solix Eventos",
+    "place": "Vilatur",
+    "starts": "2027-02-21T07:00",
+    "price": 5592,
+    "website": "https://solixeventos.com.br/tropical-run",
+    "registration": "Inscrições abertas",
+    "details": "Meia-entrada legal de 50%. Mesma organização da Pace Run Experience.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km; kids",
+      "lot": "Lote de abertura até 16/12; depois R$ 69,90",
+      "pickup": "Local e horário a definir. Pede 1 kg de alimento por kit.",
+      "kits": [
+        {
+          "name": "5 km ou caminhada 3 km, Kit Básico",
+          "audience": "Geral",
+          "value": 55.92,
+          "fee": 5.59,
+          "total": 61.510000000000005,
+          "lot": "Lote de abertura até 16/12; depois R$ 69,90",
+          "items": "Medalha e número de peito com chip"
+        },
+        {
+          "name": "5 km ou caminhada 3 km, Kit Completo",
+          "audience": "Geral",
+          "value": 71.92,
+          "fee": 7.19,
+          "total": 79.11,
+          "lot": "Lote de abertura até 16/12; depois R$ 89,90",
+          "items": "Abadá, copo com cordão, medalha e número de peito com chip"
+        },
+        {
+          "name": "Corrida Kids, Kit Básico",
+          "audience": "Infantil",
+          "value": 39.92,
+          "fee": 3.99,
+          "total": 43.910000000000004,
+          "lot": "Lote de abertura até 16/12; depois R$ 49,90",
+          "items": "Medalha e número de peito"
+        },
+        {
+          "name": "Corrida Kids, Kit Completo",
+          "audience": "Infantil",
+          "value": 55.92,
+          "fee": 5.59,
+          "total": 61.510000000000005,
+          "lot": "Lote de abertura até 16/12; depois R$ 69,90",
+          "items": "Abadá infantil, medalha e número de peito"
+        }
+      ],
+      "profile": {
+        "name": "Solix Eventos",
+        "about": "Produtora de corridas de Saquarema. Até dezembro de 2026 usava o nome Pace Run.",
+        "total": 1,
+        "next": "Tropical Run, 21/02/2027",
+        "channel": "@solixeventos",
+        "url": "https://www.instagram.com/solixeventos/"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida da APAE",
+    "city": "São Pedro da Aldeia",
+    "organizer": "APAE de São Pedro da Aldeia",
+    "place": "Praça das Águas, Centro",
+    "starts": "2027-03-07T07:30",
+    "price": 8990,
+    "website": "https://www.ticketsports.com.br/e/e-88679",
+    "registration": "Inscrições abertas",
+    "details": "Era em 13/12 e foi adiada.",
+    "info": {
+      "unknown": false,
+      "distance": "5 km; caminhada 3 km",
+      "deadline": "2027-03-05",
+      "lot": "No 1º lote; próximos R$ 99,90 e R$ 119,90, sem data",
+      "pickup": "06/03, 9h às 17h, sede da APAE (Rua do Porto, 36)",
+      "kits": [
+        {
+          "name": "Corrida 5 km ou caminhada 3 km",
+          "audience": "Geral",
+          "value": 89.9,
+          "fee": 10.79,
+          "total": 100.69,
+          "lot": "1º lote; depois R$ 99,90 e R$ 119,90, sem data",
+          "items": "Camisa, sacola, número de peito e chip"
+        },
+        {
+          "name": "Corrida 5 km ou caminhada 3 km",
+          "audience": "60+ e PCD",
+          "value": 59.95,
+          "fee": 7.19,
+          "total": 67.14,
+          "lot": "Metade do valor do 3º lote",
+          "items": "Camisa, sacola, número de peito e chip"
+        }
+      ],
+      "profile": {
+        "name": "APAE de São Pedro da Aldeia",
+        "about": "Associação beneficente",
+        "total": 0,
+        "next": "1ª Corrida da APAE, 07/03/2027",
+        "channel": "Página da prova",
+        "url": "https://www.ticketsports.com.br/e/e-88679"
+      },
+      "prior": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Aloha Spirit Run",
+    "city": "Saquarema",
+    "organizer": "Aloha Spirit",
+    "place": "Praia de Itaúna",
+    "starts": "2027-03-07T07:00",
+    "price": 8900,
+    "website": "https://www.ticketsports.com.br/e/e-89125",
+    "registration": "Inscrições abertas",
+    "details": "15 km às 7h, 5 km às 7h15, kids às 9h30. Não há entrega de kit no dia da corrida.",
+    "info": {
+      "unknown": false,
+      "distance": "15 km trail; 5 km; kids",
+      "deadline": "2027-03-03",
+      "lot": "Não publicada",
+      "pickup": "04/03, 14h às 19h; 05/03, 10h às 21h; 06/03, 6h às 16h",
+      "kits": [
+        {
+          "name": "5 km, Kit Completo",
+          "audience": "Geral",
+          "value": 109,
+          "fee": 10.9,
+          "total": 119.9,
+          "lot": "Não publicada",
+          "items": "Camisa, ecobag, medalha e número com chip"
+        },
+        {
+          "name": "5 km, Kit Simples",
+          "audience": "Geral",
+          "value": 89,
+          "fee": 8.9,
+          "total": 97.9,
+          "lot": "Não publicada",
+          "items": "Medalha e número com chip"
+        },
+        {
+          "name": "15 km trail, Kit Completo",
+          "audience": "Geral",
+          "value": 109,
+          "fee": 10.9,
+          "total": 119.9,
+          "lot": "Não publicada",
+          "items": "Camisa, ecobag, medalha e número com chip"
+        },
+        {
+          "name": "15 km trail, Kit Simples",
+          "audience": "Geral",
+          "value": 109,
+          "fee": 10.9,
+          "total": 119.9,
+          "lot": "Hoje custa o mesmo que o Kit Completo",
+          "items": "Medalha e número com chip"
+        },
+        {
+          "name": "5 km, qualquer kit",
+          "audience": "PCD",
+          "value": 54.5,
+          "fee": 6,
+          "total": 60.5,
+          "lot": "Metade do valor do último lote",
+          "items": "Conforme o kit escolhido"
+        },
+        {
+          "name": "15 km trail, Kit Completo",
+          "audience": "PCD",
+          "value": 74.5,
+          "fee": 7.45,
+          "total": 81.95,
+          "lot": "Metade do valor do último lote",
+          "items": "Camisa, ecobag, medalha e número com chip"
+        },
+        {
+          "name": "15 km trail, Kit Simples",
+          "audience": "PCD",
+          "value": 64.5,
+          "fee": 6,
+          "total": 70.5,
+          "lot": "Metade do valor do último lote",
+          "items": "Medalha e número com chip"
+        },
+        {
+          "name": "5 km, qualquer kit",
+          "audience": "60+",
+          "value": 109,
+          "fee": 10.9,
+          "total": 119.9,
+          "lot": "O site anuncia 50%, mas não aplica o desconto",
+          "items": "Conforme o kit escolhido"
+        },
+        {
+          "name": "15 km trail, Kit Completo",
+          "audience": "60+",
+          "value": 149,
+          "fee": 14.9,
+          "total": 163.9,
+          "lot": "Sai mais caro que o preço geral",
+          "items": "Camisa, ecobag, medalha e número com chip"
+        },
+        {
+          "name": "15 km trail, Kit Simples",
+          "audience": "60+",
+          "value": 129,
+          "fee": 12.9,
+          "total": 141.9,
+          "lot": "Sai mais caro que o preço geral",
+          "items": "Medalha e número com chip"
+        },
+        {
+          "name": "Kids Run",
+          "audience": "Infantil",
+          "value": 60,
+          "fee": 6,
+          "total": 66,
+          "lot": "Não publicada",
+          "items": "Não informado"
+        }
+      ],
+      "profile": {
+        "name": "Aloha Spirit",
+        "about": "Festival de esportes aquáticos com etapa de corrida",
+        "total": 1,
+        "next": "Aloha Spirit Run, 07/03/2027",
+        "channel": "@alohaspiritrun",
+        "url": "https://www.instagram.com/alohaspiritrun/"
+      },
+      "prior": [
+        "2026-03-15"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "SUN RACE Saquarema",
+    "city": "Saquarema",
+    "organizer": "Folha Entretenimento",
+    "place": "A confirmar",
+    "starts": "2027-03-21T06:00",
+    "price": 9900,
+    "website": "https://www.ticketsports.com.br/e/e-89349",
+    "registration": "Inscrições abertas",
+    "details": "O texto do site traz uma largada em Niterói, provavelmente copiada de outra etapa.",
+    "info": {
+      "unknown": false,
+      "distance": "10 km; 5 km; 3 km",
+      "deadline": "2027-03-19",
+      "lot": "Não publicada",
+      "pickup": "19/03, 13h às 20h; 20/03, 10h às 20h; local a anunciar",
+      "kits": [
+        {
+          "name": "Kit Ouro, 3, 5 ou 10 km",
+          "audience": "Geral",
+          "value": 99,
+          "fee": 11.88,
+          "total": 110.88,
+          "lot": "Não publicada",
+          "items": "Medalha, número de peito e chip"
+        },
+        {
+          "name": "Kit Diamante, 3, 5 ou 10 km",
+          "audience": "Geral",
+          "value": 149,
+          "fee": 17.88,
+          "total": 166.88,
+          "lot": "Não publicada",
+          "items": "Camisa, ecobag, medalha, número de peito e chip"
+        }
+      ],
+      "profile": {
+        "name": "Folha Entretenimento",
+        "about": "Produtora da Sun Race",
+        "total": 2,
+        "next": "Brasil Kids Run, 23/01/2027, e SUN RACE, 21/03/2027",
+        "channel": "@sun.race",
+        "url": "https://www.instagram.com/sun.race/"
+      },
+      "prior": [
+        "2026-05-17"
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Pace Run Experience",
+    "city": "Saquarema",
+    "organizer": "Solix Eventos",
+    "place": "",
+    "starts": "2026-12-13T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Campo da Aviação. CorridasBR e Esporte Corrida listam Cabo Frio, mas a organização informa Saquarema.",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km; caminhada 3 km; kids",
+      "proof": "Resultado publicado",
+      "source": "Resultado, Esporte Corrida",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Negativo",
+          "topic": "Largada",
+          "text": "Um participante relatou 40 minutos de atraso na largada.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dg5VKAZBDJR/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "O mesmo participante sentiu falta de água no calor.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dg5VKAZBDJR/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Premiação",
+          "text": "Também relatou demora na premiação.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dg5VKAZBDJR/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "Houve relato de ausência de ponto de hidratação no percurso de 3 km.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Número de peito",
+          "text": "Participantes relataram erros nos nomes dos números de peito.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Área VIP",
+          "text": "Houve relatos de falta de assentos na área VIP.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Crianças",
+          "text": "Famílias disseram que não encontraram a monitoria infantil anunciada.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Crianças",
+          "text": "Segundo relatos, a falta de apoio infantil dificultou a participação de responsáveis.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Percurso",
+          "text": "Participantes estimaram percursos de 5,5 e 10,5 km nas provas de 5 e 10 km. As medidas não foram aferidas pela MOVVA.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Cronometragem",
+          "text": "Houve questionamentos sobre a cronometragem.",
+          "origin": "Grupo de WhatsApp"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Houve também um elogio à experiência.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dg5VKAZBDJR/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Resposta da organização",
+          "text": "A organização pediu desculpas pelos imprevistos.",
+          "origin": "Publicação da organização no Instagram",
+          "url": "https://www.instagram.com/p/Dg8tNgJkWOk/"
+        }
+      ],
+      "profile": {
+        "name": "Solix Eventos",
+        "about": "Produtora de corridas de Saquarema. Até dezembro de 2026 usava o nome Pace Run.",
+        "total": 1,
+        "next": "Tropical Run, 21/02/2027",
+        "channel": "@solixeventos",
+        "url": "https://www.instagram.com/solixeventos/"
+      },
+      "summary": "Houve elogio à experiência e críticas ao atraso da largada. Relatos recebidos por WhatsApp também mencionam falta de água nos 3 km, dúvidas sobre distância e cronometragem e dificuldades com a estrutura para famílias. A organização pediu desculpas por imprevistos."
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2º Corre MovFit",
+    "city": "Cabo Frio",
+    "organizer": "MovFit",
+    "place": "",
+    "starts": "2026-12-13T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "2ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km; caminhada 3 km",
+      "proof": "Só divulgação",
+      "source": "Sympla",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Uma Onda de Inclusão",
+    "city": "Cabo Frio",
+    "organizer": "Uma Onda de Inclusão",
+    "place": "",
+    "starts": "2026-12-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km; caminhada 3 km",
+      "proof": "Só divulgação",
+      "source": "Instagram",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "10ª Corrida da Equipe VO2 Runners",
+    "city": "Araruama",
+    "organizer": "Equipe VO2 Runners",
+    "place": "",
+    "starts": "2026-11-15T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "10 anos da equipe",
+    "info": {
+      "unknown": true,
+      "distance": "5 km; desafio de 10 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Participantes parabenizaram a organização.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/Dfw945szlid/"
+        }
+      ],
+      "profile": {
+        "name": "Equipe VO2 Runners",
+        "about": "Equipe de corrida de rua de Araruama",
+        "total": 1,
+        "next": null,
+        "channel": "@vo2runners",
+        "url": "https://www.instagram.com/vo2runners/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Meia Maratona Internacional de Cabo Frio",
+    "city": "Cabo Frio",
+    "organizer": "Santorine Produções",
+    "place": "",
+    "starts": "2026-11-08T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21, 10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Evolução",
+          "text": "Um participante de várias edições percebeu melhorias.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dfj60HxCAe4/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Uma pessoa descreveu a estreia nos 21 km como inesquecível.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dfj60HxCAe4/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Clima",
+          "text": "Houve relato de sol, vento e chuva durante o percurso.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dfj60HxCAe4/"
+        }
+      ],
+      "profile": {
+        "name": "Santorine Produções",
+        "about": "Produtora da Summer Night Run e da Meia Maratona Internacional de Cabo Frio",
+        "total": 3,
+        "next": "Summer Night Run, 30/01/2027",
+        "channel": "@summernightrunarraial",
+        "url": "https://www.instagram.com/summernightrunarraial/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Corrida do Consumidor",
+    "city": "Iguaba Grande",
+    "organizer": "Prefeitura de Iguaba Grande",
+    "place": "",
+    "starts": "2026-11-08T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "2ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "XRun Pink Edition",
+    "city": "Rio das Ostras",
+    "organizer": "X Life",
+    "place": "",
+    "starts": "2026-10-25T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Balneário Run",
+    "city": "São Pedro da Aldeia",
+    "organizer": "022 Runners",
+    "place": "",
+    "starts": "2026-10-18T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Avaliações no site de inscrição",
+      "source": "022 Runners",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Atenção",
+          "topic": "Notas do site",
+          "text": "O site de inscrição registra 4,5 na avaliação geral. Os comentários escritos antecedem a prova.",
+          "origin": "Avaliações no site de inscrição",
+          "url": "https://www.022runners.com.br/evento/balneario-run"
+        }
+      ],
+      "profile": {
+        "name": "022 Runners",
+        "about": "Equipe e site de inscrições de São Pedro da Aldeia",
+        "total": 1,
+        "next": "Corre Pra Ver Se Estou No Esquina, 31/01/2027",
+        "channel": "022runners.com.br",
+        "url": "https://www.022runners.com.br"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "17ª XC Run Búzios",
+    "city": "Búzios",
+    "organizer": "Tribus",
+    "place": "",
+    "starts": "2026-10-17T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Mais de 1.800 atletas, segundo a organização",
+    "info": {
+      "unknown": true,
+      "distance": "42 km solo, dupla e quarteto",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Estreantes manifestaram intenção de voltar.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DexxfCNlwe7/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Percurso",
+          "text": "Nos 42 km, um corredor relatou lama, areia e trechos alagados.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=qU7r3kYPG68"
+        }
+      ],
+      "profile": {
+        "name": "Tribus",
+        "about": "Organiza a XC Run Búzios",
+        "total": 2,
+        "next": null,
+        "channel": "@xcrunoficial",
+        "url": "https://www.instagram.com/xcrunoficial/"
+      }
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "4ª Prime Night Run",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Prime Sport Center",
+    "place": "",
+    "starts": "2026-10-10T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "4ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Prime Sport Center",
+        "about": "Academia de São Pedro da Aldeia",
+        "total": 2,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Forte Run",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2026-09-27T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "8ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "12 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Participantes elogiaram a organização.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DdzkifhBL1k/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Percurso",
+          "text": "Um corredor destacou o trecho de areia nos 12 km.",
+          "origin": "Vídeo no Instagram",
+          "url": "https://www.instagram.com/p/Ddy2aBgJ9CD/"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "RP Run",
+    "city": "Saquarema",
+    "organizer": "RP Eventos",
+    "place": "",
+    "starts": "2026-09-27T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "RP Eventos",
+        "about": "Produtora com provas em Saquarema",
+        "total": 5,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida de Aniversário da Arena MMP",
+    "city": "São Pedro da Aldeia",
+    "organizer": "022 Runners",
+    "place": "",
+    "starts": "2026-09-27T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 e 3 km",
+      "proof": "Só divulgação",
+      "source": "022 Runners",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "022 Runners",
+        "about": "Equipe e site de inscrições de São Pedro da Aldeia",
+        "total": 1,
+        "next": "Corre Pra Ver Se Estou No Esquina, 31/01/2027",
+        "channel": "022runners.com.br",
+        "url": "https://www.022runners.com.br"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida Samba, etapa Araruama",
+    "city": "Araruama",
+    "organizer": "RGV Eventos",
+    "place": "",
+    "starts": "2026-09-20T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida das Baleias",
+    "city": "Arraial do Cabo",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2026-09-20T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "12ª Corrida Rústica Solidária",
+    "city": "Rio das Ostras",
+    "organizer": "Associação dos Corredores de Rua de Macaé",
+    "place": "",
+    "starts": "2026-09-20T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "12ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Night Run Music, etapa Sertanejo",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2026-09-19T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Percurso",
+          "text": "O percurso recebeu elogios.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DdhN3WPx8q5/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Clima",
+          "text": "Houve relato de vento forte à noite.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DdhN3WPx8q5/"
+        }
+      ],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corre Delas, Não ao Feminicídio",
+    "city": "Cabo Frio",
+    "organizer": "Impacto Ativo Pro",
+    "place": "",
+    "starts": "2026-09-13T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Impacto Ativo Pro",
+        "about": "Organiza a Corre Delas, em Cabo Frio",
+        "total": 1,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Alvorada Race, Equilíbrio",
+    "city": "Saquarema",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-09-13T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida pela Vida",
+    "city": "Cabo Frio",
+    "organizer": "CEI",
+    "place": "",
+    "starts": "2026-09-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "6ª edição; mais de 1.000 pessoas, segundo patrocinador",
+    "info": {
+      "unknown": true,
+      "distance": "16 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "A organização recebeu elogios.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/Dc8cfg7x4xC/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Clima",
+          "text": "Participantes gostaram da prova mesmo com chuva.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Dc86MpNKzkE/"
+        }
+      ],
+      "profile": {
+        "name": "CEI",
+        "about": "Realiza a Corrida pela Vida, em Cabo Frio",
+        "total": 2,
+        "next": null,
+        "channel": "@ceidecabofrio",
+        "url": "https://www.instagram.com/ceidecabofrio/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida Solidária da Independência",
+    "city": "São Pedro da Aldeia",
+    "organizer": "022 Runners",
+    "place": "",
+    "starts": "2026-09-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "8 km",
+      "proof": "Só divulgação",
+      "source": "022 Runners",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "022 Runners",
+        "about": "Equipe e site de inscrições de São Pedro da Aldeia",
+        "total": 1,
+        "next": "Corre Pra Ver Se Estou No Esquina, 31/01/2027",
+        "channel": "022runners.com.br",
+        "url": "https://www.022runners.com.br"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Track&Field Experience, Park Lagos",
+    "city": "Cabo Frio",
+    "organizer": "TF Sports",
+    "place": "",
+    "starts": "2026-08-30T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "16 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "TF Sports",
+        "about": "Organiza o circuito Track&Field Experience",
+        "total": 3,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "5ª Corrida Morada da Aviação Naval",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Marinha e Prefeitura de São Pedro da Aldeia",
+    "place": "",
+    "starts": "2026-08-30T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "5ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "Marinha do Brasil",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "3ª Meia Maratona N. Sra. de Nazaré",
+    "city": "Saquarema",
+    "organizer": "IR Assessoria Esportiva",
+    "place": "",
+    "starts": "2026-08-30T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "3ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "21 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Percurso",
+          "text": "Um corredor destacou a paisagem e o grupo pequeno.",
+          "origin": "Publicação no Instagram",
+          "url": "https://www.instagram.com/p/Dcr6avrkZ6X/"
+        }
+      ],
+      "profile": {
+        "name": "IR Assessoria Esportiva",
+        "about": "Assessoria da Meia Maratona N. Sra. de Nazaré",
+        "total": 3,
+        "next": null,
+        "channel": "@meiamaratonasaquarema",
+        "url": "https://www.instagram.com/meiamaratonasaquarema/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida da Inclusão",
+    "city": "Búzios",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-08-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Fundão Run",
+    "city": "Cabo Frio",
+    "organizer": "Turma do Fundão Run",
+    "place": "",
+    "starts": "2026-08-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km; caminhada 3 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Pace Run Saquarema, Corrida Solidária",
+    "city": "Saquarema",
+    "organizer": "Solix Eventos",
+    "place": "",
+    "starts": "2026-08-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Organizada com o nome antigo, Pace Run. Sem chip.",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Só divulgação",
+      "source": "Mobiliza Eventos",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "Solix Eventos",
+        "about": "Produtora de corridas de Saquarema. Até dezembro de 2026 usava o nome Pace Run.",
+        "total": 1,
+        "next": "Tropical Run, 21/02/2027",
+        "channel": "@solixeventos",
+        "url": "https://www.instagram.com/solixeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "19ª Corrida da Padroeira",
+    "city": "Cabo Frio",
+    "organizer": "Paróquia Nossa Senhora da Assunção",
+    "place": "",
+    "starts": "2026-08-09T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "19ª edição",
+    "info": {
+      "unknown": true,
+      "distance": null,
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Participantes elogiaram a organização.",
+          "origin": "Publicação no Instagram",
+          "url": "https://www.instagram.com/p/Db0cY7yxKdG/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Família",
+          "text": "Houve elogio à experiência em família.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/Db0rseHRaKP/"
+        }
+      ],
+      "profile": {
+        "name": "Paróquia Nossa Senhora da Assunção",
+        "about": "Realiza a Corrida da Padroeira, em Cabo Frio",
+        "total": 2,
+        "next": null,
+        "channel": "@corridadapadroeira_cf",
+        "url": "https://www.instagram.com/corridadapadroeira_cf/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "4ª Corrida dos 100 Limites, Desafio da Serra",
+    "city": "Saquarema",
+    "organizer": "100 Limites Runners",
+    "place": "",
+    "starts": "2026-08-02T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "4ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "25 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Circuito Cervejeiro de Corrida",
+    "city": "Arraial do Cabo",
+    "organizer": "Circuito Cervejeiro",
+    "place": "",
+    "starts": "2026-08-01T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "3,5 km recreativos",
+      "proof": "Só divulgação",
+      "source": "Running Life",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Una Run",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2026-07-26T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1º Lagoa Fest Run",
+    "city": "Araruama",
+    "organizer": "Bike Lagos",
+    "place": "",
+    "starts": "2026-07-12T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Só divulgação",
+      "source": "Haid",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida e Caminhada de Cabo Frio",
+    "city": "Cabo Frio",
+    "organizer": "Hospital Santa Izabel",
+    "place": "",
+    "starts": "2026-07-05T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corridas Populares, 3ª etapa",
+    "city": "Saquarema",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-07-05T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Corrida da Guarda Municipal",
+    "city": "Búzios",
+    "organizer": "AGMAB",
+    "place": "",
+    "starts": "2026-07-04T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "2ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "9 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida do Amor",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2026-06-14T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jun/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Atletismo Búzios Trail Run",
+    "city": "Búzios",
+    "organizer": "Associação de Atletismo de Búzios",
+    "place": "",
+    "starts": "2026-06-14T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jun/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Associação de Atletismo de Búzios",
+        "about": "Associação de corredores de Búzios",
+        "total": 1,
+        "next": "Fluir Run, 20/12/2026",
+        "channel": "@fluir_run",
+        "url": "https://www.instagram.com/fluir_run/"
+      }
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "Corrida Junho Vermelho",
+    "city": "Cabo Frio",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-06-07T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": null,
+      "proof": "Só divulgação",
+      "source": "Haid",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Luna Race",
+    "city": "Cabo Frio",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-05-24T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Só divulgação",
+      "source": "Haid",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "WTR Arraial do Cabo",
+    "city": "Arraial do Cabo",
+    "organizer": "213 Sports e Speed Eventos",
+    "place": "",
+    "starts": "2026-05-23T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Organizadores conforme a imprensa em 2022",
+    "info": {
+      "unknown": true,
+      "distance": "30, 21 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "Sun Race Saquarema",
+    "city": "Saquarema",
+    "organizer": "Folha Entretenimento",
+    "place": "",
+    "starts": "2026-05-17T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Mais de 1.400 inscritos, segundo a organização",
+    "info": {
+      "unknown": true,
+      "distance": "10, 5 e 3 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Uma pessoa estreando nos 10 km gostou do desafio.",
+          "origin": "Publicações no Instagram",
+          "url": "https://www.instagram.com/p/DYfBs1kRknw/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Estrutura",
+          "text": "Um comentário sobre os banheiros não permite concluir se a quantidade foi suficiente.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DYcPYnxuexq/"
+        }
+      ],
+      "profile": {
+        "name": "Folha Entretenimento",
+        "about": "Produtora da Sun Race",
+        "total": 2,
+        "next": "Brasil Kids Run, 23/01/2027, e SUN RACE, 21/03/2027",
+        "channel": "@sun.race",
+        "url": "https://www.instagram.com/sun.race/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Aero Running da Base Aérea Naval",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Marinha do Brasil",
+    "place": "",
+    "starts": "2026-05-17T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "60 anos da base",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Só divulgação",
+      "source": "Marinha do Brasil",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "5º Aniversário Correndo & Vivendo",
+    "city": "Cabo Frio",
+    "organizer": "Correndo & Vivendo",
+    "place": "",
+    "starts": "2026-05-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "500 vagas",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Só divulgação",
+      "source": "Cronochip",
+      "unconfirmed": true,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Em Casa a Gente Conversa",
+    "city": "Iguaba Grande",
+    "organizer": "W'Sports",
+    "place": "",
+    "starts": "2026-05-03T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "2ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "Não informado",
+      "proof": "Só divulgação",
+      "source": "Instagram",
+      "unconfirmed": true,
+      "reports": [],
+      "profile": {
+        "name": "W'Sports",
+        "about": "Produtora de corridas, também escrita Warriors Sports",
+        "total": 1,
+        "next": "2ª Corrida Panetone, 19/12/2026",
+        "channel": "@wsports.oficial",
+        "url": "https://www.instagram.com/wsports.oficial/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Movie Sport Festival",
+    "city": "Saquarema",
+    "organizer": "IR Assessoria Esportiva",
+    "place": "",
+    "starts": "2026-04-26T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, abr/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "IR Assessoria Esportiva",
+        "about": "Assessoria da Meia Maratona N. Sra. de Nazaré",
+        "total": 3,
+        "next": null,
+        "channel": "@meiamaratonasaquarema",
+        "url": "https://www.instagram.com/meiamaratonasaquarema/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "4ª Meia Maratona Região dos Lagos",
+    "city": "Arraial do Cabo e Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2026-04-12T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "4ª edição; cerca de 1.500 pessoas, segundo participante",
+    "info": {
+      "unknown": true,
+      "distance": "21 km e distâncias menores",
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Negativo",
+          "topic": "Segurança",
+          "text": "Um corredor se preocupou com a separação entre carros e atletas.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=bF0aspRLPPk"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "Esse corredor considerou a hidratação insuficiente.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=bF0aspRLPPk"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Hidratação",
+          "text": "Outro participante relatou água à vontade e gel nos 21 km.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DXNc78fAjlE/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Percurso",
+          "text": "A paisagem recebeu elogios.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DXaHRkIxHqv/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Kit",
+          "text": "O kit agradou pela variedade.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=bF0aspRLPPk"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "XC Run Búzios, Pink Edition",
+    "city": "Búzios",
+    "organizer": "XRUN",
+    "place": "",
+    "starts": "2026-03-29T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "12 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mar/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "Live! Run XP",
+    "city": "Búzios",
+    "organizer": "Instituto Eu Vivo Live",
+    "place": "",
+    "starts": "2026-03-22T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mar/2026",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Um participante elogiou a pontualidade da largada e da premiação.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=UXUEyohQIg8"
+        }
+      ],
+      "profile": {
+        "name": "Instituto Eu Vivo Live",
+        "about": "Organiza a Live! Run XP em Búzios",
+        "total": 2,
+        "next": null,
+        "channel": "liverun.com.br",
+        "url": "https://liverun.com.br"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Aloha Spirit Saquarema Run",
+    "city": "Saquarema",
+    "organizer": "Aloha Spirit",
+    "place": "",
+    "starts": "2026-03-15T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Comentário cita parceria com a Seven",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Participantes elogiaram a energia do evento.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DV80fzgjAzs/"
+        }
+      ],
+      "profile": {
+        "name": "Aloha Spirit",
+        "about": "Festival de esportes aquáticos com etapa de corrida",
+        "total": 1,
+        "next": "Aloha Spirit Run, 07/03/2027",
+        "channel": "@alohaspiritrun",
+        "url": "https://www.instagram.com/alohaspiritrun/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Track&Field Experience, Park Lagos",
+    "city": "Cabo Frio",
+    "organizer": "TF Sports",
+    "place": "",
+    "starts": "2026-03-08T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mar/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "TF Sports",
+        "about": "Organiza o circuito Track&Field Experience",
+        "total": 3,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida Saquatrilhas",
+    "city": "Saquarema",
+    "organizer": "Saquatrilhas",
+    "place": "",
+    "starts": "2026-02-22T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, fev/2026",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Saquatrilhas",
+        "about": "Agência de trilhas e ecoturismo de Saquarema",
+        "total": 2,
+        "next": "4ª Volta da Lagoa, 31/12/2026",
+        "channel": "@voltadalagoasaquarema",
+        "url": "https://www.instagram.com/voltadalagoasaquarema/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "2ª Summer Night Run",
+    "city": "Arraial do Cabo",
+    "organizer": "Santorine Produções",
+    "place": "",
+    "starts": "2026-01-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "2ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Percurso",
+          "text": "Participantes destacaram o percurso ao pôr do sol.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DUOT6VPEVm6/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Houve elogio à organização e intenção de voltar.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DUOT6VPEVm6/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Animação",
+          "text": "A locução foi elogiada pela animação.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DUMwd5UjKNi/"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Percurso",
+          "text": "O percurso foi descrito como exigente.",
+          "origin": "Publicação e comentários no Instagram",
+          "url": "https://www.instagram.com/p/DURSI1JD0Vb/"
+        }
+      ],
+      "profile": {
+        "name": "Santorine Produções",
+        "about": "Produtora da Summer Night Run e da Meia Maratona Internacional de Cabo Frio",
+        "total": 3,
+        "next": "Summer Night Run, 30/01/2027",
+        "channel": "@summernightrunarraial",
+        "url": "https://www.instagram.com/summernightrunarraial/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Treinão Solidário",
+    "city": "Búzios",
+    "organizer": "",
+    "place": "",
+    "starts": "2026-01-25T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": null,
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jan/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Rei e Rainha do Mar",
+    "city": "Saquarema",
+    "organizer": "Effect Sport",
+    "place": "",
+    "starts": "2026-01-25T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "4 e 2 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jan/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida para Cristo",
+    "city": "Saquarema",
+    "organizer": "Missão Neemias",
+    "place": "",
+    "starts": "2026-01-11T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jan/2026",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "5ª Corrida da Virada",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2025-12-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Mais de 2.000 atletas, segundo a organização",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Relato de participante",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Participantes elogiaram a organização.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DS8XLtakcO5/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Uma pessoa destacou a experiência no pódio.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DS8XLtakcO5/"
+        },
+        {
+          "type": "Positivo",
+          "topic": "Percurso",
+          "text": "O visual do percurso recebeu elogios.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DS7apu9DWlX/"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "3ª Volta da Lagoa",
+    "city": "Saquarema",
+    "organizer": "Saquatrilhas",
+    "place": "",
+    "starts": "2025-12-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "3ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "15 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, dez/2025",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "O clima da prova recebeu elogios.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DS8F7eFETuA/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Sinalização",
+          "text": "Uma pessoa sentiu falta de placas de quilometragem.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DTAchC8DQL-/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "Houve relato de água quente durante a prova.",
+          "origin": "Comentário no Instagram",
+          "url": "https://www.instagram.com/p/DTAchC8DQL-/"
+        },
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "Um corredor dos 15 km relatou falta de água em um ponto e água gelada no seguinte.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=ghoZkXussyU"
+        },
+        {
+          "type": "Atenção",
+          "topic": "Percurso",
+          "text": "A subida do Morro da Cruz exigiu esforço no calor.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=ghoZkXussyU"
+        }
+      ],
+      "profile": {
+        "name": "Saquatrilhas",
+        "about": "Agência de trilhas e ecoturismo de Saquarema",
+        "total": 2,
+        "next": "4ª Volta da Lagoa, 31/12/2026",
+        "channel": "@voltadalagoasaquarema",
+        "url": "https://www.instagram.com/voltadalagoasaquarema/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Track&Field Experience, Park Lagos",
+    "city": "Cabo Frio",
+    "organizer": "TF Sports",
+    "place": "",
+    "starts": "2025-12-07T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21, 10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, dez/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "TF Sports",
+        "about": "Organiza o circuito Track&Field Experience",
+        "total": 3,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "9ª Corrida da Equipe VO2 Runners",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2025-11-30T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "9ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Xterra Búzios",
+    "city": "Búzios",
+    "organizer": "X3M",
+    "place": "",
+    "starts": "2025-11-29T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21, 10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "X3M",
+        "about": "Organizou o Xterra e as Corridas Populares em Búzios",
+        "total": 2,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "Halloween Run Night",
+    "city": "Saquarema",
+    "organizer": "Oficial Bike",
+    "place": "",
+    "starts": "2025-11-15T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Live! Run XP",
+    "city": "Búzios",
+    "organizer": "Instituto Eu Vivo Live",
+    "place": "",
+    "starts": "2025-11-02T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, nov/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Instituto Eu Vivo Live",
+        "about": "Organiza a Live! Run XP em Búzios",
+        "total": 2,
+        "next": null,
+        "channel": "liverun.com.br",
+        "url": "https://liverun.com.br"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "XC Run Búzios",
+    "city": "Búzios",
+    "organizer": "Tribus",
+    "place": "",
+    "starts": "2025-10-25T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "42 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Tribus",
+        "about": "Organiza a XC Run Búzios",
+        "total": 2,
+        "next": null,
+        "channel": "@xcrunoficial",
+        "url": "https://www.instagram.com/xcrunoficial/"
+      }
+    },
+    "sport": "Trilha"
+  },
+  {
+    "title": "1ª Corrida da Guarda Municipal",
+    "city": "Búzios",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-10-11T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "3ª Prime Runner",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Prime Sport Center",
+    "place": "",
+    "starts": "2025-10-11T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "3ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Prime Sport Center",
+        "about": "Academia de São Pedro da Aldeia",
+        "total": 2,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Servidores Run",
+    "city": "Saquarema",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-10-05T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 e 3 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Night Run Music, etapa MPB",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2025-10-04T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, out/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Forte Run",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2025-09-21T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "12 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2025",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Organização",
+          "text": "Houve elogios à qualidade do evento.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DO3rFdVEa4m/"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida das Baleias",
+    "city": "Arraial do Cabo",
+    "organizer": "Medley Treinamento e Eventos",
+    "place": "",
+    "starts": "2025-09-14T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição; iniciativa da Funtec Ambiental",
+    "info": {
+      "unknown": true,
+      "distance": "12 e 6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2025",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Positivo",
+          "topic": "Experiência",
+          "text": "Houve elogios à experiência nos 6 km.",
+          "origin": "Comentários no Instagram",
+          "url": "https://www.instagram.com/p/DOmBzdXD5dH/"
+        }
+      ],
+      "profile": {
+        "name": "Medley Treinamento e Eventos",
+        "about": "Organizou a 1ª Corrida das Baleias, em Arraial do Cabo",
+        "total": 1,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Meia Maratona N. Sra. de Nazaré",
+    "city": "Saquarema",
+    "organizer": "IR Assessoria Esportiva",
+    "place": "",
+    "starts": "2025-09-14T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21 e 8 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "IR Assessoria Esportiva",
+        "about": "Assessoria da Meia Maratona N. Sra. de Nazaré",
+        "total": 3,
+        "next": null,
+        "channel": "@meiamaratonasaquarema",
+        "url": "https://www.instagram.com/meiamaratonasaquarema/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida pela Vida",
+    "city": "Cabo Frio",
+    "organizer": "CEI",
+    "place": "",
+    "starts": "2025-09-07T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, set/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "CEI",
+        "about": "Realiza a Corrida pela Vida, em Cabo Frio",
+        "total": 2,
+        "next": null,
+        "channel": "@ceidecabofrio",
+        "url": "https://www.instagram.com/ceidecabofrio/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Winter Race",
+    "city": "Saquarema",
+    "organizer": "RP Eventos",
+    "place": "",
+    "starts": "2025-08-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "RP Eventos",
+        "about": "Produtora com provas em Saquarema",
+        "total": 5,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "4ª Corrida Morada da Aviação Naval",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Marinha e Prefeitura de São Pedro da Aldeia",
+    "place": "",
+    "starts": "2025-08-24T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "4ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "6,5 km",
+      "proof": "Resultado publicado",
+      "source": "Regulamento da prefeitura",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "18ª Corrida da Padroeira",
+    "city": "Cabo Frio",
+    "organizer": "Paróquia Nossa Senhora da Assunção",
+    "place": "",
+    "starts": "2025-08-10T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "18ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Paróquia Nossa Senhora da Assunção",
+        "about": "Realiza a Corrida da Padroeira, em Cabo Frio",
+        "total": 2,
+        "next": null,
+        "channel": "@corridadapadroeira_cf",
+        "url": "https://www.instagram.com/corridadapadroeira_cf/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corridas Populares",
+    "city": "Búzios",
+    "organizer": "X3M",
+    "place": "",
+    "starts": "2025-08-03T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, ago/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "X3M",
+        "about": "Organizou o Xterra e as Corridas Populares em Búzios",
+        "total": 2,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Night Run Cabo Frio",
+    "city": "Cabo Frio",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-07-19T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": null,
+      "proof": "Só divulgação",
+      "source": "Haid",
+      "unconfirmed": true,
+      "reports": [
+        {
+          "type": "Negativo",
+          "topic": "Reembolso",
+          "text": "A reclamação sobre reembolso foi resolvida pela plataforma de inscrições. Não avalia a corrida.",
+          "origin": "Reclame Aqui",
+          "url": "https://www.reclameaqui.com.br/ticket-agora/solicitacao-de-cancelamento-e-reembolso-da-inscricao-night-run-cabo-frio_js7yHl0U7oRotIiK/"
+        }
+      ]
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Meia Maratona My Pace",
+    "city": "Rio das Ostras",
+    "organizer": "My Pace",
+    "place": "",
+    "starts": "2025-07-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida do Padroeiro",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Paróquia de São Pedro",
+    "place": "",
+    "starts": "2025-07-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Jacarepiá Vila Run",
+    "city": "Saquarema",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2025-07-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jul/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "3ª Corrida da Paróquia São Pedro e São Paulo",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2025-06-29T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "3ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jun/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "3ª Corrida do Tudão",
+    "city": "São Pedro da Aldeia",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-06-29T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "3ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jun/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corridas Populares, 2ª etapa",
+    "city": "Saquarema",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-06-08T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10, 5 e 3 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jun/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Hype Night Run",
+    "city": "Rio das Ostras",
+    "organizer": "Anda Esportes",
+    "place": "",
+    "starts": "2025-05-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "8 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Saqua Night Run",
+    "city": "Saquarema",
+    "organizer": "RP Eventos",
+    "place": "",
+    "starts": "2025-05-24T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "RP Eventos",
+        "about": "Produtora com provas em Saquarema",
+        "total": 5,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "4º Aniversário Correndo & Vivendo",
+    "city": "Cabo Frio",
+    "organizer": "Correndo & Vivendo",
+    "place": "",
+    "starts": "2025-05-18T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "4ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "7 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Em Casa a Gente Conversa",
+    "city": "Iguaba Grande",
+    "organizer": "W'Sports",
+    "place": "",
+    "starts": "2025-05-10T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mai/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "W'Sports",
+        "about": "Produtora de corridas, também escrita Warriors Sports",
+        "total": 1,
+        "next": "2ª Corrida Panetone, 19/12/2026",
+        "channel": "@wsports.oficial",
+        "url": "https://www.instagram.com/wsports.oficial/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Meia Maratona Região dos Lagos",
+    "city": "Arraial do Cabo e Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2025-04-20T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, abr/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida 100 Limites Runners",
+    "city": "Saquarema",
+    "organizer": "RP Eventos",
+    "place": "",
+    "starts": "2025-04-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10 e 5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, abr/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "RP Eventos",
+        "about": "Produtora com provas em Saquarema",
+        "total": 5,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Corrida do Agricultor",
+    "city": "Saquarema",
+    "organizer": "",
+    "place": "",
+    "starts": "2025-03-30T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição",
+    "info": {
+      "unknown": true,
+      "distance": "8 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mar/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida Cavalo Marinho",
+    "city": "Araruama",
+    "organizer": "Kairós Eventos Esportivos",
+    "place": "",
+    "starts": "2025-03-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, mar/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Kairós Eventos Esportivos",
+        "about": "Assessoria e produtora de corridas, com provas em Araruama e Saquarema",
+        "total": 6,
+        "next": "Night Run Music, etapa Pagode, 13/02/2027",
+        "channel": "@kairosassessoriaeeventos",
+        "url": "https://www.instagram.com/kairosassessoriaeeventos/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Sun Race Saquarema",
+    "city": "Saquarema",
+    "organizer": "Folha Entretenimento",
+    "place": "",
+    "starts": "2025-02-16T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "10, 5 e 3 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, fev/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Folha Entretenimento",
+        "about": "Produtora da Sun Race",
+        "total": 2,
+        "next": "Brasil Kids Run, 23/01/2027, e SUN RACE, 21/03/2027",
+        "channel": "@sun.race",
+        "url": "https://www.instagram.com/sun.race/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "1ª Summer Night Run",
+    "city": "Arraial do Cabo",
+    "organizer": "Santorine Produções",
+    "place": "",
+    "starts": "2025-02-15T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "1ª edição; 400 participantes, segundo a imprensa",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Perfil oficial",
+      "source": "Instagram",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "Santorine Produções",
+        "about": "Produtora da Summer Night Run e da Meia Maratona Internacional de Cabo Frio",
+        "total": 3,
+        "next": "Summer Night Run, 30/01/2027",
+        "channel": "@summernightrunarraial",
+        "url": "https://www.instagram.com/summernightrunarraial/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida Rústica dos 90 anos da IEC Campo Redondo",
+    "city": "São Pedro da Aldeia",
+    "organizer": "Igreja Evangélica Congregacional em Campo Redondo",
+    "place": "",
+    "starts": "2025-01-19T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jan/2025",
+      "unconfirmed": false,
+      "reports": []
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Sunset Run",
+    "city": "Saquarema",
+    "organizer": "RP Eventos",
+    "place": "",
+    "starts": "2025-01-11T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "6 km",
+      "proof": "Resultado publicado",
+      "source": "CorridasBR, jan/2025",
+      "unconfirmed": false,
+      "reports": [],
+      "profile": {
+        "name": "RP Eventos",
+        "about": "Produtora com provas em Saquarema",
+        "total": 5,
+        "next": null,
+        "channel": null
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Corrida da Virada de 2024",
+    "city": "Cabo Frio",
+    "organizer": "Seven Eco Events",
+    "place": "",
+    "starts": "2024-12-31T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "Edição BOTAFORA",
+    "info": {
+      "unknown": true,
+      "distance": "5 km",
+      "proof": "Relato de participante",
+      "source": "Ticket Sports",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Atenção",
+          "topic": "Chegada",
+          "text": "A capa de um vídeo menciona fila para medalhas, sem confirmação no relato.",
+          "origin": "Vídeo no YouTube",
+          "url": "https://www.youtube.com/watch?v=G0QzHD_SBoM"
+        }
+      ],
+      "profile": {
+        "name": "Seven Eco Events",
+        "about": "Empresa de eventos esportivos de Cabo Frio",
+        "total": 9,
+        "next": "6ª Corrida da Virada, 31/12/2026",
+        "channel": "@seven.eco7",
+        "url": "https://www.instagram.com/seven.eco7/"
+      }
+    },
+    "sport": "Corrida"
+  },
+  {
+    "title": "Meia Maratona de Cabo Frio de 2022",
+    "city": "Cabo Frio",
+    "organizer": "",
+    "place": "",
+    "starts": "2022-11-06T00:00",
+    "price": null,
+    "website": "",
+    "registration": "A confirmar",
+    "details": "",
+    "info": {
+      "unknown": true,
+      "distance": "21 km",
+      "proof": "Imprensa",
+      "source": "Portal Multiplix",
+      "unconfirmed": false,
+      "reports": [
+        {
+          "type": "Negativo",
+          "topic": "Hidratação",
+          "text": "A imprensa registrou falta de água em 2022. A matéria não identifica a organizadora.",
+          "origin": "Matéria de jornal",
+          "url": "https://www.portalmultiplix.com/noticias/esportes/meia-maratona-de-cabo-frio-reune-centenas-de-corredores-confira-os-vencedores"
+        }
+      ]
+    },
+    "sport": "Corrida"
+  }
+]

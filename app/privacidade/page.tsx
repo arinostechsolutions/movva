@@ -1,0 +1,145 @@
+import { LegalPage } from "../LegalLinks";
+export const metadata = { title: "Política de Privacidade · MOVVA" };
+export default function Privacy() {
+  return (
+    <LegalPage
+      title="Política de Privacidade"
+      lead="Você pode consultar a agenda, o clima e as avaliações sem criar uma conta. Aqui explicamos o que fica público, o que é privado e como pedir uma correção."
+    >
+      <p>
+        A <b>AG2 Tech, CNPJ 46.285.107/0001-24</b>, responsável pelo produto
+        MOVVA, é a controladora dos dados pessoais tratados pela plataforma.
+        Nosso <a href="/contato">canal de privacidade</a> funciona sem login.
+      </p>
+      <h2>O que coletamos e para quê</h2>
+      <ul>
+        <li>
+          <b>Conta e perfil.</b> Nome, apelido e e-mail identificam sua conta.
+          Guardamos a senha em forma de hash, a versão dos termos e o momento do
+          aceite. A data de nascimento e o gênero integram o cadastro. Você pode
+          escolher “Prefiro não informar” para gênero. O WhatsApp é opcional. As
+          modalidades escolhidas alimentam o filtro da agenda.
+        </li>
+        <li>
+          <b>Opiniões.</b> Vinculamos nota, comentário, edição, data e situação
+          de moderação à conta para limitar duplicidades e calcular médias. A
+          equipe pode ler avaliações enviadas, inclusive antes de aprová-las.
+        </li>
+        <li>
+          <b>Desafios.</b> Registramos a participação ao entrar no desafio. Não
+          pedimos GPS, distância ou comprovante de treino. Guardamos o apelido
+          usado na adesão e o número de inscrição. O parceiro responsável vê
+          esses dois dados, a elegibilidade e o resultado para acompanhar a
+          campanha e identificar o contemplado. A lista não inclui contato nem
+          código do cupom. Na página do desafio mostramos apenas os números
+          sorteados para identificar os ganhadores. O histórico de sorteios fica
+          disponível no Clube.
+        </li>
+        <li>
+          <b>Clube.</b> Registramos cliques de participação por usuários
+          identificados, códigos gerados, parceiro, desafio e uso. Os relatórios
+          de desempenho apresentam totais por parceiro. Ao mostrar o código,
+          você também o compartilha com o estabelecimento.
+        </li>
+        <li>
+          <b>Atendimento.</b> Usamos o e-mail de retorno, assunto, mensagem,
+          protocolo e datas para analisar e responder pedidos. Não envie senha,
+          documentos ou informações de saúde pelo formulário.
+        </li>
+      </ul>
+      <h2>O que outras pessoas veem</h2>
+      <p>
+        Seu apelido, inicialmente o primeiro nome, aparece nas avaliações
+        aprovadas com nota, data e texto. E-mail, nascimento, gênero e telefone
+        ficam privados. Os estabelecimentos podem publicar logo, endereço
+        comercial, descrição e arte da campanha. Não use dados pessoais de
+        terceiros nessas imagens.
+      </p>
+      <h2>Redes sociais e inteligência artificial</h2>
+      <p>
+        Para resumir comentários públicos sobre provas, a equipe deve retirar
+        nomes, contatos e outros identificadores antes da análise. A
+        classificação pode ser manual ou assistida pelo Claude da Anthropic.
+        Nesse segundo caso, o texto selecionado é enviado à Anthropic. A equipe
+        revisa os temas. O banco de resumos guarda dados da edição, link da
+        publicação, tamanho da amostra, método quando informado e contagens, sem
+        os textos originais ou perfis dos autores. A postagem externa pode
+        identificar quem comentou.
+      </p>
+      <p>
+        O Claude também pode estruturar anúncios de eventos.{" "}
+        <a href="/contato">Peça uma explicação ou revisão humana</a> se
+        discordar de uma análise.
+      </p>
+      <p>
+        Em relatos recebidos por WhatsApp, usamos apenas resumos sem
+        identificação. Não publicamos números, nomes de integrantes ou conversas
+        originais. A MOVVA não acessa grupos privados.
+      </p>
+      <h2>Serviços externos e armazenamento</h2>
+      <p>
+        Na versão hospedada, usamos Railway e PostgreSQL para a aplicação e o
+        banco, Cloudinary para logos e banners e Anthropic para as funções de
+        IA. Para recuperar a senha, enviamos seu endereço de e-mail e um código
+        temporário ao Resend. O código expira em 15 minutos e só pode ser usado
+        uma vez. A busca opcional de eventos consulta páginas públicas. A
+        previsão usa coordenadas das cidades atendidas na WeatherAPI, sem
+        solicitar o GPS do aparelho. Os prestadores podem processar dados fora
+        do Brasil. Transferências internacionais devem observar os mecanismos
+        aplicáveis da LGPD.
+      </p>
+      <p>
+        Links de provas e redes sociais levam a serviços com políticas próprias.
+        Patrocínio não concede acesso ao cadastro. A MOVVA não coleta dados de
+        pagamento para inscrições.
+      </p>
+      <h2>Cookies, segurança e duração</h2>
+      <p>
+        O cookie de sessão do atleta dura até 30 dias e os de parceiros e
+        administração até 8 horas. “Sair” encerra a sessão atual. A troca de
+        senha invalida sessões anteriores. A cidade fica salva no navegador até
+        ser alterada ou os dados locais serem apagados. O aplicativo pode
+        armazenar arquivos visuais e uma página offline em cache.
+      </p>
+      <p>
+        Mantemos dados de conta e histórico enquanto necessários ao serviço.
+        Avaliações, treinos, imagens, registros de uso e solicitações não têm
+        exclusão automática ao fim do mês. O encerramento da sessão não apaga
+        esses dados. Ao receber um pedido de exclusão, avaliamos o que pode ser
+        apagado ou anonimizado e o que precisa ser preservado por obrigação
+        legal ou exercício de direitos. Cópias de segurança seguem os ciclos dos
+        prestadores.
+      </p>
+      <h2>Fundamentos e direitos</h2>
+      <p>
+        Conforme a finalidade, o tratamento pode se basear na execução do
+        serviço solicitado, no cumprimento de obrigações legais, no exercício
+        regular de direitos ou em interesse legítimo, quando cabível e
+        respeitados os direitos das pessoas. Onde for necessário consentimento
+        específico, o aceite dos termos não o substitui. O tratamento de dados
+        de crianças e adolescentes deve respeitar seu melhor interesse.
+      </p>
+      <p>
+        Você pode solicitar confirmação, acesso, correção, informações sobre
+        compartilhamento, portabilidade, anonimização, bloqueio ou eliminação
+        nos casos previstos em lei. Pode ainda contestar tratamentos, revogar
+        consentimento e pedir revisão de decisões automatizadas. Abra o perfil
+        para atualizar seus dados ou{" "}
+        <a href="/contato">envie um pedido à AG2 Tech</a>. Podemos confirmar sua
+        identidade antes de atender. Representantes legais também podem usar o
+        canal.
+      </p>
+      <p>
+        Consulte a{" "}
+        <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">
+          Lei Geral de Proteção de Dados
+        </a>{" "}
+        e as{" "}
+        <a href="https://www.gov.br/anpd/pt-br/fluxo-da-peticao-do-titular">
+          orientações da ANPD sobre petições
+        </a>
+        .
+      </p>
+    </LegalPage>
+  );
+}

@@ -1,0 +1,209 @@
+.account {
+  font-size: 14px;
+}
+.forgotLink {
+  display: block;
+  margin: -6px 0 0 auto;
+  padding: 7px 0;
+  color: var(--lime);
+}
+.forgotLink:hover,
+.account .swap:hover {
+  color: var(--ink);
+}
+.account .resetCode {
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.32em;
+}
+.resetEmail {
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  color: var(--lime);
+}
+.account h2 {
+  margin: 10px 0 6px;
+}
+.account label {
+  font-size: 14px;
+  margin: 14px 0;
+}
+.account input,
+.account select {
+  margin-top: 5px;
+  min-width: 0;
+  min-height: 44px;
+}
+.account .cta,
+.swap {
+  width: 100%;
+  justify-content: center;
+}
+.swap {
+  padding: 14px 0 0;
+  color: var(--lime);
+}
+.account p[role="alert"] {
+  color: #ff9999;
+  font-weight: 700;
+}
+.testNote {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.identity {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #070707;
+  font-size: 23px;
+  font-weight: 850;
+}
+.account .line,
+.back,
+.likes button,
+.steps,
+.selections,
+.likes > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.account .line {
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.account .line svg + svg {
+  margin-left: auto;
+}
+.selections,
+.likes > div {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.selections {
+  margin: 18px 0;
+}
+.selections span,
+.likes button {
+  padding: 9px 13px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+}
+.likes button[aria-pressed="true"],
+.selections span {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #073f36;
+}
+.likes button svg {
+  width: 14px;
+}
+.likes {
+  border: 0;
+  padding: 0;
+  margin: 19px 0 0;
+  min-width: 0;
+}
+.likes legend {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: 0;
+}
+.likes p {
+  margin: 2px 0 12px;
+  font-size: 13px;
+}
+.back {
+  margin-bottom: 14px;
+}
+.steps {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--lime);
+  margin: 0 0 13px;
+}
+.steps span {
+  width: 30px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--lime);
+}
+.steps .later {
+  background: var(--raised);
+}
+.pw {
+  display: block;
+  position: relative;
+}
+.pw input[type] {
+  padding-right: 45px;
+}
+.pw button {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.birth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.birth label {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.birth select {
+  height: 47px;
+  text-overflow: ellipsis;
+}
+button.entry {
+  font-size: 13px;
+  background: var(--lime);
+  color: #070707;
+  border-radius: 32px;
+  min-height: 38px;
+  padding: 0 15px;
+}
+@media (max-width: 430px) {
+  .birth {
+    display: block;
+  }
+  .account .likes button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .account .cta {
+    margin-top: 14px;
+  }
+  .bar button.entry {
+    padding: 0 11px;
+    min-height: 35px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 350px) {
+  .bar .filter svg:first-child {
+    display: none;
+  }
+  .bar .filter {
+    gap: 2px;
+    font-size: 11px;
+  }
+}

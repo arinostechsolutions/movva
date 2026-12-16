@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Clima · MOVVA</title>
+  <style>
+    body {
+      background: #070707;
+      color: #fff;
+      max-width: 840px;
+      margin: auto;
+      padding: 5vw;
+      font: 600 14px system-ui;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+    header a {
+      color: #e3ff00;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 58px);
+      font-weight: 950;
+      font-style: italic;
+      letter-spacing: -0.06em;
+      margin-bottom: 0.45em;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    main a {
+      background: #141414;
+      color: #eee;
+      border-radius: 12px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 14px;
+      text-decoration: none;
+      padding: 20px 4px;
+      text-align: center;
+    }
+    main a:hover {
+      outline: 1px solid #e3ff00;
+    }
+    main img {
+      width: 68px;
+      height: 68px;
+    }
+    img[src="amanhecer.svg"] {
+      box-sizing: border-box;
+      padding: 10px;
+      background: #e3ff00;
+      border-radius: 50%;
+    }
+    @media (max-width: 600px) {
+      main {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <header>
+    <img src="/movva.svg?v=5" width="128" alt="MOVVA" /><a href="/"
+      >Voltar ao Radar</a
+    >
+  </header>
+  <h1>CLIMA NO RADAR</h1>
+  <main>
+    <a href="sol.svg"><img src="sol.svg" alt="" />Sol</a>
+    <a href="lua.svg"><img src="lua.svg" alt="" />Lua</a>
+    <a href="parcial.svg"><img src="parcial.svg" alt="" />Sol entre nuvens</a>
+    <a href="noite.svg"><img src="noite.svg" alt="" />Lua entre nuvens</a>
+    <a href="nublado.svg"><img src="nublado.svg" alt="" />Nublado</a>
+    <a href="nevoeiro.svg"><img src="nevoeiro.svg" alt="" />Nevoeiro</a>
+    <a href="garoa.svg"><img src="garoa.svg" alt="" />Garoa</a>
+    <a href="chuva.svg"><img src="chuva.svg" alt="" />Chuva</a>
+    <a href="pancadas.svg"><img src="pancadas.svg" alt="" />Pancadas</a>
+    <a href="neve.svg"><img src="neve.svg" alt="" />Neve</a>
+    <a href="temporal.svg"><img src="temporal.svg" alt="" />Trovoadas</a>
+    <a href="granizo.svg"><img src="granizo.svg" alt="" />Granizo</a>
+    <a href="indefinido.svg"
+      ><img src="indefinido.svg" alt="" />Condição incerta</a
+    >
+    <a href="vento.svg"><img src="vento.svg" alt="" />Vento</a>
+    <a href="umidade.svg"><img src="umidade.svg" alt="" />Umidade</a>
+    <a href="amanhecer.svg"
+      ><img src="amanhecer.svg" alt="" />Janela de treino</a
+    >
+  </main>
+</html>

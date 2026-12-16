@@ -1,0 +1,40 @@
+{
+  "name": "movva",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "radar": "tsx scripts/radar.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "test": "tsx --test scripts/*.test.ts",
+    "agent:prompt": "tsx scripts/agent-prompt.ts",
+    "import-events": "tsx scripts/import-events.ts"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
+    "cloudinary": "^2.12.0",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.92.0",
+    "next": "^16.5.1",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

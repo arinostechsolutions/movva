@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M42 5A26 26 0 1 0 58 42A26 26 0 0 1 42 5" fill="#e3ff00"/><style>@media(prefers-reduced-motion:no-preference){.glint{animation:glint 2.7s ease-in-out infinite;}@keyframes glint{50%{opacity:.28}}}</style>
+<g class="glint"><path d="M49 8L51 15 58 17 51 19 49 26 47 19 40 17 47 15Z" fill="white"/></g>
+</svg>

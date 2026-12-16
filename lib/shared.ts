@@ -1,0 +1,173 @@
+export const cities = ["Araruama", "Saquarema"];
+export const passwordMin = 6;
+export const sports = [
+  "Corrida",
+  "Caminhada",
+  "Ciclismo",
+  "Natação",
+  "Trilha",
+  "Surf",
+  "Triatlo",
+  "Stand up paddle",
+  "Canoagem",
+  "Futebol",
+  "Vôlei de praia",
+  "Treino funcional",
+  "Outro",
+];
+export function today() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date());
+}
+export function dateAdd(day: string, n: number) {
+  return new Date(Date.parse(day) + 86400000 * n).toISOString().slice(0, 10);
+}
+export const fmt = (day: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(day.slice(0, 10) + "T12:00:00Z")
+    .toLocaleDateString("pt-BR", { ...options, timeZone: "UTC" })
+    .replace(".", "");
+export class Notice extends Error {}
+export function check(ok: unknown, message: string): asserts ok {
+  if (!ok) throw new Notice(message);
+}
+export type EventItem = import("./races").RaceFields & {
+  id: string;
+  title: string;
+  city: string;
+  sport: string;
+  place: string;
+  starts: string;
+  kind: string;
+  details: string;
+  organizer: string;
+  feedback: import("./feedback").Post[];
+};
+export type Partner = {
+  bio: string;
+  address: string;
+  fee?: number | null;
+  id: string;
+  name: string;
+  category: string;
+  logo: string;
+  master: boolean;
+  benefit: string;
+  active: boolean;
+  clicks: number;
+  issued: number;
+  used: number;
+};
+export const ticketLabel = (n: number) => String(n).padStart(5, "0");
+export type Result = {
+  ticket: number;
+  tickets?: number[];
+  at: string;
+  count: number;
+};
+export const ticketsOf = (result: Result) => result.tickets ?? [result.ticket];
+export type Participant = { name: string; ticket: number; eligible: boolean };
+export type Slot = {
+  ticket?: number | null;
+  winners?: Record<string, string> | null;
+  eligible?: boolean;
+  giveaway?: {
+    prize: string;
+    winnerCount?: number;
+    deadline?: string;
+    extraction?: string;
+    certificate?: string;
+    rules?: string;
+  } | null;
+  federal?: { number: string; contest: string; source: string } | null;
+  outcome?: Result | null;
+  id: string;
+  fee?: number | null;
+  sponsor: string;
+  title: string;
+  proposal: string;
+  benefit: string;
+  banner: string;
+  month: string;
+  status: "pending" | "approved" | "rejected" | "paused";
+  code?: string;
+  used?: string;
+  issued?: number;
+  redeemed?: number;
+  clicks?: number;
+};
+export type Merchant = {
+  partner: Partner | null;
+  slots: Slot[];
+  day: string;
+};
+export const genders = [
+  "Feminino",
+  "Masculino",
+  "Não binário",
+  "Outro",
+  "Prefiro não informar",
+] as const;
+export type Profile = {
+  full_name: string | null;
+  name: string;
+  email: string | null;
+  birth_date: string | null;
+  gender: string | null;
+  activities: string[];
+  whatsapp: string | null;
+};
+export type Data = {
+  weatherCalls?: number;
+  profile?: Profile;
+  day: string;
+  events: EventItem[];
+  clubs?: { name: string; city: string; note: string; url: string }[];
+  drafts?: {
+    id: string;
+    category: string;
+    payload: {
+      title: string;
+      url: string;
+      note: string;
+      city?: string;
+      positive?: string;
+      negative?: string;
+      target?: string;
+      event?: Partial<EventItem>;
+      urls?: string[];
+    };
+  }[];
+  sources?: { id: string; title: string; url: string }[];
+  requests?: import("./legal").Ticket[];
+  moderation?: import("./races").Opinion[];
+  feedback?: import("./feedback").Post[];
+  partners: Partner[];
+  name: string;
+  slots: Slot[];
+  pastDraws: Slot[];
+  admin: boolean;
+};
+export async function api(action: string, payload: object = {}) {
+  const res = await fetch("/api/movva", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw Error(body.error || "Tente novamente");
+  return body;
+}
+export async function upload(file: File, logo = false, merchant = false) {
+  check(file.size <= 8 * 1024 * 1024, "Use uma imagem de até 8 MB.");
+  const { url, fields } = await api(merchant ? "merchantSign" : "sign", {
+    logo,
+  });
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields))
+    form.append(key, String(value));
+  form.append("file", file);
+  const response = await fetch(url, { method: "POST", body: form });
+  check(response.ok, "Falha no envio da imagem.");
+  return (await response.json()).public_id as string;
+}

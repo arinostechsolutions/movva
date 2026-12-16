@@ -1,0 +1,287 @@
+/* Tipografia e contraste da marca */
+header,
+nav {
+  background: var(--paper);
+}
+.brand {
+  height: auto;
+}
+h1,
+.agenda h2,
+.campaign h2,
+.temp strong,
+.date strong,
+.raceDate strong,
+.cta {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.008em;
+  line-height: 1.12;
+}
+h1,
+.agenda h2,
+.campaign h2,
+.temp strong {
+  transform: skewX(-9deg);
+  transform-origin: left bottom;
+  padding-right: 0.13em;
+}
+h1 {
+  font-size: clamp(42px, 6vw, 64px);
+}
+.agenda h2 {
+  font-size: clamp(28px, 4vw, 36px);
+}
+.campaign .inner h2 {
+  font-size: clamp(37px, 5vw, 54px);
+  margin: 12px 0 0;
+}
+.cta {
+  font-size: 18px;
+  letter-spacing: 0.035em;
+  min-height: 48px;
+  justify-content: center;
+}
+.cta:hover,
+button.entry:hover {
+  background: white;
+  color: black;
+}
+nav button[aria-current] {
+  color: var(--lime);
+}
+nav button {
+  font-size: 14px;
+  font-weight: 800;
+}
+nav button:hover {
+  color: var(--lime);
+}
+.window {
+  border-radius: 9px;
+}
+.weather .over,
+.icon,
+.raceDate strong,
+.voucher svg,
+.drawInfo svg,
+.support svg {
+  color: var(--lime);
+}
+.weather {
+  min-height: 320px;
+}
+.weather .over {
+  font-size: 13px;
+}
+.temp strong {
+  font-size: 104px;
+}
+.temp {
+  gap: 16px;
+  margin: 16px 0 23px;
+}
+.icon,
+.panel,
+.list,
+.raceCard,
+.campaign,
+.metrics,
+.drawInfo,
+.drawFields,
+.voucher,
+.raceDate,
+dialog,
+.legalPage article {
+  border-radius: 10px;
+}
+.event:hover {
+  color: white;
+}
+.event:hover .eventText b {
+  color: var(--lime);
+}
+.date strong {
+  margin-top: 5px;
+}
+.eventText b {
+  font-weight: 820;
+}
+.type,
+.filter {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.filter select {
+  background: #141414;
+}
+.campaign .inner > small {
+  color: var(--muted);
+  font-size: 12px;
+  background: none;
+  padding: 0;
+}
+.campaign .brandLine > span {
+  background: var(--ink);
+  color: black;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+.campaign .brandLine {
+  font-size: 13px;
+}
+.drawInfo,
+.voucher {
+  background: #1b1b1b;
+}
+.legalLinks a {
+  color: var(--muted);
+}
+.legalLinks a:hover {
+  color: var(--lime);
+}
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+@media (min-width: 901px) {
+  nav button {
+    padding: 0 12px;
+  }
+  nav button[aria-current] {
+    border-radius: 0;
+    box-shadow: 0 2px var(--lime);
+  }
+}
+@media (max-width: 900px) {
+  nav button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .weather {
+    min-height: 274px;
+  }
+  .weather .over {
+    font-size: 10px;
+  }
+  .temp strong {
+    font-size: 72px;
+    width: fit-content;
+  }
+  .temp {
+    margin: 12px 0 18px;
+  }
+  .scene {
+    border-radius: 10px;
+  }
+  .bar .filter {
+    background: none;
+    border: none;
+  }
+  .intro .row {
+    gap: 8px;
+  }
+  .intro .support {
+    gap: 4px;
+  }
+  .campaigns .intro {
+    margin-bottom: 12px;
+  }
+  .campaign .inner h2 {
+    font-size: 38px;
+  }
+  .agenda .row {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  h1 {
+    font-size: 35px;
+  }
+  .support {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .campaigns .intro {
+    flex-wrap: wrap;
+  }
+}
+.movvaLoader {
+  display: grid;
+  place-items: center;
+}
+.movvaLoader img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+.movvaLoader.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+.movvaLoader.screen img {
+  width: clamp(80px, 22vw, 108px);
+}
+.movvaLoader.section {
+  min-height: 185px;
+}
+.movvaLoader.section img {
+  width: 62px;
+}
+.weather .movvaLoader {
+  justify-content: start;
+}
+.movvaLoader.inline {
+  display: inline-grid;
+  vertical-align: middle;
+  width: 24px;
+}
+.cta .movvaLoader.inline img {
+  filter: brightness(0);
+}
+.cta:disabled:has(.movvaLoader) {
+  opacity: 1;
+}
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skyIcon,
+.temp .row img {
+  filter: drop-shadow(0 2px 4px #0009);
+}
+.temp .row {
+  font-variant-numeric: tabular-nums;
+}
+.temp .row img {
+  flex: none;
+}
+.weather .temp {
+  text-shadow: 0 1px 6px #000;
+}
+@media (max-width: 700px) {
+  .skyIcon {
+    width: 55px;
+    height: 55px;
+  }
+  .temp .row img {
+    width: 19px;
+    height: 19px;
+  }
+  .temp b {
+    display: block;
+    max-width: 17ch;
+    line-height: 1.18;
+  }
+  .reading {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+}

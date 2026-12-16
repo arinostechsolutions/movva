@@ -1,0 +1,316 @@
+.catalog {
+  margin-bottom: 32px;
+}
+.clubGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+  gap: 12px;
+}
+.clubGrid a {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+.clubGrid a:hover {
+  border-color: var(--lime);
+}
+.clubGrid a > svg {
+  color: var(--lime);
+  margin-top: 3px;
+}
+.clubGrid a > svg:last-child {
+  margin-left: auto;
+}
+.clubGrid span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.clubGrid b {
+  display: block;
+  font-size: 18px;
+  margin: 3px 0;
+}
+.clubGrid p {
+  font-size: 13px;
+  margin: 0;
+}
+.distance {
+  display: block;
+  color: var(--lime);
+  margin: 12px 0;
+}
+.raceKits article {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.raceKits article p {
+  margin: 4px 0;
+}
+.tools,
+.periods,
+.badges,
+.search,
+.score,
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tools select,
+.search {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.search {
+  flex: 1;
+  color: var(--muted);
+}
+.search input[type="search"] {
+  border: none;
+  padding: 6px;
+  font-size: 15px;
+  min-width: 0;
+}
+.periods {
+  margin: 22px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 28px;
+}
+.periods button {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  color: var(--muted);
+  padding: 10px 0 14px;
+  border-bottom: 3px solid transparent;
+}
+.periods button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--lime);
+}
+.raceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.raceCard {
+  display: flex;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: left;
+  padding: 23px;
+  gap: 18px;
+  align-items: flex-start;
+}
+.raceCard:hover {
+  border-color: var(--lime);
+}
+.raceCard > svg {
+  align-self: center;
+}
+.raceInfo {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.raceDate {
+  background: var(--raised);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  line-height: 1.15;
+  padding: 12px 0;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.raceDate strong {
+  font-size: 29px;
+}
+.raceDate span {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.badges {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.openBadge {
+  background: var(--lime);
+  color: #111;
+}
+.raceInfo b {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  display: block;
+}
+.venue,
+.raceCost,
+.orgScore > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.raceCost {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.official {
+  text-decoration: none;
+  font-size: 14px;
+}
+.fine {
+  font-size: 12px;
+}
+.community:not(:empty) {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  overflow-wrap: anywhere;
+}
+.community h3 {
+  margin-bottom: 8px;
+}
+.community form {
+  margin-top: 18px;
+}
+.community article {
+  font-size: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.orgScore {
+  background: var(--raised);
+  padding: 14px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.score,
+.orgScore .score {
+  display: flex;
+  font-weight: 750;
+  font-size: 13px;
+  color: #ffd369;
+  gap: 4px;
+  margin-top: 6px;
+}
+.stars button {
+  padding: 5px;
+  color: #ffd369;
+  min-width: 39px;
+  min-height: 44px;
+}
+.stars svg {
+  width: 28px;
+  height: 28px;
+}
+.stars {
+  gap: 4px;
+}
+.admin > select {
+  max-width: 100%;
+}
+@media (min-width: 901px) and (max-width: 1080px) {
+  nav {
+    left: 46%;
+  }
+  nav button {
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .brand {
+    width: 122px;
+  }
+}
+@media (max-width: 800px) {
+  .raceGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tools select {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+    padding: 0 7px;
+    border-radius: 12px;
+    min-height: 40px;
+  }
+  .search {
+    grid-column: span 2;
+  }
+  .periods {
+    justify-content: space-between;
+    gap: 4px;
+    margin: 12px 0 16px;
+  }
+  .periods button {
+    font-size: clamp(11px, 3.42vw, 14px);
+  }
+  .raceCard {
+    padding: 16px 12px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+  .raceInfo b {
+    font-size: 16px;
+  }
+  .raceDate {
+    min-width: 50px;
+    padding: 10px 0;
+    font-size: 11px;
+    border-radius: 12px;
+  }
+  .raceDate strong {
+    font-size: 23px;
+  }
+  .raceCard .meta,
+  .venue {
+    font-size: 12px;
+  }
+  nav {
+    gap: 0;
+  }
+  nav button {
+    min-width: 0;
+  }
+  .badges small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .stars {
+    gap: 0;
+  }
+  .popup {
+    padding: 35px 16px;
+  }
+}

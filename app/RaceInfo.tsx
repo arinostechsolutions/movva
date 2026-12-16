@@ -1,0 +1,77 @@
+import { fmt, type EventItem } from "../lib/shared";
+const money = (n: number) =>
+  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export default function RaceInfo({ event: e }: { event: EventItem }) {
+  const info = e.info,
+    profile = info?.profile;
+  return (
+    <>
+      {info?.distance && <b className="distance">{info.distance}</b>}
+      {info?.deadline && (
+        <p>
+          Prazo informado para inscrição ·{" "}
+          {fmt(info.deadline, { dateStyle: "short" })}
+        </p>
+      )}
+      {!!info?.kits?.length && (
+        <details className="raceKits">
+          <summary>Kits e preços ({info.kits.length})</summary>
+          <p className="fine">
+            Valores consultados em 15/12/2026. Confirme o lote e as taxas no
+            site de inscrição.
+          </p>
+          {info.kits.map((k, i) => (
+            <article key={i}>
+              <b>{k.name}</b>
+              <p>
+                {k.audience} · {k.lot}
+              </p>
+              {k.value != null && (
+                <b>
+                  {money(k.value)}
+                  {k.fee != null && k.fee > 0
+                    ? " + " + money(k.fee) + " de taxa"
+                    : k.fee == null
+                      ? " (taxa não informada)"
+                      : ""}
+                  {k.total != null && k.total !== k.value
+                    ? " = " + money(k.total)
+                    : ""}
+                </b>
+              )}
+              {k.items && <p>{k.items}</p>}
+            </article>
+          ))}
+        </details>
+      )}
+      {(e.details || info?.source || info?.lot || info?.pickup || profile) && (
+        <details>
+          <summary>Detalhes da prova</summary>
+          {e.details && <p>{e.details}</p>}
+          {info?.lot && <p>Lote · {info.lot}</p>}
+          {info?.pickup && <p>Retirada do kit · {info.pickup}</p>}
+          {profile && (
+            <>
+              <b>{profile.name}</b>
+              <p>{profile.about}</p>
+              {profile.url && (
+                <a href={profile.url} target="_blank" rel="noopener noreferrer">
+                  Canal da organização ↗
+                </a>
+              )}
+            </>
+          )}
+          {info?.source && (
+            <p>
+              {info.proof} · {info.source}
+            </p>
+          )}
+          {info?.unconfirmed && (
+            <p>A realização desta prova não foi confirmada.</p>
+          )}
+          {info?.distance && <p className="fine">Levantamento de 15/12/2026</p>}
+        </details>
+      )}
+    </>
+  );
+}

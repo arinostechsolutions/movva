@@ -1,0 +1,106 @@
+.legalLinks {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 36px;
+  line-height: 1.7;
+}
+.legalLinks div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 20px;
+  margin-bottom: 8px;
+}
+.legalLinks a {
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 750;
+}
+.legalPage {
+  width: min(740px, 91%);
+  margin: 0 auto;
+  padding: 28px 0;
+}
+.legalPage article {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  margin: 28px 0;
+  padding: clamp(20px, 5vw, 44px);
+  overflow-wrap: anywhere;
+  line-height: 1.72;
+}
+.legalPage h1 {
+  line-height: 1.15;
+  margin: 12px 0 20px;
+}
+.legalPage h2 {
+  font-size: 22px;
+  margin: 30px 0 10px;
+  scroll-margin-top: 16px;
+}
+.legalPage p,
+.legalPage li {
+  color: #ddd;
+  margin: 12px 0;
+}
+.legalPage ul {
+  padding-left: 20px;
+}
+.legalPage .lead {
+  background: var(--raised);
+  border-radius: 14px;
+  color: var(--ink);
+  padding: 17px 20px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.legalPage .over {
+  color: var(--lime);
+}
+.legalPage form label {
+  display: grid;
+  gap: 5px;
+}
+.legalPage form p {
+  font-size: 14px;
+}
+.legalPage form select {
+  min-width: 0;
+}
+.account .accept {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  font-size: 13px;
+}
+.account .accept label {
+  margin: 0;
+  display: inline;
+  font-size: inherit;
+  cursor: pointer;
+}
+.account .accept input {
+  margin: 2px 0 0;
+  min-height: 0;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--ink);
+}
+.eventNotice {
+  font-size: 14px;
+  margin: -8px 0 20px;
+}
+@media (max-width: 420px) {
+  .legalPage h1 {
+    font-size: 27px;
+  }
+  .legalPage .lead {
+    font-size: 15px;
+    padding: 14px;
+  }
+  .legalPage .spread a {
+    font-size: 13px;
+  }
+}

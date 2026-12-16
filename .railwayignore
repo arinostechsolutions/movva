@@ -1,0 +1,12 @@
+node_modules
+.next
+.tokenade
+.git
+.env*
+*.log
+*.tsbuildinfo
+.movva
+scripts/*.test.ts
+scripts/fixtures.ts
+README.md
+AGENTS.md

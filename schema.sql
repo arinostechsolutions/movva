@@ -1,0 +1,150 @@
+create table if not exists athletes (
+ id uuid primary key default gen_random_uuid(), name text not null, whatsapp text unique not null,
+ session_hash text unique not null, created_at timestamptz default now()
+);
+alter table athletes
+ alter column whatsapp drop not null,
+ alter column session_hash drop not null,
+ add column if not exists email text,
+ add column if not exists password_hash text,
+ add column if not exists full_name text,
+ add column if not exists birth_date date,
+ add column if not exists gender text,
+ add column if not exists activities jsonb not null default '[]'::jsonb;
+create unique index if not exists athlete_email on athletes(lower(email));
+alter table athletes
+ add column if not exists reset_hash text,
+ add column if not exists reset_expires timestamptz,
+ add column if not exists reset_tries int not null default 0;
+create table if not exists athlete_sessions (
+ token_hash text primary key,
+ athlete uuid not null references athletes(id) on delete cascade,
+ expires timestamptz not null default now()+interval '30 days'
+);
+create index if not exists session_owner on athlete_sessions(athlete);
+create table if not exists challenges (
+ id uuid primary key default gen_random_uuid(), month date unique not null, title text not null,
+ goal int not null check(goal>0)
+);
+create table if not exists submissions (
+ id uuid primary key default gen_random_uuid(), athlete uuid not null references athletes, challenge uuid not null references challenges,
+ image text not null unique, hash text not null unique, day date, km numeric(7,3), seconds integer,
+ ai jsonb, status text not null default 'processing' check(status in ('processing','pending','approved','rejected')),
+ created_at timestamptz default now(),
+ check(status <> 'approved' or (km is not null and km>0 and day is not null and seconds is not null and seconds>0))
+);
+create unique index if not exists one_activity on submissions(athlete,day,km,seconds) where status in ('approved','pending');
+create table if not exists radar_events (
+ id uuid primary key default gen_random_uuid(), title text not null, city text not null, sport text not null,
+ place text not null, starts timestamp not null, kind text not null, details text not null default ''
+);
+create index if not exists event_time on radar_events(starts);
+create table if not exists sponsors (
+ id uuid primary key default gen_random_uuid(), name text not null, category text not null, logo text not null,
+ master boolean not null default false
+);
+create unique index if not exists exclusive_category on sponsors(lower(trim(category)));
+create unique index if not exists one_master on sponsors(master) where master;
+create table if not exists coupons (
+ id uuid primary key default gen_random_uuid(), sponsor uuid unique not null references sponsors, benefit text not null, active boolean not null default true
+);
+create table if not exists coupon_claims (
+ id uuid primary key default gen_random_uuid(), coupon uuid not null references coupons, athlete uuid not null references athletes,
+ challenge uuid not null references challenges, clicks int not null default 0, code text unique, issued timestamptz, used timestamptz,
+ unique(coupon,athlete,challenge)
+);
+alter table radar_events add column if not exists organizer text not null default '';
+create table if not exists event_feedback (
+ id uuid primary key default gen_random_uuid(),
+ organizer text not null, edition text not null, day date not null,
+ url text unique not null, sample int not null check(sample between 3 and 20),
+ counts jsonb not null, published_at timestamptz not null default now()
+);
+create index if not exists feedback_lookup on event_feedback(lower(organizer),day desc);
+alter table radar_events
+ add column if not exists price integer check(price>=0),
+ add column if not exists website text not null default '',
+ add column if not exists registration text not null default 'A confirmar',
+ add column if not exists opens text,
+ add column if not exists closes text,
+ add column if not exists ends text,
+ add column if not exists checked date,
+ add column if not exists sample boolean not null default false;
+create table if not exists event_reviews (
+ id uuid primary key default gen_random_uuid(),
+ event_id uuid not null references radar_events,
+ athlete uuid not null references athletes,
+ stars smallint not null check(stars between 1 and 5),
+ comment text not null check(char_length(comment) between 10 and 1000),
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ created_at timestamptz not null default now(),
+ unique(event_id,athlete)
+);
+create table if not exists radar_runs(day date primary key,completed boolean not null default false);
+alter table radar_events add column if not exists info jsonb not null default '{}';
+create table if not exists radar_imports (batch text primary key, imported_at timestamptz default now());
+create table if not exists run_clubs (
+ name text not null,city text not null,note text not null,url text not null,
+ primary key (city,name)
+);
+create table if not exists radar_drafts (
+ id uuid primary key default gen_random_uuid(), fingerprint text unique not null,
+ category text not null, payload jsonb not null, created timestamptz default now(),
+ dismissed boolean not null default false
+);
+create table if not exists radar_tasks (
+ task text primary key, started timestamptz default now(), done boolean default false
+);
+create table if not exists radar_sources (
+ id uuid primary key default gen_random_uuid(),url text unique not null,
+ title text not null,found date not null, dismissed boolean not null default false
+);
+create table if not exists quotas (bucket text primary key, hits int not null, expires timestamptz not null);
+-- Transparência e atendimento
+alter table athletes add column if not exists terms_version text, add column if not exists accepted_at timestamptz;
+alter table event_feedback add column if not exists ai_assisted boolean;
+create table if not exists contact_requests (
+ id uuid primary key default gen_random_uuid(), email text not null, subject text not null,
+ message text not null, created_at timestamptz not null default now(), resolved_at timestamptz
+);
+
+-- Desafios patrocinados
+alter table challenges alter column goal drop not null;
+alter table sponsors add column if not exists bio text not null default '',
+ add column if not exists address text not null default '';
+create table if not exists partner_access (
+ sponsor uuid primary key references sponsors, key_hash text not null unique,
+ session_hash text unique, expires timestamptz
+);
+create table if not exists challenge_slots (
+ id uuid primary key default gen_random_uuid(),
+ coupon uuid not null references coupons, challenge uuid not null references challenges,
+ title text not null, proposal text not null, benefit text not null, banner text not null default '',
+ status text not null default 'pending' check(status in ('pending','approved','rejected','paused')),
+ unique(coupon,challenge)
+);
+
+-- Valores de patrocínio
+alter table sponsors add column if not exists fee integer check(fee>=0);
+alter table challenge_slots add column if not exists fee integer check(fee>=0);
+insert into challenge_slots(coupon,challenge,title,proposal,benefit,status)
+select distinct k.coupon,k.challenge,c.title,'Benefício liberado anteriormente.',p.benefit,'paused'
+from coupon_claims k join coupons p on p.id=k.coupon join challenges c on c.id=k.challenge
+where k.code is not null and c.goal is not null on conflict do nothing;
+
+-- Sorteios de campanhas
+alter table challenge_slots add column if not exists giveaway jsonb,
+ add column if not exists federal jsonb,
+ add column if not exists outcome jsonb;
+alter table coupon_claims add column if not exists ticket integer check(ticket between 0 and 99999),
+ add column if not exists participant text;
+create unique index if not exists unique_campaign_ticket on coupon_claims(coupon,challenge,ticket) where ticket is not null;
+create table if not exists weather_cache (
+  city text primary key,
+  slot bigint not null,
+  attempts integer not null,
+  period text not null,
+  fetched_at timestamptz,
+  forecast jsonb
+);
+

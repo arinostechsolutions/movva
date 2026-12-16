@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>@media(prefers-reduced-motion:no-preference){.rise{animation:rise 3s ease-in-out infinite;}@keyframes rise{50%{transform:translateY(-3px)}}}</style>
+<g class="rise"><path d="M15 39A17 17 0 0 1 49 39M32 6V12M9 15L14 20M55 15L50 20M4 31L8 32M60 31L56 32" stroke="#080808" stroke-width="5" /></g><path d="M5 45H59M17 55H47" stroke="#080808" stroke-width="5" />
+</svg>

@@ -1,0 +1,172 @@
+a {
+  text-decoration: none;
+}
+a:hover {
+  color: var(--ink);
+}
+.navMark {
+  display: grid;
+  place-items: center;
+}
+.navMark svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+.installStrip {
+  display: none;
+}
+.installLink {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 22px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 44px;
+}
+.installGuide img,
+.installStrip img {
+  border-radius: 12px;
+}
+.installGuide h2 {
+  margin-top: 12px;
+}
+.installGuide .cta {
+  width: 100%;
+  margin: 18px 0;
+}
+.platforms {
+  display: flex;
+  background: var(--paper);
+  border-radius: 13px;
+  padding: 4px;
+  margin-top: 20px;
+}
+.platforms button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.platforms [aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--paper);
+}
+.installGuide ol {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 20px 0 0;
+}
+.installGuide li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 40px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+.installGuide li:before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  background: var(--raised);
+  color: var(--lime);
+  border-radius: 50%;
+  width: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-weight: 800;
+}
+.installGuide b {
+  color: var(--ink);
+}
+.installGuide svg {
+  vertical-align: middle;
+}
+@media (max-width: 900px) {
+  main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    gap: 2px;
+    padding: 3px 0;
+  }
+  .navMark {
+    position: relative;
+    isolation: isolate;
+    width: 48px;
+    height: 34px;
+  }
+  .navMark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    border-radius: 11px;
+    transform: skewX(-9deg);
+    z-index: -1;
+  }
+  nav button[aria-current] .navMark::before {
+    background: var(--lime);
+  }
+  nav button .navMark svg {
+    width: 25px;
+    height: 25px;
+  }
+  nav button[aria-current] .navMark svg {
+    color: var(--paper);
+  }
+  .installStrip {
+    display: flex;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin-top: 14px;
+  }
+  .installStrip button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .installStrip button:first-child {
+    flex: 1;
+    gap: 12px;
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .installStrip span span {
+    display: block;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .installStrip button:first-child svg {
+    margin-left: auto;
+    color: var(--lime);
+  }
+  .installStrip button:last-child {
+    width: 44px;
+    color: var(--muted);
+    border-left: 1px solid var(--line);
+  }
+  .installStrip button:last-child:hover {
+    color: var(--lime);
+  }
+  main:has(.installStrip) .installLink {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  .eventText b,
+  .navMark::before,
+  .navMark svg {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 220ms;
+    transition-timing-function: ease-in-out;
+  }
+}

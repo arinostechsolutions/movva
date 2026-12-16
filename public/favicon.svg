@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="104" fill="#070707"/>
+  <g transform="translate(256 256) scale(1.55) translate(-148 -126)"><g id="passada" fill="#e3ff00">
+    <circle cx="231" cy="29" r="27"/>
+    <path d="M51 127 130 40H180L224 85 294 76 249 114Q225 134 199 112L155 72 75 126Z"/>
+    <path d="M1 250 35 204 74 192 143 100Q146 98 151 101L251 165 234 192 165 214 201 174 157 154 101 210Q95 216 81 221Z"/>
+  </g></g></svg>
