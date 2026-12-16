@@ -14,6 +14,7 @@ import {
   authenticate,
   changePassword,
   editProfile,
+  completeDetails,
   lifetime,
 } from "../../../lib/auth";
 import { subjects } from "../../../lib/legal";
@@ -128,6 +129,11 @@ async function handle(b: any) {
   if (action === "profile") {
     check(a?.email, "Entre novamente.");
     await editProfile(a.id, b);
+    return {};
+  }
+  if (action === "completeProfile") {
+    check(a?.email, "Entre novamente.");
+    await completeDetails(a.id, b);
     return {};
   }
   const day = today(),

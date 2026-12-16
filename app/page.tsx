@@ -7,7 +7,7 @@ import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
 import { LegalLinks } from "./LegalLinks";
 import Challenges from "./Challenges";
-import Account from "./Account";
+import Account, { CompleteProfile } from "./Account";
 import Feedback from "./Feedback";
 import RaceInfo from "./RaceInfo";
 import { useState, useEffect, useRef } from "react";
@@ -36,6 +36,7 @@ import {
   fmt,
   Data,
   EventItem,
+  needsDetails,
 } from "../lib/shared";
 const tabs = ["Radar", "Desafios", "Clube", "Eventos"] as const;
 const sportIcons = [Footprints, PersonStanding, Bike, Waves, Mountain, Sun];
@@ -155,11 +156,12 @@ function Weather({ city }: { city: string }) {
     </section>
   );
 }
+// Without close the modal is required: no X, Esc or backdrop dismissal.
 function Modal({
   close,
   children,
 }: {
-  close: () => void;
+  close?: () => void;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -169,13 +171,15 @@ function Modal({
   return (
     <dialog
       ref={ref}
-      onCancel={close}
-      onClick={(e) => e.target === ref.current && close()}
+      onCancel={(e) => (close ? close() : e.preventDefault())}
+      onClick={(e) => close && e.target === ref.current && close()}
     >
       <div className="popup">
-        <button className="close" aria-label="Fechar" onClick={close}>
-          <X />
-        </button>
+        {close && (
+          <button className="close" aria-label="Fechar" onClick={close}>
+            <X />
+          </button>
+        )}
         {children}
       </div>
     </dialog>
@@ -419,6 +423,17 @@ export default function Home() {
         <LegalLinks />
       </main>
       {install.guide && <Modal close={install.close}>{install.guide}</Modal>}
+      {!modal && data?.profile && needsDetails(data.profile) && (
+        <Modal>
+          <CompleteProfile
+            profile={data.profile}
+            done={async () => {
+              await load();
+              notify("Perfil completo. Obrigado!");
+            }}
+          />
+        </Modal>
+      )}
       {modal ? (
         <Modal
           close={() => {

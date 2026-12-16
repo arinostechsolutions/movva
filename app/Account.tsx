@@ -22,14 +22,7 @@ import {
   passwordMin,
 } from "../lib/shared";
 type Mode =
-  | "signIn"
-  | "register"
-  | "interests"
-  | "profile"
-  | "password"
-  | "edit"
-  | "forgot"
-  | "reset";
+  "signIn" | "register" | "profile" | "password" | "edit" | "forgot" | "reset";
 function Password({
   current = false,
   title = "Senha",
@@ -65,6 +58,165 @@ function Password({
         </button>
       </span>
     </label>
+  );
+}
+// undefined while the confirmation is still empty.
+function sameEmail(a?: string, b?: string) {
+  if (!b) return undefined;
+  return (a || "").trim().toLowerCase() === b.trim().toLowerCase();
+}
+function ConfirmEmail({ initial }: { initial?: string }) {
+  return (
+    <label>
+      Confirme o e-mail
+      <input
+        name="email_confirm"
+        type="email"
+        required
+        maxLength={254}
+        autoComplete="off"
+        autoCapitalize="none"
+        placeholder="Digite o e-mail novamente"
+        defaultValue={initial}
+        // Pasting the first field would repeat a typo, so the second must be typed.
+        onPaste={(e) => {
+          e.preventDefault();
+          e.currentTarget.setCustomValidity(
+            "Digite o e-mail novamente, sem colar.",
+          );
+          e.currentTarget.reportValidity();
+        }}
+        onInput={(e) => {
+          const input = e.currentTarget;
+          const first = input.form?.elements.namedItem(
+            "email",
+          ) as HTMLInputElement | null;
+          input.setCustomValidity(
+            sameEmail(first?.value, input.value) === false
+              ? "Os e-mails não conferem."
+              : "",
+          );
+        }}
+      />
+    </label>
+  );
+}
+// Birth date, gender and sports: used by "Editar perfil" and the completion modal.
+export function DetailFields({
+  profile: p,
+  choices,
+  select,
+}: {
+  profile?: Profile;
+  choices: string[];
+  select: (v: string[]) => void;
+}) {
+  return (
+    <>
+      <fieldset className="likes genderPick">
+        <legend>Gênero</legend>
+        <div>
+          {genders.map((g) => (
+            <label key={g}>
+              <input
+                type="radio"
+                name="gender"
+                value={g}
+                required
+                defaultChecked={p?.gender === g}
+              />
+              {g}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="birth">
+        <DateField
+          label="Data de nascimento"
+          name="birth_date"
+          min="1900-01-01"
+          max={today()}
+          required
+          defaultValue={p?.birth_date ?? undefined}
+        />
+      </div>
+      <p className="fine">Data de nascimento e gênero ficam privados.</p>
+      <fieldset className="likes">
+        <legend>De quais esportes você gosta?</legend>
+        <p>Escolha uma ou mais modalidades.</p>
+        <div>
+          {sports.map((s) => (
+            <button
+              type="button"
+              aria-pressed={choices.includes(s)}
+              key={s}
+              onClick={() =>
+                select(
+                  choices.includes(s)
+                    ? choices.filter((x) => x !== s)
+                    : [...choices, s],
+                )
+              }
+            >
+              {choices.includes(s) && <Check />}
+              {s}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
+// Shown on the home screen until the athlete fills the fields used in sponsor metrics.
+export function CompleteProfile({
+  profile: p,
+  done,
+}: {
+  profile: Profile;
+  done: () => Promise<void>;
+}) {
+  const [choices, select] = useState(p.activities || []),
+    [err, say] = useState(""),
+    [busy, wait] = useState(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!choices.length) return say("Escolha pelo menos uma modalidade.");
+    wait(true);
+    say("");
+    try {
+      await api("completeProfile", {
+        ...Object.fromEntries(new FormData(e.currentTarget)),
+        activities: choices,
+      });
+      await done();
+    } catch (e: any) {
+      say(e.message || "Tente novamente.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="account">
+      <form onSubmit={submit}>
+        <h2>Complete seu perfil</h2>
+        <p>
+          Leva 10 segundos e ajuda a MOVVA a trazer desafios e benefícios do seu
+          jeito.
+        </p>
+        <DetailFields
+          profile={p}
+          choices={choices}
+          select={(v) => {
+            say("");
+            select(v);
+          }}
+        />
+        {err && <p role="alert">{err}</p>}
+        <button className="cta" disabled={busy}>
+          {busy ? <Loader size="inline" label="Salvando perfil" /> : "Salvar"}
+        </button>
+      </form>
+    </div>
   );
 }
 export default function Account({
@@ -150,31 +302,30 @@ export default function Account({
     if (mode === "forgot") return recover(values.email);
     if (mode === "reset") return recover(recoveryEmail, values);
     if (mode === "register") {
-      save({ ...draft, ...values });
-      go("interests");
-      return;
+      save({ ...draft, ...values, password: "" });
+      if (sameEmail(values.email, values.email_confirm) === false) {
+        say("Os e-mails não conferem. Digite o mesmo e-mail nos dois campos.");
+        return;
+      }
+      return request(
+        "register",
+        {
+          ...values,
+          termsVersion: values.accept === "on" ? version : undefined,
+          ...(legacy ? { name: p.name } : {}),
+        },
+        "Conta criada. Bem-vindo à MOVVA!",
+      );
     }
-    if (mode === "interests" || mode === "edit") {
+    if (mode === "edit") {
       if (!choices.length) {
         say("Escolha pelo menos uma modalidade.");
         return;
       }
-      if (mode === "edit")
-        return request(
-          "profile",
-          { ...values, activities: choices },
-          "Perfil atualizado.",
-        );
       return request(
-        "register",
-        {
-          ...draft,
-          ...values,
-          activities: choices,
-          termsVersion: values.accept === "on" ? version : undefined,
-          ...(legacy ? { name: p.name } : {}),
-        },
-        "Cadastro concluído.",
+        "profile",
+        { ...values, activities: choices },
+        "Perfil atualizado.",
       );
     }
     if (mode === "password")
@@ -190,8 +341,7 @@ export default function Account({
     );
   }
   const registering = mode === "register",
-    editing = mode === "edit",
-    choosing = mode === "interests";
+    editing = mode === "edit";
   return (
     <div className="account" ref={root}>
       {mode === "profile" && p ? (
@@ -299,32 +449,19 @@ export default function Account({
               <Password title="Nova senha" />
             </>
           )}
-          {(editing || mode === "password" || choosing) && (
+          {(editing || mode === "password") && (
             <button
               className="back"
               type="button"
               disabled={busy}
-              onClick={(event) => {
-                if (choosing && event.currentTarget.form) {
-                  const fields = new FormData(event.currentTarget.form);
-                  save({
-                    ...draft,
-                    birth_date: String(fields.get("birth_date")),
-                    gender: String(fields.get("gender") || ""),
-                  });
-                } else select(p?.activities || []);
-                go(choosing ? "register" : "profile");
+              onClick={() => {
+                select(p?.activities || []);
+                go("profile");
               }}
             >
               <ArrowLeft />
               Voltar
             </button>
-          )}
-          {(choosing || registering) && (
-            <div className="steps">
-              Etapa {choosing ? 2 : 1} de 2<span />
-              <span className={choosing ? "" : "later"} />
-            </div>
           )}
           {mode === "signIn" && (
             <>
@@ -408,8 +545,9 @@ export default function Account({
                   defaultValue={draft.email}
                 />
               </label>
+              {registering && <ConfirmEmail initial={draft.email_confirm} />}
               {registering ? (
-                <Password initial={draft.password} />
+                <Password />
               ) : (
                 <>
                   <Password current />
@@ -441,64 +579,17 @@ export default function Account({
               <p>Os outros dispositivos serão desconectados.</p>
             </>
           )}
-          {choosing && <h2>Sobre você</h2>}
-          {(choosing || editing) && (
-            <>
-              <div className="birth">
-                <DateField
-                  label="Data de nascimento"
-                  name="birth_date"
-                  min="1900-01-01"
-                  max={today()}
-                  required
-                  defaultValue={draft.birth_date ?? p?.birth_date}
-                />
-                <label>
-                  Gênero
-                  <select
-                    name="gender"
-                    required
-                    defaultValue={draft.gender ?? p?.gender ?? ""}
-                  >
-                    <option disabled value="">
-                      Selecione
-                    </option>
-                    {genders.map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <p className="fine">
-                E-mail, data de nascimento e gênero ficam privados.
-              </p>
-              <fieldset className="likes">
-                <legend>De quais esportes você gosta?</legend>
-                <p>Escolha uma ou mais modalidades.</p>
-                <div>
-                  {sports.map((s) => (
-                    <button
-                      type="button"
-                      aria-pressed={choices.includes(s)}
-                      key={s}
-                      onClick={() => {
-                        say("");
-                        select(
-                          choices.includes(s)
-                            ? choices.filter((x) => x !== s)
-                            : [...choices, s],
-                        );
-                      }}
-                    >
-                      {choices.includes(s) && <Check />}
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            </>
+          {editing && (
+            <DetailFields
+              profile={p}
+              choices={choices}
+              select={(v) => {
+                say("");
+                select(v);
+              }}
+            />
           )}
-          {choosing && (
+          {registering && (
             <div className="accept">
               <input type="checkbox" id="terms" name="accept" required />
               <div>
@@ -523,9 +614,7 @@ export default function Account({
             ) : mode === "reset" ? (
               "Redefinir senha"
             ) : registering ? (
-              "Continuar"
-            ) : choosing ? (
-              "Concluir cadastro"
+              "Criar conta grátis"
             ) : mode === "signIn" ? (
               "Entrar"
             ) : editing ? (

@@ -16,9 +16,10 @@ export default function Privacy() {
         <li>
           <b>Conta e perfil.</b> Nome, apelido e e-mail identificam sua conta.
           Guardamos a senha em forma de hash, a versão dos termos e o momento do
-          aceite. A data de nascimento e o gênero integram o cadastro. Você pode
-          escolher “Prefiro não informar” para gênero. O WhatsApp é opcional. As
-          modalidades escolhidas alimentam o filtro da agenda.
+          aceite. Depois do cadastro pedimos data de nascimento, gênero
+          (feminino ou masculino) e modalidades. Eles personalizam a agenda e
+          compõem estatísticas agregadas do público da MOVVA, sem identificar
+          pessoas. O WhatsApp é opcional.
         </li>
         <li>
           <b>Opiniões.</b> Vinculamos nota, comentário, edição, data e situação

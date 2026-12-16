@@ -20,33 +20,46 @@ const person = z
   .max(90)
   .regex(/^[\p{L}\p{M} .’'-]+$/u)
   .regex(/\p{L}/u);
-const profileSchema = z.object({
+const nameSchema = z.object({
   full_name: person,
   name: person.max(28).optional(),
+});
+const detailsSchema = z.object({
   birth_date: z.iso.date(),
-  gender: z.enum(genders),
+  gender: z.enum(genders, { error: "Escolha o gênero." }),
   activities: z
     .array(z.enum(sports))
     .min(1)
     .max(sports.length)
     .transform((v) => [...new Set(v)]),
+});
+const profileSchema = nameSchema.extend({
+  ...detailsSchema.shape,
   whatsapp: z.string().max(22).optional(),
 });
-function parseProfile(raw: unknown) {
-  const p = profileSchema.parse(raw);
+function parseDetails(raw: unknown) {
+  const d = detailsSchema.parse(raw);
   check(
-    p.birth_date < today() && p.birth_date >= "1900-01-01",
+    d.birth_date < today() && d.birth_date >= "1900-01-01",
     "Confira sua data de nascimento.",
   );
+  return { ...d, activities: JSON.stringify(d.activities) };
+}
+function publicName(full: string, nick?: string) {
+  const first = full.split(/\s+/)[0];
+  return nick || (first.length > 1 ? first.slice(0, 28) : "Atleta");
+}
+function parseProfile(raw: unknown) {
+  const p = profileSchema.parse(raw);
+  parseDetails(p);
   const phone = p.whatsapp?.replace(/\D/g, "").replace(/^55(?=\d{11}$)/, "");
   check(
     !p.whatsapp?.trim() || /^[1-9]\d9\d{8}$/.test(phone || ""),
     "Confira o WhatsApp com DDD.",
   );
-  const first = p.full_name.split(/\s+/)[0];
   return {
     ...p,
-    name: p.name || (first.length > 1 ? first.slice(0, 28) : "Atleta"),
+    name: publicName(p.full_name, p.name),
     activities: JSON.stringify(p.activities),
     phone: phone || null,
   };
@@ -116,19 +129,25 @@ export async function authenticate(
       );
       return;
     }
-    const p = parseProfile(raw);
+    // Short signup: name, e-mail and password. Birth date, gender and sports come later in the completion modal.
+    const n = nameSchema.parse(raw);
+    const p = { full_name: n.full_name, name: publicName(n.full_name, n.name) };
     if (action === "register") {
       check(
         raw.termsVersion === version,
         "Leia e aceite os Termos de Uso atuais antes de continuar.",
       );
-      await quota("register", 80);
       const email = emailSchema.parse(raw.email);
+      check(
+        emailSchema.safeParse(raw.email_confirm).data === email,
+        "Os e-mails não conferem. Digite o mesmo e-mail nos dois campos.",
+      );
+      await quota("register", 80);
       const encoded = await encode(raw.password);
       const legacy = existingSession ? digest(existingSession) : null;
       const account = legacy
-        ? sql`update athletes set name=${p.name},full_name=${p.full_name},email=${email},password_hash=${encoded},birth_date=${p.birth_date},gender=${p.gender},activities=${p.activities}::jsonb,terms_version=${version},accepted_at=now(),session_hash=null where session_hash=${legacy} and email is null returning id`
-        : sql`insert into athletes(name,full_name,email,password_hash,birth_date,gender,activities,terms_version,accepted_at) values(${p.name},${p.full_name},${email},${encoded},${p.birth_date},${p.gender},${p.activities}::jsonb,${version},now()) returning id`;
+        ? sql`update athletes set name=${p.name},full_name=${p.full_name},email=${email},password_hash=${encoded},terms_version=${version},accepted_at=now(),session_hash=null where session_hash=${legacy} and email is null returning id`
+        : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at) values(${p.name},${p.full_name},${email},${encoded},${version},now()) returning id`;
       check(
         await one(
           sql`with account as (${account}) insert into athlete_sessions(token_hash,athlete) select ${key},id from account returning athlete`,
@@ -155,6 +174,12 @@ export async function editProfile(id: string, raw: unknown) {
       throw new Notice("Não foi possível usar esse WhatsApp.");
     throw err;
   }
+}
+export async function completeDetails(id: string, raw: unknown) {
+  const d = parseDetails(raw);
+  await q(
+    sql`update athletes set birth_date=${d.birth_date},gender=${d.gender},activities=${d.activities}::jsonb where id=${id} and email is not null`,
+  );
 }
 export async function changePassword(
   id: string,

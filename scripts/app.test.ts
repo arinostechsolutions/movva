@@ -205,7 +205,9 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   const { fixtures } = await import("./fixtures");
   await fixtures(q);
   const { GET } = await import("../app/api/events/route");
-  const first = await GET(new Request("http://localhost/api/events?scope=past"));
+  const first = await GET(
+    new Request("http://localhost/api/events?scope=past"),
+  );
   assert.match(first.headers.get("cache-control") || "", /public, max-age=60/);
   const etag = first.headers.get("etag") || "";
   const pastPage = await first.json();
@@ -220,10 +222,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     (await GET(new Request("http://localhost/api/events?scope=x"))).status,
     400,
   );
-  const catalog = [
-    ...(await catalogPage("upcoming")).items,
-    ...pastPage.items,
-  ];
+  const catalog = [...(await catalogPage("upcoming")).items, ...pastPage.items];
   const past = catalog.find((e: any) => e.sample && e.price === 5500);
   const upcoming = catalog.find((e: any) => e.sample && e.price === 6500);
   const vote = {
@@ -239,14 +238,14 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     full_name: "Teste Perfil",
     email: "TESTE@Example.org",
     password,
+    email_confirm: " teste@example.ORG ",
     birth_date: "1998-04-14",
-    gender: "Prefiro não informar",
+    gender: "Feminino",
     activities: ["Ciclismo", "Natação", "Natação"],
   };
   await call("join", { name: "Teste", phone: "22900000000" }, 400);
-  await call("register", { ...user, activities: [] }, 400);
-  await call("register", { ...user, activities: ["inexistente"] }, 400);
-  await call("register", { ...user, birth_date: "2099-12-01" }, 400);
+  await call("register", { ...user, email_confirm: undefined }, 400);
+  await call("register", { ...user, email_confirm: "teste@example.com" }, 400);
   await call("register", { ...user, password: "curta" }, 400);
   await call("register", { ...user, termsVersion: undefined }, 400);
   await call("register", { ...user, termsVersion: "antiga" }, 400);
@@ -264,7 +263,22 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   assert.equal(acceptance.terms_version, version);
   assert.ok(acceptance.accepted_at);
   const firstToken = map.get("athlete");
+  const { needsDetails } = await import("../lib/shared");
+  const fresh = (await call("load")).profile;
+  assert.ok(needsDetails(fresh));
+  assert.equal(fresh.gender, null);
+  await call("completeProfile", { ...user, activities: [] }, 400);
+  await call("completeProfile", { ...user, activities: ["inexistente"] }, 400);
+  await call("completeProfile", { ...user, birth_date: "2099-12-01" }, 400);
+  await call(
+    "completeProfile",
+    { ...user, gender: "Prefiro não informar" },
+    400,
+  );
+  await call("completeProfile", user);
   const profile = (await call("load")).profile;
+  assert.ok(!needsDetails(profile));
+  assert.equal(profile.gender, "Feminino");
   assert.deepEqual(profile.activities, ["Ciclismo", "Natação"]);
   assert.equal(profile.email, "teste@example.org");
   assert.equal(profile.name, "Teste");
@@ -577,7 +591,12 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   );
   map.set("athlete", legacyToken);
   assert.equal((await call("load")).name, "Antigo");
-  await call("register", { ...user, email: "old@example.org", name: "Antigo" });
+  await call("register", {
+    ...user,
+    email: "old@example.org",
+    email_confirm: "old@example.org",
+    name: "Antigo",
+  });
   assert.equal(
     (await one(sql`select id from athletes where email='old@example.org'`)).id,
     legacy.id,
@@ -587,9 +606,8 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   assert.equal((await call("load")).profile, undefined);
 });
 test("Saída do agente: links, títulos e lotes de opiniões", async () => {
-  const { parseAgent, linkKey, titleKey, feedbackDraft } = await import(
-    "../lib/agent"
-  );
+  const { parseAgent, linkKey, titleKey, feedbackDraft } =
+    await import("../lib/agent");
   const { eventInput, datesOk } = await import("../lib/reviews");
   assert.equal(
     linkKey("https://www.site.com/prova/?utm_source=ig&b=2#x"),

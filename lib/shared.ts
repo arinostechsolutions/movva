@@ -101,13 +101,21 @@ export type Merchant = {
   slots: Slot[];
   day: string;
 };
-export const genders = [
-  "Feminino",
-  "Masculino",
-  "Não binário",
-  "Outro",
-  "Prefiro não informar",
-] as const;
+export const genders = ["Feminino", "Masculino"] as const;
+// Signed-in athletes without these fields see the completion modal on the home screen.
+export function needsDetails(p?: {
+  email: string | null;
+  birth_date: string | null;
+  gender: string | null;
+  activities: string[];
+}) {
+  return (
+    !!p?.email &&
+    (!p.birth_date ||
+      !(genders as readonly string[]).includes(p.gender ?? "") ||
+      !p.activities?.length)
+  );
+}
 export type Profile = {
   full_name: string | null;
   name: string;
