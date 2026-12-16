@@ -399,7 +399,7 @@ export default function Home() {
                 data={data}
                 refresh={load}
                 login={(s) => {
-                  requestSlot(s.id);
+                  requestSlot(typeof s === "string" ? s : s.id);
                   show("join");
                 }}
                 go={go}
@@ -426,10 +426,16 @@ export default function Home() {
               done={async (message) => {
                 if (pendingSlot) {
                   try {
-                    const entry = await api("participate", { id: pendingSlot });
-                    message = entry.code
-                      ? "Você já está participando. Cupom liberado!"
-                      : "Inscrição confirmada. Veja seu número no Clube.";
+                    const personal = pendingSlot.startsWith("goal:");
+                    const entry = await api(
+                      personal ? "joinGoal" : "participate",
+                      { id: personal ? pendingSlot.slice(5) : pendingSlot },
+                    );
+                    message = entry.personal
+                      ? "Você entrou no desafio. Registre seu primeiro dia quando quiser."
+                      : entry.code
+                        ? "Você já está participando. Cupom liberado!"
+                        : "Inscrição confirmada. Veja seu número no Clube.";
                   } catch (e: any) {
                     message = e.message;
                   }

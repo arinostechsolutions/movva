@@ -118,6 +118,7 @@ export type Profile = {
   whatsapp: string | null;
 };
 export type Data = {
+  personal?: { slug: string; count: number; marked: boolean }[];
   weatherCalls?: number;
   profile?: Profile;
   day: string;

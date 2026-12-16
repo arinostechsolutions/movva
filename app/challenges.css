@@ -390,3 +390,30 @@
   padding-top: 10px;
   margin-top: 10px;
 }
+
+.personal .inner > .cta,
+.goalProgress {
+  margin-top: auto;
+}
+.personal .inner > p {
+  margin: 10px 0 20px;
+}
+.goalProgress progress {
+  width: 100%;
+  accent-color: var(--lime);
+  height: 12px;
+  margin: 10px 0 14px;
+}
+.goalProgress strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lime);
+}
+.goalProgress .cta {
+  width: 100%;
+}
+.goalProgress .counter {
+  margin-top: 10px;
+  font-size: 13px;
+}

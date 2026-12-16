@@ -21,6 +21,7 @@ import { subjects } from "../../../lib/legal";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
+import { personal } from "../../../lib/personal";
 import { sql } from "drizzle-orm";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -149,6 +150,12 @@ async function handle(b: any) {
     const data = await summary(day, c, a, panel, reportMonth);
     return {
       ...data,
+      personal:
+        a && !panel
+          ? await q(
+              sql`select slug,cardinality(days)::int as count,${day}::date=any(days) as marked from personal_challenges where athlete=${a.id}`,
+            )
+          : [],
       clubs: await q(
         sql`select name,city,note,url from run_clubs order by city,name`,
       ),
@@ -192,6 +199,10 @@ async function handle(b: any) {
     check(admin && b.logo === true, "Envio indisponível.");
     await quota("logos", 30);
     return sign("logos", true);
+  }
+  if (["joinGoal", "markGoal", "undoGoal"].includes(action)) {
+    check(a, "Entre na MOVVA para participar.");
+    return personal(action, b.id, a.id, day);
   }
   if (["participate", "use"].includes(action)) {
     check(a, "Entre na MOVVA para participar.");

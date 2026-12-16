@@ -148,3 +148,11 @@ create table if not exists weather_cache (
   forecast jsonb
 );
 
+
+create table if not exists personal_challenges (
+ athlete uuid not null references athletes(id) on delete cascade,
+ slug text not null,
+ joined date not null,
+ days date[] not null default '{}',
+ primary key(athlete,slug)
+);

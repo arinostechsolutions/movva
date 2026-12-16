@@ -1,3 +1,4 @@
+import { goals } from "../lib/goals";
 import Loader from "./Loader";
 import { useState } from "react";
 import { clockRJ } from "../lib/races";
@@ -17,7 +18,7 @@ type Props = {
   club: boolean;
   data: Data;
   refresh: () => Promise<void>;
-  login: (s: Slot) => void;
+  login: (s: Slot | string) => void;
   go: (n: number) => void;
 };
 export default function Challenges({ club, data, refresh, login, go }: Props) {
@@ -47,6 +48,20 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
       setBusy("");
     }
   }
+  const mine = goals.filter((g) => data.personal?.some((p) => p.slug === g.id));
+  async function record(id: string, action: string) {
+    if (!data.name) return login("goal:" + id);
+    setBusy(id);
+    say("");
+    try {
+      await api(action, { id });
+      await refresh();
+    } catch (e: any) {
+      say(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
   const list = club ? joined : data.slots;
   const until = new Date(
     Date.UTC(+data.day.slice(0, 4), +data.day.slice(5, 7), 0),
@@ -58,23 +73,23 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
       <div className="spread intro">
         <h1>{club ? "Clube" : "Desafios"}</h1>
         <button onClick={() => go(club ? 1 : 2)} className="counter">
-          {club ? "Ver desafios" : "Meu Clube · " + joined.length}
+          {club
+            ? "Ver desafios"
+            : "Meu Clube · " + (joined.length + mine.length)}
           <ChevronRight />
         </button>
       </div>
       <p>
         {club
-          ? "Acompanhe seus sorteios e apresente seus cupons no balcão."
-          : "Participe no seu ritmo. Confira os benefícios de cada desafio antes de entrar."}
+          ? "Seus desafios e conquistas."
+          : "No seu ritmo, sem prazo. Registre um dia por desafio sempre que treinar."}
       </p>
       {message && <p role="alert">{message}</p>}
-      {!list.length && (
+      {club && !list.length && !mine.length && (
         <div className="panel">
           <Gift />
           <h2>
-            {club
-              ? "Você ainda não entrou em desafios neste mês"
-              : "Novos desafios em breve"}
+            {club ? "Escolha seu primeiro desafio" : "Novos desafios em breve"}
           </h2>
           {club && (
             <button className="cta" onClick={() => go(1)}>
@@ -84,6 +99,81 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
         </div>
       )}
       <div className="campaignGrid">
+        {(club ? mine : goals).map((g) => {
+          const row = data.personal?.find((p) => p.slug === g.id);
+          const count = row?.count ?? 0,
+            complete = count >= g.goal;
+          return (
+            <article className="campaign personal" key={g.id}>
+              {!club && (
+                <div className="cover">
+                  <div className={"art " + g.art} />
+                </div>
+              )}
+              <div className="inner">
+                <div className="campaignBadges">
+                  <span>{g.sport}</span>
+                  <span>
+                    {g.goal} {g.goal === 1 ? "dia" : "dias"}
+                  </span>
+                </div>
+                <h2>{g.title}</h2>
+                <p>{g.proposal}</p>
+                {row ? (
+                  <div className="goalProgress">
+                    <div className="spread">
+                      <b>
+                        {complete
+                          ? "Conquista desbloqueada"
+                          : row.marked
+                            ? "Hoje já conta!"
+                            : "Em andamento"}
+                      </b>
+                      <span>
+                        {count}/{g.goal}
+                      </span>
+                    </div>
+                    <progress max={g.goal} value={count} aria-label={g.title} />
+                    {complete && (
+                      <strong>
+                        <Trophy size={20} /> {g.title}
+                      </strong>
+                    )}
+                    {row.marked ? (
+                      <button
+                        className="counter"
+                        disabled={!!busy}
+                        onClick={() => record(g.id, "undoGoal")}
+                      >
+                        Desfazer registro de hoje
+                      </button>
+                    ) : (
+                      !complete && (
+                        <button
+                          className="cta"
+                          disabled={!!busy}
+                          onClick={() => record(g.id, "markGoal")}
+                        >
+                          <Check />
+                          Registrar hoje
+                        </button>
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    className="cta"
+                    disabled={!!busy}
+                    onClick={() => record(g.id, "joinGoal")}
+                  >
+                    {data.name ? "Participar" : "Entrar e participar"}
+                    <ChevronRight />
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
         {list.map((s, i) => {
           const partner = data.partners.find((p) => p.id === s.sponsor);
           if (!partner) return null;
