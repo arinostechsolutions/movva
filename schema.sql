@@ -156,3 +156,12 @@ create table if not exists personal_challenges (
  days date[] not null default '{}',
  primary key(athlete,slug)
 );
+
+-- Visualizações de provas (tag "Em alta") e WhatsApp nos pedidos de contato
+create table if not exists event_views (
+ event_id uuid not null references radar_events on delete cascade,
+ day date not null,
+ views int not null default 0,
+ primary key(event_id,day)
+);
+alter table contact_requests add column if not exists whatsapp text;

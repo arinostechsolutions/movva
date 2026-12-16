@@ -427,3 +427,74 @@
   color: var(--muted);
   font-size: 15px;
 }
+.specialToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.specialToggle svg {
+  width: 16px;
+  height: 16px;
+}
+.specialToggle[aria-pressed="true"] {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--lime);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.highlight svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
+.raceHighlight {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--lime);
+  border-radius: 14px;
+}
+.raceHighlight p {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+.raceHighlight small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.sponsoredBadge,
+.hotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sponsoredBadge svg,
+.hotBadge svg {
+  width: 13px;
+  height: 13px;
+}
+.sponsoredBadge {
+  color: var(--lime);
+}
+.hotBadge {
+  color: #ff7a2f;
+}
+.promoteLink {
+  display: block;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}

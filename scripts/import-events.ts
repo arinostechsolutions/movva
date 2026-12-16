@@ -54,6 +54,7 @@ async function main() {
     );
     const byTitle = new Set(existing.map((e) => titleKey(e.title, e.starts)));
 
+    const highlights = new Map<EventInput, string>();
     const inserts: EventInput[] = [],
       leads: [string, string][] = [],
       updates: [string, EventInput][] = [],
@@ -84,6 +85,11 @@ async function main() {
           continue;
         }
         inserts.push(e);
+        const h =
+          typeof raw.highlight === "string"
+            ? raw.highlight.replace(/\s+/g, " ").trim().slice(0, 160)
+            : "";
+        if (h.length >= 10) highlights.set(e, h);
         report.push(`  + novo: ${e.title} · ${e.city} · ${e.starts}`);
       } catch (err) {
         report.push(`  ✗ inválido: ${name} → ${why(err)}`);
@@ -132,8 +138,8 @@ async function main() {
     }
     await db.begin(async (tx) => {
       for (const e of inserts)
-        await tx`insert into radar_events(title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked)
-          values(${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day})`;
+        await tx`insert into radar_events(title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked,info)
+          values(${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day},${JSON.stringify(highlights.get(e) ? { highlight: highlights.get(e), highlightAi: true } : {})}::jsonb)`;
       for (const [id, e] of updates)
         await tx`update radar_events set title=${e.title},place=${e.place},starts=${e.starts},ends=${e.ends},price=${e.price},registration=${e.registration},
           opens=${e.opens},closes=${e.closes},details=${e.details},organizer=${e.organizer},checked=${day} where id=${id}`;

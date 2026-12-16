@@ -8,6 +8,9 @@ import {
   MapPin,
   Star,
   Search,
+  Sparkles,
+  Flame,
+  Megaphone,
   UsersRound,
 } from "lucide-react";
 import { api, fmt, EventItem } from "../lib/shared";
@@ -67,6 +70,22 @@ async function getJSON<T>(
     } catch {}
   return body;
 }
+// Price filter in reais; only events with a listed price match a price option.
+const CAPS = [30, 50, 80, 100, 150, 200];
+function priceMatch(option: string, cents: number | null) {
+  if (!option) return true;
+  if (cents == null) return false;
+  if (option === "free") return cents === 0;
+  const [kind, reais] = option.split(":");
+  return kind === "max" ? cents <= +reais * 100 : cents > +reais * 100;
+}
+const priceOptions = [
+  ["free", "Gratuitos"],
+  ...CAPS.map((v) => ["max:" + v, "Até R$ " + v]),
+  ["over:" + CAPS.at(-1), "Acima de R$ " + CAPS.at(-1)],
+];
+const sponsored = (e: Race, now: string) =>
+  !!e.info?.sponsoredUntil && e.info.sponsoredUntil >= now.slice(0, 10);
 const normalize = (s: string) =>
   s
     .normalize("NFD")
@@ -86,6 +105,7 @@ export function Events({
     [period, choose] = useState("Próximas"),
     [city, locate] = useState(""),
     [price, pick] = useState(""),
+    [special, highlight] = useState(false),
     [term, search] = useState(""),
     [msg, say] = useState<string>();
   const now = useClock();
@@ -158,7 +178,7 @@ export function Events({
       )
       .catch((e) => say(e.message));
   }
-  useEffect(() => show(PAGE), [period, city, price, term]);
+  useEffect(() => show(PAGE), [period, city, price, term, special]);
   useEffect(() => {
     if (period === "Histórico" && !past) loadPast();
   }, [period, past]);
@@ -173,7 +193,7 @@ export function Events({
   const matches = (orgs ?? [])
     .filter((o) => normalize(o.name).includes(normalize(query.trim())))
     .map((o) => [o.name.toLowerCase(), o] as const);
-  const results = races.filter((e) => {
+  const inPeriod = races.filter((e) => {
     const status = stage(e, now);
     return (
       (period === "Histórico"
@@ -182,14 +202,21 @@ export function Events({
           ? status === "Inscrições abertas"
           : status !== "Realizado" && status !== "Cancelado") &&
       (!city || e.city === city) &&
-      (!price || (price === "free" ? e.price === 0 : !!e.price)) &&
       normalize(
         [e.title, e.city, e.place, e.organizer, e.sport].join(" "),
       ).includes(normalize(term.trim()))
     );
   });
+  const results = inPeriod.filter(
+    (e) => priceMatch(price, e.price) && (!special || !!e.info?.highlight),
+  );
   if (period === "Histórico")
     results.sort((a, b) => b.starts.localeCompare(a.starts));
+  // Paid placement: active sponsored events go first, then the usual date order.
+  else
+    results.sort(
+      (a, b) => Number(sponsored(b, now)) - Number(sponsored(a, now)),
+    );
   return (
     <section className="catalog">
       <h1 className="intro">Eventos</h1>
@@ -278,10 +305,35 @@ export function Events({
               onChange={(e) => pick(e.target.value)}
             >
               <option value="">Todos os preços</option>
-              <option value="free">Gratuitos</option>
-              <option value="paid">Pagos</option>
+              {priceOptions.map(([value, label]) => {
+                const n = inPeriod.filter((e) =>
+                  priceMatch(value, e.price),
+                ).length;
+                return (
+                  (n > 0 || value === price) && (
+                    <option key={value} value={value}>
+                      {label} ({n})
+                    </option>
+                  )
+                );
+              })}
             </select>
+            <button
+              type="button"
+              className="specialToggle"
+              aria-pressed={special}
+              onClick={() => highlight(!special)}
+            >
+              <Sparkles />
+              Com diferencial
+            </button>
           </div>
+          {price && (
+            <p className="fine">
+              Mostrando só eventos com preço informado. Confirme o valor e as
+              taxas no site de inscrição.
+            </p>
+          )}
           <div className="periods">
             {["Próximas", "Inscrições abertas", "Histórico"].map((s) => (
               <button
@@ -328,7 +380,29 @@ export function Events({
                               : status}
                         </small>
                       </span>
+                      {(sponsored(e, now) || e.hot) && (
+                        <span className="badges">
+                          {sponsored(e, now) && (
+                            <small className="sponsoredBadge">
+                              <Megaphone />
+                              Patrocinado
+                            </small>
+                          )}
+                          {e.hot && (
+                            <small className="hotBadge">
+                              <Flame />
+                              Em alta
+                            </small>
+                          )}
+                        </span>
+                      )}
                       <b>{e.title}</b>
+                      {e.info?.highlight && (
+                        <span className="highlight">
+                          <Sparkles />
+                          {e.info.highlight}
+                        </span>
+                      )}
                       <span className="meta">
                         {!e.info?.proof && (
                           <>
@@ -409,6 +483,14 @@ export function RaceDetails({
   const load = () => api("opinions", { event: e.id }).then(set);
   useEffect(() => {
     load().catch((err) => say(err.message));
+    // One view per event per device per day feeds the "Em alta" tag.
+    const key = "movva:view:" + e.id + ":" + clockRJ().slice(0, 10);
+    try {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, "1");
+        api("view", { event: e.id }).catch(() => {});
+      }
+    } catch {}
   }, [e.id]);
   const own = detail?.reviews.find((r) => r.mine);
   const until =
@@ -614,6 +696,17 @@ export function RaceDetails({
           </>
         )}
         {msg && <p role="alert">{msg}</p>}
+        {!done && e.registration !== "Cancelado" && (
+          <a
+            className="promoteLink"
+            href={
+              "/contato?assunto=destaque&prova=" +
+              encodeURIComponent(e.title)
+            }
+          >
+            É da organização? Quero minha prova no topo da lista →
+          </a>
+        )}
       </section>
     </>
   );

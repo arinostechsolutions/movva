@@ -107,3 +107,16 @@ export function classify(w: Workout, today: string) {
     w.confianca <= 1;
   return { km, seconds, day, status: valid ? "approved" : "pending" };
 }
+// Diferencial: one factual line a runner cares about, taken only from the event material.
+export async function suggestHighlight(material: string) {
+  const out = await extract(z.object({ diferencial: z.string().nullable() }), [
+    {
+      type: "text",
+      text:
+        "Material de uma prova esportiva da Região dos Lagos (RJ). Escreva em português, em até 140 caracteres, o diferencial desta prova para um atleta: percurso, paisagem, horário, kit ou medalha, causa social, estrutura ou público. Use só fatos presentes no material. Não cite preço, data nem cidade. Sem adjetivos vazios como imperdível, incrível ou única. Se nada distinguir a prova de uma corrida comum, devolva null. Material: " +
+        material.slice(0, 4000),
+    },
+  ]);
+  const h = out.diferencial?.replace(/\s+/g, " ").trim();
+  return h && h.length >= 10 ? h.slice(0, 160) : null;
+}

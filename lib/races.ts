@@ -11,6 +11,14 @@ export type Stage = (typeof stages)[number] | "Realizado" | "Em andamento";
 export type RaceFields = {
   info?: {
     unknown?: boolean;
+    /** Diferencial da prova, até 160 caracteres. */
+    highlight?: string;
+    /** true quando o diferencial foi sugerido pela IA e não editado no painel. */
+    highlightAi?: boolean;
+    /** IA não achou diferencial ou o painel removeu: não sugerir de novo. */
+    noHighlight?: boolean;
+    /** Destaque patrocinado até esta data (YYYY-MM-DD), inclusive. */
+    sponsoredUntil?: string;
     distance?: string;
     deadline?: string;
     pickup?: string;
@@ -47,6 +55,8 @@ export type RaceFields = {
   sample: boolean;
 };
 export type Race = EventItem & {
+  /** Among the most viewed upcoming events in the last 7 days. */
+  hot?: boolean;
   topics?: { type: string; topic: string }[] | null;
   score: number | null;
   votes: number;

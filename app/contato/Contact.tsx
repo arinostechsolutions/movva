@@ -1,11 +1,28 @@
 "use client";
-import { useState } from "react";
-import { subjects } from "../../lib/legal";
+import { useEffect, useState } from "react";
+import { subjects, promoteSubject } from "../../lib/legal";
 import { api } from "../../lib/shared";
 export default function Contact() {
   const [busy, wait] = useState(false),
     [error, say] = useState(""),
-    [ticket, set] = useState("");
+    [ticket, set] = useState(""),
+    [subject, choose] = useState(""),
+    [draft, write] = useState("");
+  // /contato?assunto=destaque&prova=Nome comes from the event page.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get("assunto") === "destaque") {
+      choose(promoteSubject);
+      const race = q.get("prova")?.slice(0, 200);
+      write(
+        (race
+          ? "Quero destacar a prova " + race
+          : "Quero destacar minha prova") +
+          " no topo da agenda da MOVVA. Período desejado: ",
+      );
+    }
+  }, []);
+  const promote = subject === promoteSubject;
   return (
     <>
       {ticket ? (
@@ -39,7 +56,12 @@ export default function Contact() {
         >
           <label>
             Assunto
-            <select name="subject" required defaultValue="">
+            <select
+              name="subject"
+              required
+              value={subject}
+              onChange={(e) => choose(e.target.value)}
+            >
               <option value="" disabled>
                 Selecione
               </option>
@@ -59,6 +81,24 @@ export default function Contact() {
             />
           </label>
           <label>
+            {promote ? "WhatsApp com DDD" : "WhatsApp com DDD (opcional)"}
+            <input
+              type="tel"
+              name="whatsapp"
+              autoComplete="tel"
+              maxLength={22}
+              required={promote}
+              placeholder="(22) 99999-9999"
+            />
+          </label>
+          {promote && (
+            <p className="fine">
+              O destaque coloca a prova no topo da agenda, identificada como
+              patrocinada, pelo período combinado. Enviamos valores e condições
+              pelo WhatsApp.
+            </p>
+          )}
+          <label>
             Como podemos ajudar?
             <textarea
               name="message"
@@ -66,6 +106,8 @@ export default function Contact() {
               minLength={10}
               maxLength={1500}
               required
+              value={draft}
+              onChange={(e) => write(e.target.value)}
               placeholder="Se for sobre uma prova, indique o nome, a data, o trecho e o link da fonte, se houver."
             />
           </label>

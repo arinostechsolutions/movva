@@ -3,6 +3,7 @@ import {
   moderation,
   opinions,
   eventInput,
+  countView,
   raceSchema,
   datesOk,
   datesMessage,
@@ -17,7 +18,7 @@ import {
   completeDetails,
   lifetime,
 } from "../../../lib/auth";
-import { subjects } from "../../../lib/legal";
+import { subjects, promoteSubject } from "../../../lib/legal";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
@@ -27,7 +28,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { one, q, current, summary } from "../../../lib/db";
 import { check, Notice, today } from "../../../lib/shared";
-import { readEvent } from "../../../lib/ai";
+import { readEvent, suggestHighlight } from "../../../lib/ai";
 import { verify, sign } from "../../../lib/media";
 import { media, merchantAction, participate } from "../../../lib/slots";
 const secret = () => randomBytes(32).toString("hex");
@@ -92,14 +93,26 @@ async function handle(b: any) {
         email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
         subject: z.enum(subjects),
         message: z.string().trim().min(10).max(1500),
+        whatsapp: z.string().max(22).optional(),
       })
       .parse(b);
+    const phone =
+      form.whatsapp?.replace(/\D/g, "").replace(/^55(?=\d{11}$)/, "") || null;
+    check(
+      phone ? /^[1-9]\d9\d{8}$/.test(phone) : form.subject !== promoteSubject,
+      "Informe um WhatsApp com DDD para receber a proposta.",
+    );
     await quota("contact:" + hash(form.email), 8);
     await quota("contact-total", 300);
     const ticket = await one(
-      sql`insert into contact_requests(email,subject,message) values(${form.email},${form.subject},${form.message}) returning id`,
+      sql`insert into contact_requests(email,subject,message,whatsapp) values(${form.email},${form.subject},${form.message},${phone}) returning id`,
     );
     return { id: ticket.id };
+  }
+  if (action === "view") {
+    await quota("views-total", 20000);
+    await countView(id.parse(b.event));
+    return {};
   }
   if (action.startsWith("merchant"))
     return merchantAction(action, b, admin, quota);
@@ -182,7 +195,7 @@ async function handle(b: any) {
           : undefined,
       requests: panel
         ? await q(
-            sql`select id,email,subject,message,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
+            sql`select id,email,subject,message,whatsapp,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
           )
         : undefined,
       sources: panel
@@ -283,15 +296,52 @@ async function handle(b: any) {
     );
     check(!duplicate, "Esta prova já está na agenda.");
     check(datesOk(e), datesMessage);
-    await q(
-      sql`insert into radar_events(id,title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked) values(coalesce(${id.optional().parse(b.id) ?? null}::uuid,gen_random_uuid()),${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day}) on conflict(id) do update set title=excluded.title,city=excluded.city,sport=excluded.sport,place=excluded.place,starts=excluded.starts,kind=excluded.kind,details=excluded.details,organizer=excluded.organizer,price=excluded.price,registration=excluded.registration,website=excluded.website,opens=excluded.opens,closes=excluded.closes,ends=excluded.ends,checked=excluded.checked`,
+    const saved = await one(
+      sql`insert into radar_events(id,title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked) values(coalesce(${id.optional().parse(b.id) ?? null}::uuid,gen_random_uuid()),${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day}) on conflict(id) do update set title=excluded.title,city=excluded.city,sport=excluded.sport,place=excluded.place,starts=excluded.starts,kind=excluded.kind,details=excluded.details,organizer=excluded.organizer,price=excluded.price,registration=excluded.registration,website=excluded.website,opens=excluded.opens,closes=excluded.closes,ends=excluded.ends,checked=excluded.checked returning id`,
     );
+    if (typeof b.sponsoredUntil === "string") {
+      const until = b.sponsoredUntil
+        ? z.iso.date().parse(b.sponsoredUntil)
+        : null;
+      await q(
+        sql`update radar_events set info=case when ${until}::date is null then info-'sponsoredUntil' else info||jsonb_build_object('sponsoredUntil',${until}::text) end where id=${saved.id}`,
+      );
+    }
+    if (typeof b.highlight === "string") {
+      // Edited in the panel: no longer marked as AI; cleared means "do not suggest again".
+      const h = z
+        .string()
+        .max(160)
+        .parse(b.highlight)
+        .replace(/\s+/g, " ")
+        .trim();
+      await q(
+        sql`update radar_events set info=case when ${h}='' and info ? 'highlight' then (info-'highlight'-'highlightAi')||'{"noHighlight":true}'::jsonb when ${h}='' then info when info->>'highlight' is distinct from ${h} then (info-'noHighlight')||jsonb_build_object('highlight',${h}::text,'highlightAi',false) else info end where id=${saved.id}`,
+      );
+    }
     if (draft)
       await q(sql`update radar_drafts set dismissed=true where id=${draft}`);
     if (b.id && !e.starts.endsWith("T00:00"))
       await q(
         sql`update radar_events set info=info-'unknown' where id=${id.parse(b.id)}`,
       );
+  } else if (action === "highlights") {
+    // Suggests the diferencial for up to 12 upcoming races that have none yet.
+    const rows = await q(
+      sql`select id,title,place,organizer,details,info-'reports'-'summary'-'prior'-'profile' as info from radar_events
+      where kind='Prova' and starts>=${day}::date and coalesce(info->>'highlight','')=''
+      and not coalesce((info->>'noHighlight')::boolean,false) and not coalesce((info->>'unconfirmed')::boolean,false)
+      order by starts limit 12`,
+    );
+    let found = 0;
+    for (const r of rows) {
+      const h = await suggestHighlight(JSON.stringify(r));
+      if (h) found++;
+      await q(
+        sql`update radar_events set info=info||${JSON.stringify(h ? { highlight: h, highlightAi: true } : { noHighlight: true })}::jsonb where id=${r.id}`,
+      );
+    }
+    return { checked: rows.length, found };
   } else if (action === "partner") {
     const pid = b.id ? id.parse(b.id) : null;
     const logo = b.image

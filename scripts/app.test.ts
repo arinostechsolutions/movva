@@ -416,6 +416,51 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     starts: today() + "T15:30",
   });
   assert.equal((await call("load")).events[0].title, "Teste");
+  const created = (await call("load")).events[0];
+  const base = {
+    id: created.id,
+    title: "Teste",
+    city: "Araruama",
+    sport: "Corrida",
+    kind: "Treino",
+    place: "Orla",
+    details: "",
+    starts: today() + "T15:30",
+  };
+  await call("event", {
+    ...base,
+    highlight: "Percurso   pela orla ao nascer do sol",
+    sponsoredUntil: today(),
+  });
+  const info = (
+    await one(sql`select info from radar_events where id=${created.id}`)
+  ).info;
+  assert.equal(info.highlight, "Percurso pela orla ao nascer do sol");
+  assert.equal(info.highlightAi, false);
+  assert.equal(info.sponsoredUntil, today());
+  await call("event", { ...base, highlight: "", sponsoredUntil: "" });
+  const cleared = (
+    await one(sql`select info from radar_events where id=${created.id}`)
+  ).info;
+  assert.equal(cleared.highlight, undefined);
+  assert.equal(cleared.noHighlight, true);
+  assert.equal(cleared.sponsoredUntil, undefined);
+  const { catalogPage: page, hotMin } = await import("../lib/reviews");
+  const isHot = async () =>
+    (await page("upcoming")).items.find((e: any) => e.id === created.id)?.hot;
+  for (let i = 1; i < hotMin; i++) await call("view", { event: created.id });
+  assert.equal(await isHot(), false);
+  await call("view", { event: created.id });
+  assert.equal(await isHot(), true);
+  const { promoteSubject } = await import("../lib/legal");
+  const promo = {
+    subject: promoteSubject,
+    email: "org@example.org",
+    message: "Quero destacar a prova Teste",
+  };
+  await call("contact", promo, 400);
+  await call("contact", { ...promo, whatsapp: "22 1234" }, 400);
+  await call("contact", { ...promo, whatsapp: "(22) 99999-9999" });
   await call("partner", {
     name: "Teste",
     category: "Teste",

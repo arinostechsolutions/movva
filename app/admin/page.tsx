@@ -126,6 +126,15 @@ export default function Admin() {
                 >
                   {r.email}
                 </a>
+                {r.whatsapp && (
+                  <a
+                    href={"https://wa.me/55" + r.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp ({r.whatsapp.slice(0, 2)}) {r.whatsapp.slice(2)}
+                  </a>
+                )}
                 <button disabled={busy}>Marcar como atendido</button>
               </form>
             ))}
@@ -344,6 +353,36 @@ export default function Admin() {
             </label>
             <button disabled={busy}>Preencher com Claude</button>
           </form>
+          <div className="panel">
+            <p>
+              O diferencial aparece no card da prova. A IA lê a divulgação das
+              próximas provas sem diferencial, até 12 por vez. Revise e edite no
+              formulário abaixo.
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                wait(true);
+                try {
+                  const r = await api("highlights");
+                  await load();
+                  say(
+                    r.found +
+                      " diferenciais sugeridos em " +
+                      r.checked +
+                      " provas. Revise antes de divulgar.",
+                  );
+                } catch (err: any) {
+                  say(err.message);
+                } finally {
+                  wait(false);
+                }
+              }}
+            >
+              Sugerir diferenciais com IA
+            </button>
+          </div>
           <form
             key={"event" + ev.id + rev}
             id="edit-event"
@@ -378,6 +417,23 @@ export default function Admin() {
                 </label>
               ),
             )}
+            <DateField
+              label="Destaque patrocinado até (vazio sem destaque)"
+              name="sponsoredUntil"
+              defaultValue={ev.info?.sponsoredUntil}
+            />
+            <label>
+              Diferencial · até 160 caracteres, vazio para não exibir
+              <input
+                name="highlight"
+                maxLength={160}
+                defaultValue={ev.info?.highlight ?? ""}
+                placeholder="Ex.: percurso pela orla com largada ao nascer do sol"
+              />
+              {ev.info?.highlightAi && (
+                <small>Sugerido pela IA. Confira com a divulgação.</small>
+              )}
+            </label>
             <label>
               Organizadora
               <input

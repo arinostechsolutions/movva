@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { fmt, type EventItem } from "../lib/shared";
 const money = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -6,6 +7,18 @@ export default function RaceInfo({ event: e }: { event: EventItem }) {
     profile = info?.profile;
   return (
     <>
+      {info?.highlight && (
+        <div className="highlight raceHighlight">
+          <Sparkles />
+          <div>
+            <b>Diferencial</b>
+            <p>{info.highlight}</p>
+            {info.highlightAi && (
+              <small>Resumo gerado por IA a partir da divulgação.</small>
+            )}
+          </div>
+        </div>
+      )}
       {info?.distance && <b className="distance">{info.distance}</b>}
       {info?.deadline && (
         <p>

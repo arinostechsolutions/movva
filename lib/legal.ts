@@ -4,6 +4,7 @@ export const subjects = [
   "Correção de evento ou resumo",
   "Revisão de avaliação",
   "Quero patrocinar um desafio",
+  "Destacar minha prova na agenda",
   "Outro assunto",
 ] as const;
 export type Ticket = {
@@ -11,5 +12,7 @@ export type Ticket = {
   email: string;
   subject: string;
   message: string;
+  whatsapp: string | null;
   received: string;
 };
+export const promoteSubject = "Destacar minha prova na agenda";

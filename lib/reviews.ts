@@ -64,8 +64,13 @@ export async function catalogPage(
   scope: "upcoming" | "past",
   cursor?: { starts: string; id: string },
 ) {
-  if (scope === "upcoming")
-    return { items: await catalog(sql`not ${finished}`) };
+  if (scope === "upcoming") {
+    const items = await catalog(sql`not ${finished}`);
+    const hot = new Set(
+      (await hotEvents()).map((r: { event_id: string }) => r.event_id),
+    );
+    return { items: items.map((e) => ({ ...e, hot: hot.has(e.id) })) };
+  }
   const items = await catalog(
     cursor
       ? sql`${finished} and (e.starts,e.id)<(${cursor.starts}::timestamp,${cursor.id}::uuid)`
@@ -80,6 +85,17 @@ export async function catalogPage(
     items,
     next: more && last ? last.starts + "|" + last.id : null,
   };
+}
+// "Em alta": the 5 most viewed upcoming events of the last 7 days, with at least 10 views.
+export const hotMin = 10;
+function hotEvents() {
+  return q(sql`select v.event_id from event_views v join radar_events e on e.id=v.event_id
+ where v.day>=(${nowRJ})::date-6 and not ${finished}
+ group by v.event_id having sum(v.views)>=${hotMin} order by sum(v.views) desc limit 5`);
+}
+export async function countView(event: string) {
+  await q(sql`insert into event_views(event_id,day,views) select id,(${nowRJ})::date,1 from radar_events where id=${event}
+ on conflict(event_id,day) do update set views=event_views.views+1`);
 }
 export function catalogItem(id: string) {
   return catalog(sql`e.id=${id}`).then((r) => r[0] ?? null);

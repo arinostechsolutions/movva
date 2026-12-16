@@ -82,6 +82,7 @@ Responda **somente** com um JSON válido, sem texto antes ou depois:
       "opens": "YYYY-MM-DDTHH:mm ou \"\"",
       "closes": "YYYY-MM-DDTHH:mm ou \"\"",
       "details": "Distâncias, categorias, kit e observações, em português, até 1000 caracteres",
+      "highlight": "Diferencial da prova em até 140 caracteres (percurso, paisagem, horário, kit/medalha, causa, estrutura), só com fatos das fontes, sem preço/data/cidade e sem adjetivos vazios; \"\" se não houver",
       "sources": ["https://..."],
       "confidence": "alta | média | baixa"
     }
