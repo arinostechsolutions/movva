@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../../lib/shared";
 type Candidate = {
+  status: "pending" | "sent" | "expired" | "declined" | "accepted" | "archived";
+  version: string;
+  expires: string | null;
   id: string;
   name: string;
   city: string;
@@ -11,7 +14,11 @@ type Candidate = {
   received: string;
   delivery: "sending" | "sent" | "retry";
 };
-export default function Applications() {
+export default function Applications({
+  refreshMembers,
+}: {
+  refreshMembers: () => void;
+}) {
   const [archived, tab] = useState(false),
     [page, go] = useState(0),
     [data, set] = useState<{ items: Candidate[]; more: boolean }>(),
@@ -34,15 +41,31 @@ export default function Applications() {
       live = false;
     };
   }, [archived, page, rev]);
-  async function act(id: string, retry = false) {
+  async function act(r: Candidate, operation = "Review") {
+    const prompt =
+      operation === "Invite"
+        ? "Enviar um convite de 7 dias para " +
+          r.email +
+          "? Isso invalida o link anterior."
+        : operation === "Cancel"
+          ? "Invalidar o convite e devolver a candidatura à fila?"
+          : operation === "Decline"
+            ? "Recusar a candidatura sem enviar e-mail?"
+            : null;
+    if (prompt && !confirm(prompt)) return;
     lock(true);
     say("");
     try {
-      await api(retry ? "applicationRetry" : "applicationReview", {
-        id,
+      await api("application" + operation, {
+        id: r.id,
+        version: r.version,
         archived: !archived,
       });
       refresh((n) => n + 1);
+      if (operation === "Invite")
+        say(
+          "Convite aceito pelo Resend. A ativação depende do aceite da pessoa.",
+        );
     } catch (e) {
       say((e as Error).message);
     } finally {
@@ -68,6 +91,7 @@ export default function Applications() {
         ))}
         <button
           onClick={() => {
+            refreshMembers();
             refresh((n) => n + 1);
             say("");
           }}
@@ -86,7 +110,23 @@ export default function Applications() {
           <b>
             {r.name} · {r.city}
           </b>
-          <p>{r.received}</p>
+          <p>
+            {r.received} ·{" "}
+            <strong style={{ color: "var(--lime)" }}>
+              {
+                {
+                  pending: "Pendente",
+                  sent: "Convite enviado",
+                  expired: "Convite expirado",
+                  declined: "Recusada",
+                  accepted: "Convite aceito",
+                  archived: "Atendida",
+                }[r.status]
+              }
+            </strong>
+            {r.status === "sent" &&
+              " · Válido até " + r.expires + " (Brasília)"}
+          </p>
           <p>
             <a
               href={"https://instagram.com/" + r.instagram}
@@ -106,21 +146,48 @@ export default function Applications() {
             · <a href={"mailto:" + r.email}>{r.email}</a>
           </p>
           <p style={{ whiteSpace: "pre-wrap" }}>{r.motivation}</p>
-          <p>
-            {r.delivery === "sent"
-              ? "Confirmação aceita pelo Resend"
-              : r.delivery === "sending"
-                ? "Confirmação em processamento · atualize em um minuto"
-                : "Confirmação de e-mail pendente"}
-          </p>
-          {r.delivery === "retry" && (
-            <button disabled={busy} onClick={() => act(r.id, true)}>
+          {r.status === "pending" && (
+            <p>
+              {r.delivery === "sent"
+                ? "Confirmação aceita pelo Resend"
+                : r.delivery === "sending"
+                  ? "Confirmação em processamento · atualize em um minuto"
+                  : "Confirmação de e-mail pendente"}
+            </p>
+          )}
+          {r.status === "pending" && r.delivery === "retry" && (
+            <button disabled={busy} onClick={() => act(r, "Retry")}>
               Reenviar confirmação
             </button>
           )}
-          <button disabled={busy} onClick={() => act(r.id)}>
-            {archived ? "Reabrir candidatura" : "Marcar como atendida"}
-          </button>
+          {!archived && (
+            <>
+              <button
+                className="cta"
+                disabled={busy}
+                onClick={() => act(r, "Invite")}
+              >
+                {r.status === "sent"
+                  ? "Reenviar convite"
+                  : r.status === "expired"
+                    ? "Renovar convite"
+                    : "Aprovar e enviar convite"}
+              </button>
+              {r.status !== "pending" && (
+                <button disabled={busy} onClick={() => act(r, "Cancel")}>
+                  Cancelar convite
+                </button>
+              )}
+              <button disabled={busy} onClick={() => act(r, "Decline")}>
+                Recusar
+              </button>
+            </>
+          )}
+          {archived && r.status !== "accepted" && (
+            <button disabled={busy} onClick={() => act(r)}>
+              {r.status === "declined" ? "Reavaliar" : "Reabrir candidatura"}
+            </button>
+          )}
         </article>
       ))}
       {page > 0 && <button onClick={() => go(page - 1)}>Anterior</button>}
@@ -128,8 +195,8 @@ export default function Applications() {
         <button onClick={() => go(page + 1)}>Próxima página</button>
       )}
       <p>
-        Atender uma candidatura não libera acesso. Após a seleção, confirme a
-        conta da pessoa e ative o perfil abaixo.
+        O aceite libera o perfil privado e move a candidatura para Atendidas.
+        Use Atualizar para conferir os acessos e suspender ou reativar membros.
       </p>
     </section>
   );

@@ -42,31 +42,34 @@ export default function AmbAdmin() {
   return (
     <section className="ambAdmin">
       <h2>Embaixadores</h2>
-      <Applications />
-      <form
-        className="panel"
-        onSubmit={(e) => {
-          e.preventDefault();
-          run(String(new FormData(e.currentTarget).get("email")));
-        }}
-      >
-        <label>
-          E-mail de uma conta MOVVA
-          <input
-            required
-            name="email"
-            type="email"
-            placeholder="E-mail do membro"
-          />
-        </label>
-        <p>
-          Confirme o aceite da pessoa antes de ativar. O perfil começa privado.
-          Nenhuma mensagem será enviada.
-        </p>
-        <button disabled={busy} className="cta">
-          Ativar embaixador
-        </button>
-      </form>
+      <Applications refreshMembers={() => run()} />
+      <details>
+        <summary>Ativação manual de uma conta existente</summary>
+        <form
+          className="panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(String(new FormData(e.currentTarget).get("email")));
+          }}
+        >
+          <label>
+            E-mail de uma conta MOVVA
+            <input
+              required
+              name="email"
+              type="email"
+              placeholder="E-mail do membro"
+            />
+          </label>
+          <p>
+            Confirme o aceite da pessoa antes de ativar. O perfil começa
+            privado. Nenhuma mensagem será enviada.
+          </p>
+          <button disabled={busy} className="cta">
+            Ativar embaixador
+          </button>
+        </form>
+      </details>
       {msg && <p role="status">{msg}</p>}
       {data && (
         <>

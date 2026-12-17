@@ -17,7 +17,8 @@ export default function Privacy() {
           <b>Candidatura a embaixador.</b> Usamos nome, cidade, Instagram,
           WhatsApp, e-mail e apresentação para avaliar seu interesse e entrar
           em contato. A candidatura é privada. Usamos o Resend para enviar a
-          confirmação por e-mail.
+          confirmação e, em caso de aprovação, o convite pessoal de ativação.
+          Registramos o aceite e vinculamos o acesso à conta do e-mail convidado.
         </li>
         <li>
           <b>Conta e perfil.</b> Nome, apelido e e-mail identificam sua conta.

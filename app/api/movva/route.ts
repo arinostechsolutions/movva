@@ -1,4 +1,5 @@
 import { applications } from "../../../lib/applications";
+import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
@@ -164,6 +165,8 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action === "inviteInfo" || action === "inviteAccept")
+    return useInvite(action, b, a);
   if (action.startsWith("team")) {
     const user = a?.email ? a.id : undefined;
     if (user && !["teamList","teamDetail","teamPeople"].includes(action))
