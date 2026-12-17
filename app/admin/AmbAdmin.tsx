@@ -111,7 +111,7 @@ export default function AmbAdmin() {
                     </td>
                     <td>
                       {m.published ? (
-                        <a href={"/embaixadores?perfil=" + m.code}>Público</a>
+                        <a href={"/embaixadores?perfil=" + m.code + "&origem=admin"}>Público</a>
                       ) : m.active ? (
                         "Privado"
                       ) : (

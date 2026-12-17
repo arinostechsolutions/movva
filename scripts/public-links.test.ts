@@ -7,5 +7,5 @@ test("links públicos usam o domínio oficial e preservam o identificador", () =
   assert.equal(challengeUrl("passo"), origin + "/desafio/passo");
   assert.equal(challengeUrl("a/b"), origin + "/desafio/a%2Fb");
   assert.equal(teamUrl("abc"), origin + "/equipes?id=abc");
-  assert.equal(ambassadorUrl("A+B&x"), origin + "/embaixadores?perfil=A%2BB%26x");
+  assert.equal(ambassadorUrl("A+B&x"), origin + "/?convite=A%2BB%26x");
 });

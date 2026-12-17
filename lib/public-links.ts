@@ -6,7 +6,7 @@ export const challengeUrl = (id: string) =>
   publicOrigin + "/desafio/" + encodeURIComponent(id);
 
 export const ambassadorUrl = (code: string) =>
-  publicOrigin + "/embaixadores?perfil=" + encodeURIComponent(code);
+  publicOrigin + "/?convite=" + encodeURIComponent(code);
 
 export const teamUrl = (id: string) =>
   publicOrigin + "/equipes?id=" + encodeURIComponent(id);

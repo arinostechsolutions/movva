@@ -157,6 +157,7 @@ export type Profile = {
   whatsapp: string | null;
 };
 export type Data = {
+  inviter?: { code: string; name: string } | null;
   plan?: import("./planner").Plan;
   founders?: {id:string; sponsor:string;email:string;invited:string|null;paid:string|null;message:string;details:import("./pricing").SponsorDetails}[];
   personal?: { slug: string; count: number; marked: boolean }[];

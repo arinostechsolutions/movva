@@ -271,7 +271,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
             {m.published ? (
               <>
                 <div className="ambQR">
-                  <QRCodeSVG value={url} marginSize={4} size={174} />
+                  <QRCodeSVG value={url} marginSize={4} size={200} />
                 </div>
                 <input
                   aria-label="Link de indicação"
@@ -293,8 +293,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
                   <Copy size={18} /> Copiar convite
                 </button>
                 <p>
-                  O cadastro pelo último convite aberto em até sete dias conta
-                  como indicação.
+                O link e o QR Code abrem o cadastro com seu nome. A indicação vale por até sete dias.
                 </p>
               </>
             ) : (
@@ -473,19 +472,18 @@ function Gallery({ people }: { people: Person[] }) {
 
 export default function Ambassadors() {
   const [state, set] = useState<{ mine: Mine | null; people: Person[] }>(),
-    [error, say] = useState(""),
-    [ready, enable] = useState(false);
+    [error, say] = useState("");
   const reload = async () => {
     const code = new URLSearchParams(location.search).get("perfil");
     set(await api("ambDirectory", code ? { code } : {}));
   };
   useEffect(() => {
     const code = new URLSearchParams(location.search).get("perfil");
-    const visit =
-      code && !new URLSearchParams(location.search).has("origem")
-        ? api("ambVisit", { code }).catch(() => null)
-        : Promise.resolve();
-    visit.finally(() => enable(true));
+    // Links e QR Codes distribuídos antes do cadastro direto.
+    if (code && !new URLSearchParams(location.search).has("origem")) {
+      location.replace("/?convite=" + encodeURIComponent(code));
+      return;
+    }
     reload().catch((e) => say(e.message));
   }, []);
   if (error)
@@ -497,7 +495,6 @@ export default function Ambassadors() {
     );
   if (!state) return <Loader />;
   const code = new URLSearchParams(location.search).get("perfil");
-  const internal = new URLSearchParams(location.search).has("origem");
   const person = state.people.find((p) => p.code === code);
   return (
     <main className="amb wrap">
@@ -516,22 +513,7 @@ export default function Ambassadors() {
             <>
               <div className="over">Embaixadores · Região dos Lagos</div>
               <Profile p={person} />
-              {internal ? <a className="cta" href="/embaixadores">Conheça outros embaixadores <ArrowUpRight /></a> : <>
-              <p>
-                Seu convite para a MOVVA. Descubra corridas, desafios e
-                benefícios perto de você.
-              </p>
-              {ready && (
-                <a className="cta" href="/?convite=1">
-                  Entrar na MOVVA <ArrowUpRight />
-                </a>
-              )}
-              <p>
-                Ao usar um link de convite, seu cadastro em até sete dias pode
-                contar como indicação. Compartilhamos apenas totais.{" "}
-                <a href="/privacidade">Privacidade</a>
-              </p>
-              </>}
+              <a className="cta" href="/embaixadores">Conheça outros embaixadores <ArrowUpRight /></a>
             </>
           ) : (
             <p>

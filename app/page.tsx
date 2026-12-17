@@ -233,7 +233,7 @@ export default function Home() {
   const version=useRef(0);
   async function load(){
     const request=++version.current;
-    const fresh=await api("load");
+    const fresh=await api("load", { invite: new URLSearchParams(location.search).get("convite") });
     if(request===version.current)set(fresh);
   }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -585,6 +585,7 @@ export default function Home() {
             <Account
               founderEnrollment={data?.founderEnrollment}
               registerFirst={modal === "register"}
+              inviter={data?.inviter}
               profile={data?.profile}
               training={() => go(1)}
               done={async (message) => {

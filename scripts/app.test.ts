@@ -750,8 +750,18 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   try {
     process.env.FOUNDER_ENROLLMENT_OPEN = "false";
     assert.equal((await call("load")).founderEnrollment, false);
+    assert.equal((await call("load",{invite:"invalid"})).inviter,null);
+    const invite = {invite:member.code};
+    const inviter = (await call("load",invite)).inviter;
+    assert.deepEqual(inviter,{code:member.code,name:listing.people[0].name});
+    assert.deepEqual((await call("load",invite)).inviter,inviter);
+    assert.deepEqual((await call("load")).inviter,inviter);
     await call("ambVisit",{code:member.code});
-    await call("register", {...user, email:"later@example.org", email_confirm:"later@example.org", foundingMember:true, friend});
+    const signup = {...user, email:"later@example.org", email_confirm:"later@example.org", foundingMember:true, friend};
+    await call("register",{...signup,referral:legacy.id},400);
+    await call("register",{...signup,referral:member.code});
+    assert.equal((await call("load",invite)).inviter,undefined);
+    assert.equal(map.has("movva_ref"),false);
     assert.equal((await one(sql`select invited_by from athletes where email='later@example.org'`)).invited_by,legacy.id);
     assert.equal((await call("load")).plan.friends,0);
     assert.equal((await call("load")).profile.foundingMember, false);
@@ -761,6 +771,9 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     assert.equal((await call("ambRecommendations",{event:upcoming.id})).people[0].mine,false);
     await call("ambRecommendations",{...pick,recommend:false},400);
     await call("ambActivate",{...amb,active:false});
+    await call("signOut");
+    assert.equal((await call("load",invite)).inviter,null);
+    await call("signIn",{email:signup.email,password:signup.password});
     assert.equal((await call("ambRecommendations",{event:upcoming.id})).people.length,0);
     assert.equal((await call("ambDirectory")).people.length,0);
     await call("ambActivate",{email:"later@example.org",active:true});
