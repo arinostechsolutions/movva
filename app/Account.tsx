@@ -224,12 +224,14 @@ export function CompleteProfile({
 export default function Account({
   founderEnrollment,
   registerFirst = false,
+  inviter,
   profile: p,
   done,
   training,
 }: {
   founderEnrollment?: boolean;
   registerFirst?: boolean;
+  inviter?: import("../lib/shared").Data["inviter"];
   profile?: Profile;
   done: (message: string) => Promise<void>;
   training: () => void;
@@ -319,6 +321,7 @@ export default function Account({
         "register",
         {
           ...values,
+          referral: inviter?.code ?? null,
           friend: new URLSearchParams(location.search).get("amigo"),
           termsVersion: values.accept === "on" ? version : undefined,
           ...(legacy ? { name: p.name } : {}),
@@ -494,12 +497,23 @@ export default function Account({
           )}
           {registering && (
             <>
-              {founderEnrollment && !legacy && <MemberBadge invitation />}
+              {founderEnrollment && !legacy && !inviter && <MemberBadge invitation />}
               {!legacy&&new URLSearchParams(location.search).has("amigo")&&<p>Você veio por convite. Seu cadastro conta para a conquista de quem convidou você, sem mostrar seu nome ou contato.</p>}
               <h2>{legacy ? "Complete seu perfil" : "Crie sua conta"}</h2>
+              {!legacy && inviter && (
+                <label>
+                  Convite de
+                  <input readOnly autoComplete="off" value={inviter.name} />
+                </label>
+              )}
+              {!legacy && inviter === null && (
+                <p role="status">Convite indisponível. Você pode criar sua conta sem indicação.</p>
+              )}
               <p>
                 {legacy
                   ? "Mantenha seu histórico e acesse a conta em outros dispositivos."
+                  : inviter
+                  ? "Quem convidou você vê apenas os totais de indicações. Nas avaliações, seu primeiro nome será público."
                   : "Seu primeiro nome será público nas avaliações. Você pode mudar o apelido no perfil."}
               </p>
             </>
@@ -603,6 +617,7 @@ export default function Account({
               }}
             />
           )}
+          {registering && founderEnrollment && !legacy && inviter && <MemberBadge invitation />}
           {registering && (
             <div className="accept">
               <input type="checkbox" id="terms" name="accept" required />

@@ -203,7 +203,11 @@ async function handle(b: any) {
         !a || (action === "register" && !a.email),
         "Você já está conectado.",
       );
-      await authenticate(action, b, token, quota, a ? session : undefined, jar.get("movva_ref")?.value);
+      const ref = jar.get("movva_ref")?.value;
+      if (action === "register" && b.referral != null) {
+        check(b.referral === ref, "O convite mudou ou expirou. Reabra o link para confirmar a indicação.");
+      }
+      await authenticate(action, b, token, quota, a ? session : undefined, b.referral === null ? undefined : ref);
       jar.delete("movva_ref");
     }
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
@@ -234,9 +238,29 @@ async function handle(b: any) {
       panel && b.month
         ? z.iso.date().parse(b.month + "-01")
         : day.slice(0, 7) + "-01";
-    const [data,plan]=await Promise.all([summary(day,c,a,panel,reportMonth),a?.email&&!panel ? myPlan(a.id) : undefined]);
+    async function inviter() {
+      if (panel || a) return;
+      const previous = jar.get("movva_ref")?.value;
+      const direct = b.invite != null && b.invite !== "1";
+      const code = id.safeParse(direct ? b.invite : previous).data;
+      if (!code) return direct ? null : undefined;
+      if (direct && code !== previous) {
+        const visit = await community("ambVisit", { code }, a, admin, quota);
+        if (!("valid" in visit && visit.valid)) return null;
+        jar.set("movva_ref", code, { ...cookie, maxAge: 7 * 86400 });
+      }
+      const person = await one(sql`select m.code,a.name from ambassadors m join athletes a on a.id=m.athlete
+        where m.code=${code} and m.active and m.published`);
+      return person ?? (direct ? null : undefined);
+    }
+    const [data,plan,invitation]=await Promise.all([
+      summary(day,c,a,panel,reportMonth),
+      a?.email&&!panel ? myPlan(a.id) : undefined,
+      inviter(),
+    ]);
     return {
       ...data,
+      inviter: invitation,
       plan,
       personal:
         a && !panel

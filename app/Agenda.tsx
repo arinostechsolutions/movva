@@ -403,7 +403,7 @@ export function Regional({ plan }: { plan?: Plan }) {
           <h2>Indicações da região</h2>
           {feed.slice(0, more ? undefined : 3).map((e) => (
             <article key={e.id + e.code}>
-              <a href={"/embaixadores?perfil=" + e.code}>
+              <a href={"/embaixadores?perfil=" + e.code + "&origem=comunidade"}>
                 <UsersRound size={16} /> {e.name} · {date(e.day)}
                 {e.sponsored ? " · Patrocinada" : ""}
               </a>
