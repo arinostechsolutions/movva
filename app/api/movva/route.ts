@@ -1,3 +1,4 @@
+import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
@@ -165,6 +166,13 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action === "regionalFeed") return {items:await regionalFeed()};
+  if (action === "saveEvent" || action === "friendCode") {
+    check(a?.email, "Entre na sua conta.");
+    await quota("planner:"+a.id,120);
+    if(action==="saveEvent") return saveEvent(a.id,b);
+    return one(sql`update athletes set friend_code=coalesce(friend_code,gen_random_uuid()) where id=${a.id} returning friend_code as code`);
+  }
   if (action === "inviteInfo" || action === "inviteAccept")
     return useInvite(action, b, a);
   if (action.startsWith("team")) {
@@ -226,9 +234,10 @@ async function handle(b: any) {
       panel && b.month
         ? z.iso.date().parse(b.month + "-01")
         : day.slice(0, 7) + "-01";
-    const data = await summary(day, c, a, panel, reportMonth);
+    const [data,plan]=await Promise.all([summary(day,c,a,panel,reportMonth),a?.email&&!panel ? myPlan(a.id) : undefined]);
     return {
       ...data,
+      plan,
       personal:
         a && !panel
           ? await q(

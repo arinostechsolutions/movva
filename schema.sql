@@ -264,3 +264,18 @@ alter table ambassador_applications
  add column if not exists accepted_at timestamptz,
  add column if not exists declined_at timestamptz;
 create unique index if not exists ambassador_invitation on ambassador_applications(invite_hash) where invite_hash is not null;
+
+-- Athlete agenda. A saved event never constitutes registration.
+create table if not exists saved_events (
+ athlete uuid not null references athletes on delete cascade,
+ event_id uuid not null references radar_events on delete cascade,
+ baseline jsonb not null,
+ primary key(athlete,event_id)
+);
+create index if not exists saved_event_lookup on saved_events(event_id);
+alter table athletes add column if not exists friend_code uuid,
+ add column if not exists invited_by uuid references athletes(id) on delete set null;
+create unique index if not exists friend_link on athletes(friend_code) where friend_code is not null;
+create index if not exists friend_conversions on athletes(invited_by) where invited_by is not null;
+create index if not exists attendance_by_member on team_checkins(athlete);
+create index if not exists recent_recommendations on ambassador_recommendations(created_at desc);

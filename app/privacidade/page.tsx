@@ -34,6 +34,9 @@ export default function Privacy() {
           equipe pode ler avaliações enviadas, inclusive antes de aprová-las.
         </li>
         <li>
+          <b>Agenda e comunidade.</b> Salvamos em sua conta os eventos escolhidos e os dados públicos da prova no momento em que você a salvou, para avisar sobre mudanças. Remover o favorito apaga esse registro. Os treinos consideram seus vínculos com equipes. O calendário exportado fica no dispositivo. Ao criar conta com um link de amigo, registramos a indicação para contar cadastros e conceder selos. Quem convidou vê só o total.
+        </li>
+        <li>
           <b>Equipes.</b> Nome, história, fotos, cidade e agenda da equipe são públicos.
           Ao pedir entrada, seu nome fica visível ao embaixador responsável.
           Registramos seu vínculo e, ao fazer check-in, o encontro e o horário.
@@ -48,7 +51,7 @@ export default function Privacy() {
           campanha e identificar o contemplado. A lista não inclui contato nem
           código do cupom. Na página do desafio mostramos apenas os números
           sorteados para identificar os ganhadores. O histórico de sorteios fica
-          disponível no Clube.
+          disponível em Perfil.
         </li>
         <li>
           <b>Clube.</b> Registramos cliques de participação por usuários
@@ -117,7 +120,7 @@ export default function Privacy() {
         dados de contato ou identificadores individuais. Respeitamos as
         preferências Do Not Track e Global Privacy Control nesses novos
         contadores. Para o destaque de eventos, guardamos no dispositivo uma
-        marca por evento e dia para evitar contagens repetidas.
+        marca por evento e dia para evitar contagens repetidas. Guardamos também no dispositivo a data de primeira visita e marcas de retorno no 7º e no 30º dia para contar esses retornos sem identificar a pessoa. Suas preferências de cidade e modalidade ficam neste dispositivo.
       </p>
       <h2>Cookies, segurança e duração</h2>
       <p>

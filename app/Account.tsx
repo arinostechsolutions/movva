@@ -319,6 +319,7 @@ export default function Account({
         "register",
         {
           ...values,
+          friend: new URLSearchParams(location.search).get("amigo"),
           termsVersion: values.accept === "on" ? version : undefined,
           ...(legacy ? { name: p.name } : {}),
         },
@@ -494,6 +495,7 @@ export default function Account({
           {registering && (
             <>
               {founderEnrollment && !legacy && <MemberBadge invitation />}
+              {!legacy&&new URLSearchParams(location.search).has("amigo")&&<p>Você veio por convite. Seu cadastro conta para a conquista de quem convidou você, sem mostrar seu nome ou contato.</p>}
               <h2>{legacy ? "Complete seu perfil" : "Crie sua conta"}</h2>
               <p>
                 {legacy
