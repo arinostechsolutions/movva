@@ -168,3 +168,14 @@ alter table contact_requests add column if not exists whatsapp text;
 -- Pedidos de patrocínio: dados do negócio e preço sugerido pela IA
 alter table contact_requests add column if not exists details jsonb,
  add column if not exists quote jsonb;
+
+-- Link de divulgação dos desafios patrocinados: totais por dia e origem
+create table if not exists challenge_links (
+ slot uuid not null references challenge_slots on delete cascade,
+ day date not null,
+ via text not null,
+ visits int not null default 0,
+ taps int not null default 0,
+ joins int not null default 0,
+ primary key(slot,day,via)
+);

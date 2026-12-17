@@ -7,6 +7,7 @@ import { digest } from "./auth";
 import { one, q, current } from "./db";
 import { check, Notice, today } from "./shared";
 import { logoUrl, verify, sign } from "./media";
+import { countLink } from "./links";
 
 const secret = () => randomBytes(24).toString("base64url");
 const title = z.string().trim().min(3).max(90);
@@ -91,7 +92,7 @@ export async function merchantAction(
   if (action === "merchant") {
     if (!p) return { day, partner: null, slots: [] };
     const slots = await q(
-      sql`select t.*,jsonb_object_agg(k.ticket::text,k.participant) filter(where k.ticket is not null and (t.outcome->'tickets' @> to_jsonb(k.ticket) or (t.outcome->>'ticket')::integer=k.ticket)) as winners,c.month::text as month,count(k.issued)::int issued,count(k.used)::int redeemed,coalesce(sum(k.clicks),0)::int clicks from challenge_slots t join challenges c on c.id=t.challenge left join coupon_claims k on k.challenge=t.challenge and k.coupon=t.coupon where t.coupon=${p.coupon} group by t.id,c.month order by c.month desc`,
+      sql`select t.*,jsonb_object_agg(k.ticket::text,k.participant) filter(where k.ticket is not null and (t.outcome->'tickets' @> to_jsonb(k.ticket) or (t.outcome->>'ticket')::integer=k.ticket)) as winners,c.month::text as month,count(k.issued)::int issued,count(k.used)::int redeemed,coalesce(sum(k.clicks),0)::int clicks,(select coalesce(jsonb_agg(l order by l.visits desc),'[]'::jsonb) from (select via,sum(visits)::int visits,sum(taps)::int taps,sum(joins)::int joins from challenge_links where slot=t.id group by via) l) as links from challenge_slots t join challenges c on c.id=t.challenge left join coupon_claims k on k.challenge=t.challenge and k.coupon=t.coupon where t.coupon=${p.coupon} group by t.id,c.month order by c.month desc`,
     );
     return {
       day,
@@ -143,6 +144,7 @@ export async function participate(
   slot: unknown,
   athlete: string,
   cycle: string,
+  via?: unknown,
 ) {
   const sid = id.parse(slot);
   if (action === "use") {
@@ -161,9 +163,12 @@ export async function participate(
         await one(sql`insert into coupon_claims(athlete,challenge,coupon,code,issued,clicks,ticket,participant)
  select ${athlete},t.challenge,t.coupon,case when t.benefit<>'' then ${code}::text end,now(),1::int,${randomInt(100000)},(select name from athletes where id=${athlete})
  from challenge_slots t join coupons p on p.id=t.coupon where t.id=${sid} and t.status='approved' and t.challenge=${cycle} and p.active and (t.benefit<>'' or (t.outcome is null and (now() at time zone 'America/Sao_Paulo'<(t.giveaway->>'deadline')::timestamp)))
- on conflict(athlete,challenge,coupon) do update set code=coalesce(coupon_claims.code,excluded.code),issued=coalesce(coupon_claims.issued,excluded.issued),clicks=coupon_claims.clicks+excluded.clicks returning code,used,ticket`);
+ on conflict(athlete,challenge,coupon) do update set code=coalesce(coupon_claims.code,excluded.code),issued=coalesce(coupon_claims.issued,excluded.issued),clicks=coupon_claims.clicks+excluded.clicks returning code,used,ticket,(xmax=0) as fresh`);
       check(row, "Este desafio não está disponível.");
-      return row;
+      const { fresh, ...entry } = row;
+      // First entry that came from a shared link; a failed count never blocks the athlete.
+      if (fresh && via) await countLink(sid, "joins", via).catch(() => {});
+      return entry;
     } catch (err: any) {
       if ((err.cause?.code || err.code) !== "23505") throw err;
     }

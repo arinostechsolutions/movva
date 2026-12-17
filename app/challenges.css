@@ -458,3 +458,21 @@
   text-align: center;
   text-decoration: none;
 }
+.linkPanel {
+  margin-top: 24px;
+}
+.linkTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+.linkTable th,
+.linkTable td {
+  text-align: right;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.linkTable th:first-child,
+.linkTable td:first-child {
+  text-align: left;
+}

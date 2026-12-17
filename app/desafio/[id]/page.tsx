@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { appUrl, sharedChallenge } from "../../../lib/share";
+import Join from "./Join";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -8,9 +9,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await sharedChallenge((await params).id);
   if (!c) return { title: "Desafio não encontrado · MOVVA" };
   const title = c.title + (c.sponsor ? " · " + c.sponsor : "") + " · MOVVA";
-  const description = c.benefit
-    ? c.text + " Benefício: " + c.benefit
-    : c.text + " Participe grátis na MOVVA.";
+  // Benefit first: chat previews cut the description early.
+  const description = (
+    (c.benefit ? "Benefício: " + c.benefit + ". " : "Participe grátis. ") +
+    c.text
+  )
+    .replace(/\s+/g, " ")
+    .slice(0, 200);
   return {
     metadataBase: new URL(appUrl()),
     title,
@@ -51,10 +56,20 @@ export default async function SharedChallengePage({ params }: Props) {
               <b>Benefício:</b> {c.benefit}
             </p>
           )}
-          <a className="cta" href={"/?desafio=" + encodeURIComponent(c.id)}>
-            Participar na MOVVA
-          </a>
-          <a className="counter" href="/">
+          {c.open ? (
+            <>
+              <Join id={c.id} sponsored={!!c.sponsor} />
+              {c.sponsor && (
+                <small>
+                  Ao participar, você compartilha seu apelido e número de
+                  inscrição com {c.sponsor}.
+                </small>
+              )}
+            </>
+          ) : (
+            <b role="status">Este desafio não está mais aberto.</b>
+          )}
+          <a className={c.open ? "counter" : "cta"} href="/?desafio">
             Ver todos os desafios
           </a>
         </div>

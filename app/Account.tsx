@@ -221,16 +221,19 @@ export function CompleteProfile({
 }
 export default function Account({
   profile: p,
+  invite,
   done,
   training,
 }: {
   profile?: Profile;
+  // Challenge title when the visitor came from a shared link: most have no account yet.
+  invite?: string;
   done: (message: string) => Promise<void>;
   training: () => void;
 }) {
   const legacy = !!p && !p.email;
   const [mode, screen] = useState<Mode>(
-    p?.email ? "profile" : legacy ? "register" : "signIn",
+    p?.email ? "profile" : legacy || invite ? "register" : "signIn",
   );
   const [draft, save] = useState<Record<string, string>>({});
   const [choices, select] = useState(p?.activities || []);
@@ -483,6 +486,11 @@ export default function Account({
           {registering && (
             <>
               <h2>{legacy ? "Complete seu perfil" : "Crie sua conta"}</h2>
+              {invite && (
+                <p role="status">
+                  Falta só isso para participar de <b>{invite}</b>.
+                </p>
+              )}
               <p>
                 {legacy
                   ? "Mantenha seu histórico e acesse a conta em outros dispositivos."
