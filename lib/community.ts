@@ -55,7 +55,8 @@ export async function community(
         ? await one(sql`insert into ambassadors(athlete) select id from athletes where email=${email}
     on conflict(athlete) do update set active=true returning code`)
         : await one(
-            sql`update ambassadors set active=false,published=false where athlete=(select id from athletes where email=${email}) returning code`,
+            sql`with revoked as (update ambassador_applications set invite_hash=null,invite_expires=null,invite_version=gen_random_uuid() where email=${email} and reviewed_at is null)
+            update ambassadors set active=false,published=false where athlete=(select id from athletes where email=${email}) returning code`,
           );
       check(row, "Confira o e-mail de uma conta cadastrada.");
     }

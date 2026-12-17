@@ -84,7 +84,8 @@ export default function Apply() {
           <h2>Obrigado pelo interesse!</h2>
           <p>
             Confira seu e-mail e a pasta de spam. Enviamos uma confirmação por
-            nova candidatura. A seleção é feita pela equipe MOVVA.
+            nova candidatura. Se você for selecionado, receberá um convite
+            pessoal por e-mail para ativar seu perfil em até sete dias.
           </p>
           <a href="/embaixadores">
             Voltar à comunidade <ArrowUpRight size={18} />

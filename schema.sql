@@ -256,3 +256,11 @@ create table if not exists ambassador_applications (
 );
 create unique index if not exists ambassador_pending_email on ambassador_applications(email) where reviewed_at is null;
 create index if not exists ambassador_inbox on ambassador_applications((reviewed_at is null),created_at desc,id);
+
+alter table ambassador_applications
+ add column if not exists invite_hash text,
+ add column if not exists invite_expires timestamptz,
+ add column if not exists invite_version uuid not null default gen_random_uuid(),
+ add column if not exists accepted_at timestamptz,
+ add column if not exists declined_at timestamptz;
+create unique index if not exists ambassador_invitation on ambassador_applications(invite_hash) where invite_hash is not null;
