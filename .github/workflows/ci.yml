@@ -1,0 +1,43 @@
+name: MOVVA
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: movva-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Conferir branch e título do PR
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(codex/)?(feat|bugfix|hotfix|refactor|docs|test|ci|chore|perf|style)/[a-z0-9]+(-[a-z0-9]+)*$'
+          [[ "$BRANCH" =~ $pattern ]] || { echo "::error::Use feat/nome-curto ou outro tipo do CONTRIBUTING.md"; exit 1; }
+          type=${BASH_REMATCH[2]}
+          case "$type" in bugfix|hotfix) type=fix ;; esac
+          title="^$type(\\([a-z0-9-]+\\))?!?: [^[:space:]]"
+          [[ "$TITLE" =~ $title ]] || { echo "::error::O título deve começar com $type: ou $type(escopo):"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install tsc --noEmit
