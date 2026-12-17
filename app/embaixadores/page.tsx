@@ -476,7 +476,7 @@ export default function Ambassadors() {
             </h1>
             <p>Gente da Região dos Lagos que aproxima pessoas pelo esporte.</p>
           </header>
-          {state.mine && <Space m={state.mine} reload={reload} />}
+          {state.mine && <><a className="cta" href="/equipes">Minhas equipes e corres →</a><Space m={state.mine} reload={reload} /></>}
           <section className="ambBox">
             <div className="over">Programa de embaixadores</div>
             <h2>O que você ganha</h2>

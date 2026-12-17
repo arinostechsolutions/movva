@@ -213,3 +213,37 @@ create table if not exists ambassador_recommendations (
  primary key(event_id,athlete)
 );
 create index if not exists ambassador_picks on ambassador_recommendations(athlete,created_at desc);
+
+-- A segunda-feira identifica a semana de origem mesmo quando o corre muda de dia.
+create table if not exists teams (
+ id uuid primary key default gen_random_uuid(),
+ owner_id uuid not null references ambassadors(athlete) on delete cascade,
+ name text not null, city text not null, story text not null,
+ photo text, cover text, gallery jsonb not null default '[]',
+ unique(owner_id,name)
+);
+create index if not exists teams_directory on teams(name,id);
+create table if not exists team_members (
+ team uuid references teams on delete cascade, athlete uuid references athletes on delete cascade,
+ approved boolean not null default false, requested timestamptz not null default now(),
+ primary key(team,athlete)
+);
+create index if not exists team_queue on team_members(team,approved,requested,athlete);
+create index if not exists my_teams on team_members(athlete,team);
+create table if not exists team_runs (
+ id uuid primary key default gen_random_uuid(), team uuid not null references teams on delete cascade,
+ weekday int not null check(weekday between 0 and 6), at_time time not null, place text not null,
+ first_week date not null, last_week date
+);
+create index if not exists team_schedule on team_runs(team,last_week);
+create table if not exists team_dates (
+ run uuid references team_runs on delete cascade, week date not null, starts timestamp not null,
+ place text not null, cancelled boolean not null default false, frozen boolean not null default false,
+ primary key(run,week)
+);
+create table if not exists team_checkins (
+ run uuid, week date, athlete uuid references athletes on delete cascade,
+ arrived timestamptz not null default now(), primary key(run,week,athlete),
+ foreign key(run,week) references team_dates on delete cascade
+);
+create index if not exists team_arrivals on team_checkins(run,week,arrived,athlete);
