@@ -91,7 +91,7 @@ export async function catalogPage(
 export const hotMin = 10;
 function hotEvents() {
   return q(sql`select v.event_id from event_views v join radar_events e on e.id=v.event_id
- where v.day>=(${nowRJ})::date-6 and not ${finished}
+ where v.day>=(${nowRJ})::date-6 and not ${finished} and e.registration <> 'Cancelado'
  group by v.event_id having sum(v.views)>=${hotMin} order by sum(v.views) desc limit 5`);
 }
 export async function countView(event: string) {

@@ -1,3 +1,4 @@
+import CancelledBadge from "../CancelledBadge";
 import { notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
 import { Star } from "lucide-react";
@@ -13,7 +14,7 @@ export default async function Organizer({
   const { nome } = await searchParams;
   if (typeof nome !== "string" || !nome.trim() || nome.length > 150) notFound();
   const events =
-    await q(sql`select e.id,e.organizer,e.city,e.title,e.website,e.info,
+    await q(sql`select e.id,e.registration,e.organizer,e.city,e.title,e.website,e.info,
  to_char(e.starts,'YYYY-MM-DD"T"HH24:MI') as starts,
  coalesce(nullif(e.ends,'')::timestamp,e.starts::date+interval '1 day') <= timezone('America/Sao_Paulo',now()) and e.registration <> 'Cancelado' as past
  from radar_events e where kind='Prova' and lower(trim(organizer))=lower(${nome.trim()}) order by e.starts desc`);
@@ -33,7 +34,7 @@ export default async function Organizer({
               profile.url.split("instagram.com/")[1].split("/")[0]
           : profile.channel || e.title,
       );
-    if (e.website?.startsWith("https://")) refs.set(e.website, e.title);
+    if (e.registration !== "Cancelado" && e.website?.startsWith("https://")) refs.set(e.website, e.title);
     if (e.past && !e.info?.unconfirmed)
       for (const report of e.info?.reports ?? []) {
         reports.push(report);
@@ -133,6 +134,7 @@ export default async function Organizer({
         {events.map((e) => (
           <a key={e.id} className="orgRow" href={"/?prova=" + e.id}>
             <span>
+              {e.registration === "Cancelado" && <CancelledBadge kind="Prova" />}
               {e.title}
               <small>
                 {e.city} · {fmt(e.starts, { dateStyle: "short" })}

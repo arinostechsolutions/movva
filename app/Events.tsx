@@ -1,3 +1,4 @@
+import CancelledBadge from "./CancelledBadge";
 import Recommended from "./Recommended";
 import Directory from "./equipes/Directory";
 import Loader from "./Loader";
@@ -15,7 +16,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import { api, fmt, EventItem } from "../lib/shared";
-import { clockRJ, cost, stage, Opinion, Race } from "../lib/races";
+import { clockRJ, cost, finished, stage, Opinion, Race } from "../lib/races";
 import Feedback, { type Evidence } from "./Feedback";
 
 const orgLink = (name: string) =>
@@ -86,7 +87,7 @@ const priceOptions = [
   ["over:" + CAPS.at(-1), "Acima de R$ " + CAPS.at(-1)],
 ];
 const sponsored = (e: Race, now: string) =>
-  !!e.info?.sponsoredUntil && e.info.sponsoredUntil >= now.slice(0, 10);
+  e.registration !== "Cancelado" && !!e.info?.sponsoredUntil && e.info.sponsoredUntil >= now.slice(0, 10);
 const normalize = (s: string) =>
   s
     .normalize("NFD")
@@ -201,10 +202,10 @@ export function Events({
     const status = stage(e, now);
     return (
       (period === "Histórico"
-        ? status === "Realizado"
+        ? finished(e, now)
         : period === "Inscrições abertas"
           ? status === "Inscrições abertas"
-          : status !== "Realizado" && status !== "Cancelado") &&
+          : !finished(e, now)) &&
       (!city || e.city === city) &&
       normalize(
         [e.title, e.city, e.place, e.organizer, e.sport, e.info?.highlight, e.info?.highlightType, e.info?.circuit?.name, e.info?.circuit?.stage].join(" "),
@@ -360,6 +361,14 @@ export function Events({
                       <span>{e.starts.slice(0, 4)}</span>
                     </span>
                     <span className="raceInfo">
+                      {status === "Cancelado" ? (
+                        <>
+                          <CancelledBadge kind={e.kind} />
+                          <b>{e.title}</b>
+                          <span className="meta"><MapPin />{e.city}</span>
+                          <span className="venue">Ver aviso de cancelamento</span>
+                        </>
+                      ) : <>
                       <span className="badges">
                         <small
                           className={
@@ -419,6 +428,7 @@ export function Events({
                         !e.info?.unconfirmed && (
                           <Score score={e.score} votes={e.votes} />
                         )}
+                      </>}
                     </span>
                     <ChevronRight />
                   </button>

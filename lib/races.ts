@@ -11,6 +11,7 @@ export type Stage = (typeof stages)[number] | "Realizado" | "Em andamento";
 export type RaceFields = {
   info?: {
     unknown?: boolean;
+    cancellation?: { notice: string; url: string };
     /** Diferencial da prova, até 160 caracteres. */
     highlight?: string;
     /** true quando o diferencial foi sugerido pela IA e não editado no painel. */
@@ -88,6 +89,9 @@ export function clockRJ(now = new Date()) {
   const p = Object.fromEntries(parts.map((v) => [v.type, v.value]));
   return p.year + "-" + p.month + "-" + p.day + "T" + p.hour + ":" + p.minute;
 }
+export function finished(e: Pick<EventItem, "ends" | "starts">, now: string) {
+  return e.ends ? now >= e.ends : now.slice(0, 10) > e.starts.slice(0, 10);
+}
 export function stage(
   e: Pick<
     EventItem,
@@ -96,7 +100,7 @@ export function stage(
   now = clockRJ(),
 ): Stage {
   if (e.registration === "Cancelado") return e.registration;
-  if (e.ends ? now >= e.ends : now.slice(0, 10) > e.starts.slice(0, 10))
+  if (finished(e, now))
     return "Realizado";
   if (!e.info?.unknown && now >= e.starts) return "Em andamento";
   if (
