@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../lib/shared";
+import Applications from "./Applications";
 type Panel = {
   members: {
     code: string;
@@ -41,6 +42,7 @@ export default function AmbAdmin() {
   return (
     <section className="ambAdmin">
       <h2>Embaixadores</h2>
+      <Applications />
       <form
         className="panel"
         onSubmit={(e) => {

@@ -339,7 +339,7 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events clubs={data.clubs} open={show} />
+              <Events open={show} />
             ) : tab === 0 ? (
               <>
                 <div className="spread intro">

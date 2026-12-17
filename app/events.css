@@ -1,47 +1,6 @@
 .catalog {
   margin-bottom: 32px;
 }
-.clubGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
-  gap: 12px;
-}
-.clubGrid a {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-}
-.clubGrid a:hover {
-  border-color: var(--lime);
-}
-.clubGrid a > svg {
-  color: var(--lime);
-  margin-top: 3px;
-}
-.clubGrid a > svg:last-child {
-  margin-left: auto;
-}
-.clubGrid span {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.clubGrid b {
-  display: block;
-  font-size: 18px;
-  margin: 3px 0;
-}
-.clubGrid p {
-  font-size: 13px;
-  margin: 0;
-}
 .distance {
   display: block;
   color: var(--lime);

@@ -355,7 +355,7 @@ export default function Admin() {
                           </p>
                         ))}
                         {category === "Grupo de corrida" && p.city && (
-                          <form onSubmit={submit("publishClub", { id })}>
+                          <form onSubmit={submit("saveClubSource", { id })}>
                             <label>
                               Grupo em {p.city}
                               <input
@@ -375,7 +375,7 @@ export default function Admin() {
                               />
                             </label>
                             <button disabled={busy}>
-                              Publicar grupo no Radar
+                              Salvar como fonte interna do Radar
                             </button>
                           </form>
                         )}

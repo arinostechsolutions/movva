@@ -13,7 +13,6 @@ import {
   Sparkles,
   Flame,
   Megaphone,
-  UsersRound,
 } from "lucide-react";
 import { api, fmt, EventItem } from "../lib/shared";
 import { clockRJ, cost, stage, Opinion, Race } from "../lib/races";
@@ -95,9 +94,7 @@ const normalize = (s: string) =>
     .toLowerCase();
 export function Events({
   open,
-  clubs = [],
 }: {
-  clubs?: import("../lib/shared").Data["clubs"];
   open: (e: Race) => void;
 }) {
   const [upcoming, set] = useState<Race[]>([]),
@@ -235,29 +232,7 @@ export function Events({
         ))}
       </div>
       {view === "Equipes" ? (
-        <>
-        <Directory/>
-        {!!clubs.length && <details><summary>Outros grupos da região ({clubs.length})</summary>
-        <div className="clubGrid">
-          {clubs.map((c) => (
-            <a
-              href={c.url}
-              key={c.city + c.name}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <UsersRound />
-              <div>
-                <span>{c.city}</span>
-                <b>{c.name}</b>
-                <p>{c.note}</p>
-              </div>
-              <ArrowUpRight aria-label="Abrir fonte" />
-            </a>
-          ))}
-        </div>
-        </details>}
-        </>
+        <Directory />
       ) : view === "Organizadoras" ? (
         <div className="orgList">
           <input

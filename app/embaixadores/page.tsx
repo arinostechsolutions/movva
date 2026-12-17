@@ -494,10 +494,10 @@ export default function Ambassadors() {
               confirmação do parceiro.
             </p>
             <p>
-              Participação por convite, voluntária e sem remuneração. Quando uma
+              Participação voluntária, sem remuneração e sujeita à seleção. Quando uma
               divulgação envolver benefícios, identifique a parceria.
             </p>
-            <a href="/contato">
+            <a href="/embaixadores/candidatura">
               Falar com a equipe <ArrowUpRight size={17} />
             </a>
           </section>

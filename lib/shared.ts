@@ -164,7 +164,6 @@ export type Data = {
   profile?: Profile;
   day: string;
   events: EventItem[];
-  clubs?: { name: string; city: string; note: string; url: string }[];
   drafts?: {
     id: string;
     category: string;
