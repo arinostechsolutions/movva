@@ -6,6 +6,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "radar": "tsx scripts/radar.ts",
+    "agents": "tsx scripts/agents.ts",
     "migrate": "tsx scripts/migrate.ts",
     "test": "tsx --test scripts/*.test.ts",
     "agent:prompt": "tsx scripts/agent-prompt.ts",

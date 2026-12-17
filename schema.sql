@@ -284,3 +284,15 @@ create index if not exists recent_recommendations on ambassador_recommendations(
 alter table saved_events add column if not exists saved_at timestamptz;
 alter table saved_events alter column saved_at set default now();
 create table if not exists radar_daily_mail(day date primary key, snapshot jsonb not null, subject text not null, body text not null, receipt text, sent_at timestamptz);
+
+-- One durable job and delivery record per local day and routine.
+create table if not exists growth_jobs (
+  day date not null,
+  kind text not null check (kind in ('Pesquisa','Resultados','Revisão semanal')),
+  attempts integer not null default 0,
+  retry_at timestamptz not null default now(),
+  payload jsonb,
+  sent_at timestamptz,
+  synced_at timestamptz,
+  primary key(day,kind)
+);

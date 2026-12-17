@@ -139,3 +139,27 @@ Sem argumentos o script apenas imprime o JSON. Para o envio diário autorizado, 
 Compare ontem e dois intervalos consecutivos de sete dias encerrados à meia-noite de Brasília. O retorno considera contas com e-mail e ao menos uma ação registrada em cada intervalo. Favoritos removidos ou sem data e registros excluídos não entram. Os cliques em `metrics` são contagens agregadas, não usuários. Ausência de histórico não significa atividade zero. Os totais em `campaigns` são acumulados por campanha ativa. `radar_sent` confirma aceite do e-mail de eventos, sem garantir conclusão de todas as fontes.
 
 Se o comando falhar, registre o horário e o motivo sem imprimir variáveis ou cookies. O Radar do Railway continua independente. Não execute o cron do Radar para atualizar este relatório.
+
+## Serviço agentes (Railway)
+
+O worker privado é um processo permanente sem domínio, cron externo ou modo de suspensão. No serviço agentes, use Railpack, build `node --version`, start `npm run agents`, uma réplica e restart ALWAYS. O serviço movva aplica schema.sql antes de publicar o worker. O Radar permanece separado. Configure apenas no ambiente do serviço:
+
+- DATABASE_URL, ANTHROPIC_API_KEY, RESEND_FROM_EMAIL, RESEND_API_KEY e RADAR_REPORT_TO por referência ao radar.
+- NOTION_TOKEN de conexão interna com acesso de leitura e inserção à Central MOVVA. NOTION_ACTIONS_ID e NOTION_DIARY_ID são IDs das fontes de dados, não das páginas.
+- AGENTS_START_DAY em AAAA-MM-DD no fuso do Rio. Comece no primeiro dia sem cobertura da automação anterior.
+
+Após o merge e a migração, publique o recorte do commit aprovado. Não inclua o railway.json da aplicação web. No PowerShell, a partir da main limpa:
+
+```powershell
+$sha = git rev-parse HEAD
+$dir = ".movva/worker-$sha"
+git archive --format=zip -o "$dir.zip" HEAD package.json package-lock.json tsconfig.json lib scripts
+Expand-Archive "$dir.zip" -DestinationPath $dir
+railway up $dir --path-as-root -s agentes -e production --detach --message "agentes $sha"
+```
+
+Valide os logs de inicialização, acesso ao banco e Notion. Versões futuras do worker exigem uma publicação do recorte atualizado. Para rollback, republique a versão anterior. Para parar, suspenda apenas o serviço agentes. Não mantenha agendamentos locais concorrentes.
+
+O relógio de Brasília é consultado a cada minuto. Pesquisa às 07h45 (até três buscas por tentativa, até duas tentativas, com Haiku). Indicadores às 08h30. Revisão de segunda às 09h30. São horários de início, não garantias de entrega. O serviço recupera rotinas do dia após reinício e retenta tarefas pendentes em growth_jobs inclusive de dias anteriores. Não recompõe dias inteiros sem nenhuma execução. A trava no banco exclui ciclos concorrentes. Resultados e texto de e-mail ficam persistidos antes do envio, com chave diária do Resend. Falhas de sincronização não bloqueiam e-mail. A API do Notion preserva edições já existentes. O serviço produz rascunhos, sem iniciar conversa ou publicar externamente.
+
+Para diagnóstico confira day, kind, attempts, retry_at, sent_at e synced_at em growth_jobs. Pesquisa não envia e-mail próprio. O envio interno é feito no fechamento e na revisão semanal. Não repita um envio de resultado incerto sem conferir o Resend. Se o Notion retornar 404, compartilhe a central e as duas fontes com a conexão. Para aprovar uma oportunidade, confira as fontes e eventuais recusas manualmente.
