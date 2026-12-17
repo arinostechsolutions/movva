@@ -6,7 +6,7 @@ import "./ambassador-strip.css";
 type Highlight = { code: string; name: string; photo: string };
 
 export default function AmbassadorStrip() {
-  const [people, setPeople] = useState<Highlight[]>([]);
+  const [people, setPeople] = useState<Highlight[]>();
   useEffect(() => {
     let active = true;
     api("ambSpotlight")
@@ -14,7 +14,15 @@ export default function AmbassadorStrip() {
       .catch(() => {}); // A agenda continua disponível sem os destaques.
     return () => { active = false; };
   }, []);
-  if (!people.length) return null;
+  if (!people) return null;
+  if (!people.length) return (
+    <section className="ambStrip">
+      <a className="ambInvite" href="/embaixadores">
+        <img src="/embaixador.svg" alt="" />
+        <div>Quer representar a MOVVA?<span>Conheça o programa <ArrowUpRight size={16} /></span></div>
+      </a>
+    </section>
+  );
   return (
     <section className="ambStrip" aria-label="Embaixadores MOVVA">
       <a href="/embaixadores">

@@ -6,6 +6,9 @@
 .ambStrip > div {gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 2px 6px}
 .ambStrip > div a {flex:0 0 76px;min-width:0;text-align:center;color:white;scroll-snap-align:start}
 .ambStrip > div span {display:grid;place-items:center;margin:auto;width:70px;height:70px;padding:3px;border-radius:50%;border:2px solid var(--lime);background:var(--panel);font:26px Anton;color:var(--lime)}
-.ambStrip img {width:60px;height:60px;object-fit:cover;border-radius:50%}
+.ambStrip > div img {width:60px;height:60px;object-fit:cover;border-radius:50%}
+.ambStrip > .ambInvite {justify-content:flex-start;gap:16px;font-weight:800;font-size:15px}
+.ambInvite img {width:min(32%,145px);transform:rotate(-5deg)}
+.ambInvite span {margin-top:4px}
 .ambStrip strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;margin-top:6px}
 .ambStrip a:hover strong {color:var(--lime)}
