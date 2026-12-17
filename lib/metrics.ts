@@ -1,4 +1,4 @@
-export const screens = ["radar", "challenges", "club", "events"] as const;
+export const screens = ["radar", "challenges", "club", "events", "community"] as const;
 export const labels = {
   instagram: "Instagram",
   whatsapp: "WhatsApp",
@@ -11,7 +11,20 @@ export const labels = {
   standalone: "PWA em modo aplicativo",
   radar: "Radar",
   challenges: "Desafios",
-  club: "Clube",
+  club: "Perfil e benefícios",
+  community: "Comunidade",
+  discovery: "Abrir personalização",
+  preferences: "Personalização aplicada",
+  quickEvents: "Radar · Eventos",
+  quickChallenges: "Radar · Desafios",
+  quickClub: "Radar · Benefícios",
+  startChallenge: "Primeira ação · Desafios",
+  startEvents: "Primeira ação · Eventos",
+  startCommunity: "Primeira ação · Comunidade",
+  registerSubmit: "Cadastro enviado",
+  registeredOk: "Cadastro concluído",
+  joinedOk: "Participação confirmada",
+  redeemedOk: "Resgate confirmado",
   events: "Eventos",
   organizer: "Perfil da organizadora",
   partner: "Área do parceiro",
@@ -45,6 +58,7 @@ export const labels = {
   welcomeRegister: "Boas-vindas · Criar conta",
   welcomeLogin: "Boas-vindas · Entrar",
   welcomeSkip: "Boas-vindas · Continuar sem conta",
+  skipDiscovery: "Pular personalização",
   rate: "Avaliar prova",
 };
 export type Metric = keyof typeof labels;

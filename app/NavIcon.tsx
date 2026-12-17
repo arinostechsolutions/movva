@@ -1,5 +1,5 @@
 const marks = {
-  Radar: (
+  Início: (
     <>
       <path d="M24 13a10 10 0 1 1-9-9M19 14a5 5 0 1 1-5-5M14 14 23 5" />
       <circle cx="14" cy="14" r="2" fill="currentColor" stroke="none" />
@@ -21,12 +21,8 @@ const marks = {
       />
     </>
   ),
-  Clube: (
-    <>
-      <path d="M5 6h20l-1 5a3.1 3.1 0 0 0-1 6l-1 5H2l1-5a3.1 3.1 0 0 0 1-6z" />
-      <path d="m9 11 2.3 6 5-6M20 9l-.2 1M19 13.5l-.2 1M18 18l-.2 1" />
-    </>
-  ),
+  Perfil: <><circle cx="14" cy="9" r="5"/><path d="M4 24c0-10 20-10 20 0"/></>,
+  Comunidade: <><circle cx="11" cy="9" r="4.5"/><path d="M2 23c0-10 18-10 18 0M19 5a4 4 0 0 1 0 8m2 3q5 1 5 7"/></>,
 };
 export default function NavIcon({ name }: { name: keyof typeof marks }) {
   return (

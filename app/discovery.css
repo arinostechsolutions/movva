@@ -1,0 +1,279 @@
+.mainTabs button {
+  padding-inline: 12px;
+}
+.adjustRadar,
+.moreRadar,
+.quickLinks button,
+.dailyPick,
+.discoverPath,
+.discovery fieldset button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+.adjustRadar {
+  color: var(--lime);
+  font-size: 13px;
+  min-height: 42px;
+}
+.quickLinks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 22px;
+}
+.quickLinks button,
+.dailyPick,
+.discoverPath {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.quickLinks svg,
+.dailyPick svg,
+.discoverPath svg {
+  color: var(--lime);
+  flex: none;
+}
+.moreRadar,
+.discoverSkip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 10px 0;
+  color: var(--lime);
+}
+.dailyPick,
+.discoverPath {
+  width: 100%;
+  text-align: left;
+  margin: 12px 0;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.dailyPick {
+  padding: 22px;
+  background:
+    radial-gradient(ellipse at top right, #333820, transparent 65%),
+    var(--panel);
+}
+.dailyPick .over,
+.discovery .over {
+  color: var(--lime);
+}
+.dailyPick strong,
+.discoverPath strong {
+  display: block;
+  color: var(--ink);
+  font-size: 18px;
+}
+.dailyPick strong {
+  font:
+    25px Anton,
+    sans-serif;
+  text-transform: uppercase;
+  margin-block: 6px;
+}
+.discovery {
+  padding-top: 10px;
+}
+.discovery h2 {
+  margin: 14px 0;
+  font-size: clamp(28px, 6vw, 38px);
+}
+.discovery p,
+.discoverSkip {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.discovery label,
+.discovery legend {
+  font-weight: 800;
+  display: block;
+  margin: 18px 0 10px;
+}
+.discovery select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  margin-top: 6px;
+  font-size: 16px;
+}
+.discovery fieldset {
+  padding: 0;
+  margin: 20px 0 10px;
+  border: none;
+  min-width: 0;
+}
+.discovery fieldset button {
+  display: inline-flex;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  margin: 0 5px 6px 0;
+  font-size: 13px;
+}
+.discovery fieldset button[aria-pressed="true"] {
+  color: #070707;
+  background: var(--lime);
+}
+.discovery .discoverPath span {
+  flex: 1;
+}
+.discovery .cta {
+  width: 100%;
+  margin-top: 16px;
+}
+.myRadar {
+  margin: 24px 0;
+}
+.myRadar + .campaigns .intro {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scene .weather {
+  min-height: 155px;
+  padding: 20px 24px;
+}
+.intro:has(.adjustRadar) {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.intro:has(.adjustRadar) .support {
+  max-width: 150px;
+  overflow-wrap: anywhere;
+}
+.discovery .discoverPath {
+  gap: 12px;
+}
+.discovery fieldset button[aria-pressed="true"] {
+  transition: none;
+}
+
+.scene .temp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 6px 0;
+}
+.scene .temp strong {
+  font-size: 52px;
+}
+.scene .skyIcon {
+  width: 58px;
+  height: 58px;
+}
+.scene .window {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.scene .illustration {
+  background-image: linear-gradient(90deg, #000c, #0004), url(/orla.webp);
+}
+@media (min-width: 901px) and (max-width: 1130px) {
+  .mainTabs {
+    position: static;
+    transform: none;
+    gap: 0;
+  }
+  .mainTabs button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .mainTabs {
+    gap: 0;
+    padding-inline: 3px;
+  }
+  .mainTabs button {
+    padding: 3px 0;
+    font-size: clamp(10px, 2.8vw, 12px);
+    letter-spacing: -0.03em;
+  }
+  .mainTabs button:nth-child(4) {
+    flex: 1.32;
+  }
+  .quickLinks {
+    gap: 7px;
+  }
+  .quickLinks button {
+    flex-direction: column;
+    padding: 12px 2px;
+    font-size: 13px;
+  }
+  .scene .weather {
+    padding: 14px;
+  }
+  .scene .window {
+    position: static;
+    transform: none;
+    margin-top: 9px;
+    padding: 5px 10px;
+  }
+  .scene .window b {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .scene .window img {
+    height: 29px;
+    width: 29px;
+    padding: 5px;
+  }
+  .scene .temp strong {
+    font-size: 43px;
+  }
+  .scene .skyIcon {
+    width: 45px;
+    height: 45px;
+  }
+  .scene .temp {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .scene .temp .row {
+    gap: 3px;
+  }
+  .agenda .row .filter {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .adjustRadar {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (hover: hover) {
+  .quickLinks button:hover,
+  .dailyPick:hover,
+  .discoverPath:hover,
+  .discovery fieldset button:hover {
+    border-color: var(--lime);
+  }
+}
+.radarExplain {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 14px;
+  max-width: 60ch;
+  line-height: 1.5;
+}

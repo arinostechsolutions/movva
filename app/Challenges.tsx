@@ -1,3 +1,4 @@
+import { track } from "./CountActions";
 import FounderBadge from "./FounderBadge";
 import { goals } from "../lib/goals";
 import Loader from "./Loader";
@@ -75,6 +76,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
     say("");
     try {
       await api(action, { id: s.id });
+      track(action === "use" ? "redeemedOk" : "joinedOk");
       await refresh();
     } catch (err: any) {
       say(err.message);
@@ -89,6 +91,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
     say("");
     try {
       await api(action, { id });
+      if (action === "joinGoal") track("joinedOk");
       await refresh();
     } catch (e: any) {
       say(e.message);
@@ -105,11 +108,11 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
   return (
     <section className="campaigns">
       <div className="spread intro">
-        <h1>{club ? "Clube" : "Desafios"}</h1>
+        {club ? <h2>Meus benefícios</h2> : <h1>Desafios</h1>}
         <button onClick={() => go(club ? 1 : 2)} className="counter">
           {club
             ? "Ver desafios"
-            : "Meu Clube · " + (joined.length + mine.length)}
+            : "Minhas participações · " + (joined.length + mine.length)}
           <ChevronRight />
         </button>
       </div>
@@ -254,7 +257,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                     <span>
                       <Check /> Participando
                     </span>
-                    <button onClick={() => go(2)}>Ver no Clube</button>
+                    <button onClick={() => go(2)}>Ver em Perfil</button>
                   </div>
                 ) : (
                   s.code &&

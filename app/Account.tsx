@@ -1,3 +1,4 @@
+import { track } from "./CountActions";
 import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
@@ -290,7 +291,9 @@ export default function Account({
     wait(true);
     say("");
     try {
+      if (action === "register") track("registerSubmit");
       await api(action, fields);
+      if (action === "register") track("registeredOk");
       await done(message);
     } catch (e: any) {
       say(e.message || "Tente novamente.");

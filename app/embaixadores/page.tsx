@@ -405,7 +405,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
             </a>
           </div>
           <p>Use o seu convite nos Stories para apresentar a comunidade.</p>
-          <a href="/?clube=1">Ver meus benefícios no Clube →</a>
+          <a href="/?clube=1">Ver meus benefícios no Perfil →</a>
         </div>
         <form className="ambBox" onSubmit={(e) => submit(e, true)}>
           <label>
@@ -506,7 +506,7 @@ export default function Ambassadors() {
         </a>
         <a href={code ? "/embaixadores" : "/?clube=1"}>
           <ArrowLeft size={16} />
-          {code ? "Embaixadores" : "Clube"}
+          {code ? "Embaixadores" : "Perfil"}
         </a>
       </div>
       {code ? (
