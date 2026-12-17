@@ -201,8 +201,74 @@
 .ambPicks summary{cursor:pointer;font-weight:800;font-size:15px}
 .ambPicks a{justify-content:space-between;margin:16px 0;font-size:14px}
 .ambPicks svg{flex:none}
-.galleryActions {margin-top:18px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
-.galleryActions a:first-child::after {content:"";position:absolute;inset:0}
-.galleryActions a + a {position:relative}
-.ambLayout .ambCard {position:relative}
-.ambLayout .ambCard:focus-within,.ambLayout .ambCard:hover {border-color:var(--lime)}
+
+.ambGalleryHeading,
+.ambGalleryHeading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ambGalleryHeading { margin: 24px 0 14px }
+.amb .ambGalleryHeading h2 { margin: 0; font-size: clamp(17px, 4.6vw, 21px) }
+.ambGalleryHeading button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--lime);
+  background: var(--panel);
+}
+.ambGalleryHeading button:disabled { opacity: .35; cursor: default }
+.ambGalleryHeading button:enabled:hover { border-color: var(--lime) }
+.ambGallery {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  gap: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ambGallery { scroll-behavior: smooth }
+}
+@media (max-width: 740px) {
+  .ambGallery { margin-right: -4.5vw; padding-right: 4.5vw }
+}
+.ambGallery .ambCard {
+  position: relative;
+  flex: 0 0 min(78vw, 288px);
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+}
+.ambGallery .ambCard:focus-within,
+.ambGallery .ambCard:hover { border-color: var(--lime) }
+.ambGallery .ambCover { height: 84px; flex: none }
+.ambGallery .ambContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 15px 14px;
+}
+.ambGallery .ambFace { width: 65px; margin-top: -42px; font-size: 30px }
+.ambGallery .ambPair img:last-child { width: 112px }
+.ambGallery h2 { font-size: 18px; margin: 10px 0 5px }
+.ambGallery strong { font-size: 13px; margin-bottom: 14px }
+.galleryActions {
+  margin-top: auto;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  gap: 6px;
+  font-size: 13px;
+}
+.galleryActions a:first-child::after { content: ""; position: absolute; inset: 0 }
+.galleryActions a + a { position: relative }

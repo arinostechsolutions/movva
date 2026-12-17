@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowUpRight,
@@ -7,6 +7,8 @@ import {
   MapPin,
   Users,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Download,
   CalendarDays,
 } from "lucide-react";
@@ -423,6 +425,51 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
     </section>
   );
 }
+function Gallery({ people }: { people: Person[] }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [back, setBack] = useState(false);
+  const [next, setNext] = useState(false);
+  useEffect(() => {
+    const row = rail.current!;
+    function measure() {
+      setBack(row.scrollLeft > 1);
+      setNext(row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+    }
+    const resize = new ResizeObserver(measure);
+    resize.observe(row);
+    row.addEventListener("scroll", measure);
+    return () => {
+      resize.disconnect();
+      row.removeEventListener("scroll", measure);
+    };
+  }, [people]);
+
+  function move(direction: number) {
+    const row = rail.current!;
+    const [first, second] = row.children;
+    if (!second) return;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    row.scrollBy({ left: direction * step });
+  }
+
+  return (
+    <section aria-labelledby="galleryTitle">
+      <div className="ambGalleryHeading">
+        <h2 id="galleryTitle">Conheça os embaixadores</h2>
+        {(back || next) && (
+          <div>
+            <button aria-label="Embaixador anterior" disabled={!back} onClick={() => move(-1)}><ChevronLeft /></button>
+            <button aria-label="Próximo embaixador" disabled={!next} onClick={() => move(1)}><ChevronRight /></button>
+          </div>
+        )}
+      </div>
+      <div className="ambGallery" ref={rail}>
+        {people.map(p => <Profile key={p.code} p={p} preview />)}
+      </div>
+    </section>
+  );
+}
+
 export default function Ambassadors() {
   const [state, set] = useState<{ mine: Mine | null; people: Person[] }>(),
     [error, say] = useState(""),
@@ -503,14 +550,7 @@ export default function Ambassadors() {
             <p>Gente da Região dos Lagos que aproxima pessoas pelo esporte.</p>
           </header>
           {state.mine && <><a className="cta" href="/equipes">Minhas equipes e corres →</a><Space m={state.mine} reload={reload} /></>}
-          {state.people.length > 0 && (
-            <section>
-              <h2>Conheça os embaixadores</h2>
-              <div className="ambLayout">
-                {state.people.map(p => <Profile key={p.code} p={p} preview />)}
-              </div>
-            </section>
-          )}
+          {state.people.length > 0 && <Gallery people={state.people} />}
           <section className="ambBox">
             <div className="over">Programa de embaixadores</div>
             <h2>Quer representar a MOVVA?</h2>
