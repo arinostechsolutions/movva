@@ -677,6 +677,16 @@ export default function Admin() {
                       ))}
                     </select>
                   </label>
+                  <details open={ev.registration === "Cancelado"}>
+                    <summary>Aviso de cancelamento</summary>
+                    <p>Escolha Cancelado acima para exibir o aviso no lugar da inscrição.</p>
+                    <label>Orientação aos inscritos
+                      <textarea name="cancelNotice" maxLength={450} defaultValue={ev.info?.cancellation?.notice} />
+                    </label>
+                    <label>Comunicado oficial
+                      <input name="cancelUrl" type="url" pattern="https://.+" defaultValue={ev.info?.cancellation?.url} />
+                    </label>
+                  </details>
                   <p>
                     Com abertura programada, a situação muda automaticamente.
                     Encerramento manual, esgotamento e cancelamento têm

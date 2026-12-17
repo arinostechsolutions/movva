@@ -435,9 +435,18 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     highlight: "Percurso   pela orla ao nascer do sol",
     sponsoredUntil: today(),
   });
+  const cancelled = { ...base, registration: "Cancelado", cancelNotice: "Aviso", cancelUrl: "https://example.org/aviso" };
+  await call("event", { ...cancelled, cancelUrl: "javascript:alert(1)" }, 400);
+  await call("event", cancelled);
+  const alert = (await call("load")).events.find((e:any) => e.id === created.id);
+  assert.equal(alert.registration, "Cancelado");
+  assert.equal(alert.info.cancellation.url, cancelled.cancelUrl);
+  assert.equal((await catalogPage("upcoming")).items.find((e:any) => e.id === created.id)?.info.cancellation.notice, "Aviso");
+  await call("event", base);
   const info = (
     await one(sql`select info from radar_events where id=${created.id}`)
   ).info;
+  assert.equal(info.cancellation, undefined);
   assert.equal(info.highlight, "Percurso pela orla ao nascer do sol");
   assert.equal(info.highlightAi, false);
   assert.equal(info.sponsoredUntil, today());

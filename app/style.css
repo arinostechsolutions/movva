@@ -723,3 +723,27 @@ body {
   font-weight: 800;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
 }
+
+span.cancelBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 0 0 6px;
+  padding: 4px 9px;
+  background: #ffb4af;
+  color: #410805;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.cancellation {
+  padding: 16px;
+  border: 1px solid #914941;
+  border-radius: 16px;
+  background: #261615;
+  line-height: 1.5;
+}
+.cancellation a {display: inline-flex; align-items: center; gap: 6px; font-weight: 800}

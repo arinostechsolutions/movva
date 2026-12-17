@@ -356,6 +356,9 @@ async function handle(b: any) {
     return readEvent(z.string().min(10).max(4000).parse(b.text), day);
   if (action === "event") {
     const e = eventInput.parse(b);
+    const cancellation = e.registration === "Cancelado" && typeof b.cancelNotice === "string"
+      ? { notice: z.string().trim().max(450).parse(b.cancelNotice), url: raceSchema.website.parse(b.cancelUrl) }
+      : null;
     const draft = b.draft ? id.parse(b.draft) : null;
     if (draft)
       check(
@@ -372,6 +375,11 @@ async function handle(b: any) {
     const saved = await one(
       sql`insert into radar_events(id,title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked) values(coalesce(${id.optional().parse(b.id) ?? null}::uuid,gen_random_uuid()),${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day}) on conflict(id) do update set title=excluded.title,city=excluded.city,sport=excluded.sport,place=excluded.place,starts=excluded.starts,kind=excluded.kind,details=excluded.details,organizer=excluded.organizer,price=excluded.price,registration=excluded.registration,website=excluded.website,opens=excluded.opens,closes=excluded.closes,ends=excluded.ends,checked=excluded.checked returning id`,
     );
+    if (cancellation?.notice || cancellation?.url) {
+      await q(sql`update radar_events set info=info||jsonb_build_object('cancellation',${JSON.stringify(cancellation)}::jsonb) where id=${saved.id}`);
+    } else if (b.id && (e.registration !== "Cancelado" || cancellation)) {
+      await q(sql`update radar_events set info=info-'cancellation' where id=${saved.id} and info ? 'cancellation'`);
+    }
     if (typeof b.sponsoredUntil === "string") {
       const until = b.sponsoredUntil
         ? z.iso.date().parse(b.sponsoredUntil)

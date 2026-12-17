@@ -56,7 +56,7 @@ export async function summary(
 ) {
   const athlete = a?.id ?? null;
   const events = await q(
-    sql`select e.*,${recommended} as recommended,checked::text checked_date,lower(organizer) org,to_char(starts,'YYYY-MM-DD"T"HH24:MI') as starts_text from radar_events e where ${admin} or (starts>=${day}::date and starts<${dateAdd(day, 7)}::date and registration<>\'Cancelado\') order by starts`,
+    sql`select e.*,${recommended} as recommended,checked::text checked_date,lower(organizer) org,to_char(starts,'YYYY-MM-DD"T"HH24:MI') as starts_text from radar_events e where ${admin} or (starts>=${day}::date and starts<${dateAdd(day, 7)}::date) order by starts`,
   );
   const feedback =
     await q(sql`select f.id,f.organizer,f.edition,to_char(f.day,'YYYY-MM-DD') as day,

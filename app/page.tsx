@@ -1,4 +1,5 @@
 "use client";
+import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
 import MemberBadge from "./MemberBadge";
 import "./radar-pitch.css";
@@ -415,6 +416,11 @@ export default function Home() {
                               <Icon size={24} />
                             </span>
                             <span className="eventText">
+                              {e.registration === "Cancelado" ? <>
+                                <CancelledBadge kind={e.kind} />
+                                <b>{e.title}</b>
+                                <span className="meta"><MapPin />{e.city}</span>
+                              </> : <>
                               <Recommended event={e}/>
                               <b>{e.title}</b>
                               {e.feedback?.length > 0 && (
@@ -433,6 +439,7 @@ export default function Home() {
                                 <MapPin />
                                 {e.city}
                               </span>
+                            </>}
                             </span>
                             <span className="type">
                               {e.kind} · {e.sport}
@@ -550,6 +557,18 @@ export default function Home() {
                 {modal.kind} · {modal.sport}
               </div>
               <h2>{modal.title}</h2>
+              {modal.registration === "Cancelado" ? (
+                <section className="cancellation">
+                  <CancelledBadge kind={modal.kind} />
+                  <p>Data original · {fmt(modal.starts, { dateStyle: "long" })} · {modal.city}</p>
+                  <p>{modal.info?.cancellation?.notice || "O evento não acontecerá na data prevista. Consulte a organização para mais informações."}</p>
+                  {modal.info?.cancellation?.url && (
+                    <a href={modal.info.cancellation.url} target="_blank" rel="noopener noreferrer">
+                      Ver comunicado oficial <ArrowUpRight size={17} />
+                    </a>
+                  )}
+                </section>
+              ) : <>
               <p className="row">
                 <CalendarDays />
                 {fmt(modal.starts, { dateStyle: "full" })}
@@ -563,7 +582,7 @@ export default function Home() {
                 <MapPin />
                 {[modal.place, modal.city].filter(Boolean).join(", ")}
               </p>
-              {modal.registration !== "Cancelado" && !modal.info?.unconfirmed && (
+              {!modal.info?.unconfirmed && (
                 <Recommendations key={modal.id} event={modal.id} ambassador={!!data?.profile?.ambassadorBadge} />
               )}
               {modal.kind === "Prova" ? (
@@ -596,6 +615,7 @@ export default function Home() {
                   )}
                 </>
               )}
+              </>}
               <p className="fine">
                 A MOVVA não organiza eventos nem vende inscrições.{" "}
                 <a target="_blank" rel="noopener" href="/contato">
