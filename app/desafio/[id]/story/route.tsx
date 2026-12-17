@@ -8,7 +8,5 @@ export async function GET(
 ) {
   const c = await sharedChallenge((await params).id);
   if (!c) return new Response("Desafio não encontrado", { status: 404 });
-  const image = challengeImage(c, true, appUrl());
-  image.headers.set("Cache-Control", "public, max-age=300");
-  return image;
+  return challengeImage(c, true, appUrl());
 }

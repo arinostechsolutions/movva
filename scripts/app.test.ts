@@ -524,6 +524,10 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     undefined,
   );
   await call("participate", { id: candidate.id }, 400);
+  // Nothing is counted, or shown, before the approval.
+  const { sharedChallenge, challengeId } = await import("../lib/share");
+  await call("linkVisit", { id: candidate.id, via: "story" });
+  assert.equal(await sharedChallenge(candidate.id), null);
   assert.ok(
     !(await call("load")).slots.some((s: any) => s.id === candidate.id),
   );
@@ -539,14 +543,32 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   await call("merchantRoster", { id }, 400);
   await call("merchantDraw", { id }, 400);
   await call("merchantDraw", own, 400);
-  const voucher = await call("participate", { id: candidate.id });
+  assert.equal(challengeId(candidate.id.toUpperCase() + "."), candidate.id);
+  assert.equal(challengeId("ritmo)"), "ritmo");
+  assert.equal((await sharedChallenge(candidate.id + "!"))?.open, true);
+  assert.equal(await sharedChallenge("nada"), null);
+  await call("linkVisit", { id: candidate.id, via: "story" });
+  await call("linkVisit", { id: candidate.id, via: "story" });
+  await call("linkVisit", { id: candidate.id, via: "constructor" });
+  await call("linkTap", { id: candidate.id, via: "story" });
+  const voucher = await call("participate", { id: candidate.id, via: "story" });
   assert.notEqual(voucher.code, code);
-  assert.equal((await call("participate", own)).ticket, voucher.ticket);
+  assert.equal(voucher.fresh, undefined);
+  // Opening the link again does not create a second sign-up in the numbers.
+  assert.equal(
+    (await call("participate", { ...own, via: "story" })).ticket,
+    voucher.ticket,
+  );
+  assert.deepEqual((await call("merchant")).slots[0].links, [
+    { via: "story", visits: 2, taps: 1, joins: 1 },
+    { via: "outro", visits: 1, taps: 0, joins: 0 },
+  ]);
   assert.deepEqual((await call("merchantRoster", own)).people, [
     { name: "Nadador", ticket: voucher.ticket, eligible: false },
   ]);
   await call("merchantDraw", own, 400);
   await call("merchantDecision", { id: candidate.id, status: "paused" });
+  assert.equal((await sharedChallenge(candidate.id))?.open, false);
   await call("participate", { id: candidate.id }, 400);
   await call("use", { id: candidate.id });
   const stats = (await call("merchant")).slots[0];

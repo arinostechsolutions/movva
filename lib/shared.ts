@@ -109,6 +109,12 @@ export type Slot = {
   issued?: number;
   redeemed?: number;
   clicks?: number;
+  links?: {
+    via: import("./channels").Channel;
+    visits: number;
+    taps: number;
+    joins: number;
+  }[];
 };
 export type Merchant = {
   partner: Partner | null;

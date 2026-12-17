@@ -34,7 +34,8 @@ export default function Privacy() {
           campanha e identificar o contemplado. A lista não inclui contato nem
           código do cupom. Na página do desafio mostramos apenas os números
           sorteados para identificar os ganhadores. O histórico de sorteios fica
-          disponível no Clube.
+          disponível no Clube. Nos links de divulgação contamos aberturas e
+          inscrições por dia e origem, em totais, sem identificar quem abriu.
         </li>
         <li>
           <b>Clube.</b> Registramos cliques de participação por usuários

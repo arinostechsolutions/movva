@@ -32,6 +32,7 @@ import { readEvent, suggestHighlight, priceSponsor } from "../../../lib/ai";
 import { sponsorDetails, sponsorSubject } from "../../../lib/pricing";
 import { verify, sign } from "../../../lib/media";
 import { media, merchantAction, participate } from "../../../lib/slots";
+import { countLink } from "../../../lib/links";
 const secret = () => randomBytes(32).toString("hex");
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const value = z.string().trim().min(1).max(100);
@@ -133,6 +134,15 @@ async function handle(b: any) {
   if (action === "view") {
     await quota("views-total", 20000);
     await countView(id.parse(b.event));
+    return {};
+  }
+  if (action === "linkVisit" || action === "linkTap") {
+    await quota("links-total", 20000);
+    await countLink(
+      id.parse(b.id),
+      action === "linkVisit" ? "visits" : "taps",
+      b.via,
+    );
     return {};
   }
   if (action.startsWith("merchant"))
@@ -244,7 +254,7 @@ async function handle(b: any) {
   }
   if (["participate", "use"].includes(action)) {
     check(a, "Entre na MOVVA para participar.");
-    return participate(action, b.id, a.id, c.id);
+    return participate(action, b.id, a.id, c.id, b.via);
   }
   check(admin, "Entre no painel.");
   if (action === "publishClub") {

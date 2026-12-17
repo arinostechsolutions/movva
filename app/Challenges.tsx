@@ -2,6 +2,7 @@ import { goals } from "../lib/goals";
 import Loader from "./Loader";
 import { useEffect, useState } from "react";
 import ShareChallenge from "./ShareChallenge";
+import { linkVia, takeJoin } from "./link-intent";
 import { clockRJ } from "../lib/races";
 import {
   Trophy,
@@ -19,7 +20,7 @@ type Props = {
   club: boolean;
   data: Data;
   refresh: () => Promise<void>;
-  login: (s: Slot | string) => void;
+  login: (s: Slot | string, invite?: string) => void;
   go: (n: number) => void;
 };
 export default function Challenges({ club, data, refresh, login, go }: Props) {
@@ -35,8 +36,20 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
     if (!card) return say("Este desafio não está mais disponível.");
     card.scrollIntoView({ behavior: "smooth", block: "center" });
     card.classList.add("focused");
+    // Came from "Participar" on the link page: finish the sign-up without another tap.
+    if (!takeJoin(id)) return;
+    const slot = data.slots.find((s) => s.id === id);
+    const goal = goals.find((g) => g.id === id);
+    if (
+      slot
+        ? slot.code || slot.ticket != null
+        : data.personal?.some((p) => p.slug === id)
+    )
+      return say("Você já está participando deste desafio.");
+    if (slot) act(slot, "participate", slot.title);
+    else if (goal) record(id, "joinGoal", goal.title);
   }, [club]);
-  async function act(s: Slot, action: string) {
+  async function act(s: Slot, action: string, invite?: string) {
     if (
       action === "use" &&
       !confirm(
@@ -45,13 +58,13 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
     )
       return;
     if (!data.name) {
-      login(s);
+      login(s, invite);
       return;
     }
     setBusy(s.id);
     say("");
     try {
-      await api(action, { id: s.id });
+      await api(action, { id: s.id, via: linkVia(s.id) });
       await refresh();
     } catch (err: any) {
       say(err.message);
@@ -60,8 +73,8 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
     }
   }
   const mine = goals.filter((g) => data.personal?.some((p) => p.slug === g.id));
-  async function record(id: string, action: string) {
-    if (!data.name) return login("goal:" + id);
+  async function record(id: string, action: string, invite?: string) {
+    if (!data.name) return login("goal:" + id, invite);
     setBusy(id);
     say("");
     try {

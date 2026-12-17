@@ -9,6 +9,7 @@ import { Events, RaceDetails } from "./Events";
 import { LegalLinks } from "./LegalLinks";
 import Challenges from "./Challenges";
 import Account, { CompleteProfile } from "./Account";
+import { linkVia } from "./link-intent";
 import Feedback from "./Feedback";
 import RaceInfo from "./RaceInfo";
 import { useState, useEffect, useRef } from "react";
@@ -197,6 +198,7 @@ export default function Home() {
     [modal, show] = useState<EventItem | "join" | "profile" | null>(null),
     [message, say] = useState("");
   const [pendingSlot, requestSlot] = useState<string | null>(null);
+  const [invite, inviteTo] = useState<string>();
   const [returnRace, remember] = useState<EventItem | null>(null);
   const load = async () => set(await api("load"));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -415,8 +417,9 @@ export default function Home() {
                 club={tab === 2}
                 data={data}
                 refresh={load}
-                login={(s) => {
+                login={(s, title) => {
                   requestSlot(typeof s === "string" ? s : s.id);
+                  inviteTo(title);
                   show("join");
                 }}
                 go={go}
@@ -443,6 +446,7 @@ export default function Home() {
         <Modal
           close={() => {
             requestSlot(null);
+            inviteTo(undefined);
             show(returnRace);
             remember(null);
           }}
@@ -450,6 +454,7 @@ export default function Home() {
           {modal === "join" || modal === "profile" ? (
             <Account
               profile={data?.profile}
+              invite={invite}
               training={() => go(1)}
               done={async (message) => {
                 if (pendingSlot) {
@@ -457,7 +462,9 @@ export default function Home() {
                     const personal = pendingSlot.startsWith("goal:");
                     const entry = await api(
                       personal ? "joinGoal" : "participate",
-                      { id: personal ? pendingSlot.slice(5) : pendingSlot },
+                      personal
+                        ? { id: pendingSlot.slice(5) }
+                        : { id: pendingSlot, via: linkVia(pendingSlot) },
                     );
                     message = entry.personal
                       ? "Você entrou no desafio. Registre seu primeiro dia quando quiser."
@@ -468,6 +475,7 @@ export default function Home() {
                     message = e.message;
                   }
                   requestSlot(null);
+                  inviteTo(undefined);
                 }
                 await load();
                 choose("Modalidades");

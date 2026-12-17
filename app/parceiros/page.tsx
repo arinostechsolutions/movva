@@ -2,6 +2,7 @@
 import { MonthField } from "../Calendar";
 import Loader from "../Loader";
 import { DrawFields, DrawPanel } from "./DrawPanel";
+import { LinkPanel } from "./LinkPanel";
 import { useEffect, useState, FormEvent } from "react";
 import { api, upload, Merchant, fmt } from "../../lib/shared";
 import { LegalLinks } from "../LegalLinks";
@@ -213,6 +214,7 @@ export default function Portal() {
                     </div>
                   ))}
                 </div>
+                {!allowed && <LinkPanel key={"link" + slot.id} slot={slot} />}
                 {!allowed && <DrawPanel key={slot.id} slot={slot} />}
               </>
             )}
