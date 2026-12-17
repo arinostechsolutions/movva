@@ -1,3 +1,4 @@
+import { applications } from "../../../lib/applications";
 import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
@@ -77,6 +78,8 @@ async function handle(b: any) {
     Number(expires) > Date.now() &&
     mac === hash("movva-admin:" + expires + ":" + pass);
   const action = z.string().parse(b.action);
+  if (action.startsWith("application"))
+    return applications(action, b, admin, quota, after);
   if (action === "track") {
     const events = batch.parse(b.events)
     await quota("metrics-total", 30000)
@@ -229,9 +232,6 @@ async function handle(b: any) {
               sql`select slug,cardinality(days)::int as count,${day}::date=any(days) as marked from personal_challenges where athlete=${a.id}`,
             )
           : [],
-      clubs: await q(
-        sql`select name,city,note,url from run_clubs order by city,name`,
-      ),
       drafts: panel
         ? await q(
             sql`select id,category,payload from radar_drafts where not dismissed order by created desc limit 100`,
@@ -292,7 +292,7 @@ async function handle(b: any) {
   }
   check(admin, "Entre no painel.");
   if(action.startsWith("founder")) return founderAction(action,b,quota);
-  if (action === "publishClub") {
+  if (action === "saveClubSource") {
     const note = z.string().trim().min(6).max(320).parse(b.note);
     const name = z.string().trim().min(2).max(100).parse(b.name);
     const saved = await one(sql`with picked as (

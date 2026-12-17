@@ -1,0 +1,52 @@
+.amb.ambApply {
+  max-width: 820px;
+}
+.ambApply form.ambBox {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: clamp(18px, 4vw, 32px);
+}
+.ambApply .wide {
+  grid-column: 1/-1;
+}
+.ambApply label {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.ambApply label span,
+.ambApply form p {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0;
+}
+.ambApply label.permission {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  font-weight: 600;
+}
+.ambApply input[type="checkbox"] {
+  accent-color: var(--lime);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.ambApply form p[role="alert"] {
+  color: #ffab93;
+}
+.ambApply input:not([type="checkbox"]),
+.ambApply textarea {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+}
+@media (max-width: 590px) {
+  .ambApply form.ambBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

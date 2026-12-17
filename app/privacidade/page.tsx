@@ -14,6 +14,12 @@ export default function Privacy() {
       <h2>O que coletamos e para quê</h2>
       <ul>
         <li>
+          <b>Candidatura a embaixador.</b> Usamos nome, cidade, Instagram,
+          WhatsApp, e-mail e apresentação para avaliar seu interesse e entrar
+          em contato. A candidatura é privada. Usamos o Resend para enviar a
+          confirmação por e-mail.
+        </li>
+        <li>
           <b>Conta e perfil.</b> Nome, apelido e e-mail identificam sua conta.
           Guardamos a senha em forma de hash, a versão dos termos e o momento do
           aceite. Depois do cadastro pedimos data de nascimento, gênero

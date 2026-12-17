@@ -247,3 +247,12 @@ create table if not exists team_checkins (
  foreign key(run,week) references team_dates on delete cascade
 );
 create index if not exists team_arrivals on team_checkins(run,week,arrived,athlete);
+
+create table if not exists ambassador_applications (
+ id uuid primary key default gen_random_uuid(),
+ name text not null, city text not null, instagram text not null, whatsapp text not null,
+ email text not null, motivation text not null, created_at timestamptz not null default now(),
+ reviewed_at timestamptz, receipt text, attempted_at timestamptz
+);
+create unique index if not exists ambassador_pending_email on ambassador_applications(email) where reviewed_at is null;
+create index if not exists ambassador_inbox on ambassador_applications((reviewed_at is null),created_at desc,id);
