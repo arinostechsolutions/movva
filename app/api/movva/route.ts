@@ -3,6 +3,7 @@ import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
+import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
   moderation,
@@ -87,6 +88,10 @@ async function handle(b: any) {
     await quota("metrics-total", 30000)
     await recordMetrics(events)
     return {}
+  }
+  if (action === "growth") {
+    check(admin, "Entre no painel.");
+    return growth();
   }
   if (action === "metrics") {
     check(admin, "Entre no painel.")

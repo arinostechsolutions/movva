@@ -279,3 +279,8 @@ create unique index if not exists friend_link on athletes(friend_code) where fri
 create index if not exists friend_conversions on athletes(invited_by) where invited_by is not null;
 create index if not exists attendance_by_member on team_checkins(athlete);
 create index if not exists recent_recommendations on ambassador_recommendations(created_at desc);
+
+-- A data de favoritos anteriores é desconhecida.
+alter table saved_events add column if not exists saved_at timestamptz;
+alter table saved_events alter column saved_at set default now();
+create table if not exists radar_daily_mail(day date primary key, snapshot jsonb not null, subject text not null, body text not null, receipt text, sent_at timestamptz);

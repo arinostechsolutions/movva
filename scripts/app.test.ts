@@ -370,7 +370,12 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     ai_assisted: true,
   };
   await call("publishFeedback", post, 400);
+  await call("growth",{},400);
   await call("login", { password: process.env.ADMIN_PASSWORD });
+  const snapshot=await call("growth");
+  assert.equal(snapshot.windows.length,3);
+  assert.ok(snapshot.current.accounts>0);
+  assert.ok(!JSON.stringify(snapshot).includes("@"));
   assert.equal((await call("load", { panel: true })).moderation.length, 1);
   assert.equal((await call("load", { panel: true })).requests[0].id, ticket.id);
   await call("resolveRequest", { id: ticket.id });

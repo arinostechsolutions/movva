@@ -126,3 +126,16 @@ Antes da publicação, valide com a AG2 Tech o nome empresarial, o canal de aten
 Execute `npm run migrate` antes de atualizar a aplicação. Adesões anteriores sem número conservam o cupom e ficam fora da lista.
 
 O parceiro define os prêmios por colocação e o encerramento das inscrições (Brasília). Após o prazo, em Minhas campanhas, abre Ver inscritos e sorteio e seleciona Sortear. A MOVVA embaralha os números elegíveis sem repetição e grava o resultado uma única vez. A busca na lista não altera as chances. A revelação segue do último lugar ao primeiro. Quando faltam inscritos, são preenchidas as primeiras colocações. O atleta consulta o resultado no Clube.
+## Relatório de crescimento
+
+O relatório lê apenas totais pela ação administrativa `growth`. A partir de uma cópia revisada da main, com o CLI vinculado ao projeto MOVVA, use:
+
+```sh
+railway run --service movva --environment production --no-local -- node --import tsx scripts/growth.ts
+```
+
+Sem argumentos o script apenas imprime o JSON. Para o envio diário autorizado, defina `RADAR_REPORT_TO` com o destinatário interno, confira o destino e acrescente `--email`. Usa `ADMIN_PASSWORD`, `RESEND_API_KEY` e `RESEND_FROM_EMAIL` do serviço. A chave de idempotência de crescimento usa o dia do Rio e é distinta da chave do Radar. Se o resultado do envio for incerto, confira o histórico do Resend antes de repetir.
+
+Compare ontem e dois intervalos consecutivos de sete dias encerrados à meia-noite de Brasília. O retorno considera contas com e-mail e ao menos uma ação registrada em cada intervalo. Favoritos removidos ou sem data e registros excluídos não entram. Os cliques em `metrics` são contagens agregadas, não usuários. Ausência de histórico não significa atividade zero. Os totais em `campaigns` são acumulados por campanha ativa. `radar_sent` confirma aceite do e-mail de eventos, sem garantir conclusão de todas as fontes.
+
+Se o comando falhar, registre o horário e o motivo sem imprimir variáveis ou cookies. O Radar do Railway continua independente. Não execute o cron do Radar para atualizar este relatório.
