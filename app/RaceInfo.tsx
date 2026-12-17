@@ -11,13 +11,23 @@ export default function RaceInfo({ event: e }: { event: EventItem }) {
         <div className="highlight raceHighlight">
           <Sparkles />
           <div>
-            <b>Diferencial</b>
+            <b>{info.highlightType || "Diferencial"}</b>
             <p>{info.highlight}</p>
             {info.highlightAi && (
-              <small>Resumo gerado por IA a partir da divulgação.</small>
+              <small>Selecionado por IA a partir da divulgação.</small>
             )}
           </div>
         </div>
+      )}
+      {info?.circuit && (
+        <div className="raceSeries">
+          <b>{info.circuit.name}</b>
+          {info.circuit.stage && <p>Etapa · {info.circuit.stage}</p>}
+          {info.circuit.context && info.circuit.context !== info.highlight && <p>{info.circuit.context}</p>}
+        </div>
+      )}
+      {info?.insightSource && (info.circuit || info.highlightAi) && (
+        <a className="insightLink" href={info.insightSource} target="_blank" rel="noopener noreferrer">Ver divulgação da prova ↗</a>
       )}
       {info?.distance && <b className="distance">{info.distance}</b>}
       {info?.deadline && (
@@ -28,7 +38,7 @@ export default function RaceInfo({ event: e }: { event: EventItem }) {
       )}
       {!!info?.kits?.length && (
         <details className="raceKits">
-          <summary>Kits e preços ({info.kits.length})</summary>
+          <summary data-metric="kits">Kits e preços ({info.kits.length})</summary>
           <p className="fine">
             Valores consultados em 15/12/2026. Confirme o lote e as taxas no
             site de inscrição.
@@ -59,7 +69,7 @@ export default function RaceInfo({ event: e }: { event: EventItem }) {
       )}
       {(e.details || info?.source || info?.lot || info?.pickup || profile) && (
         <details>
-          <summary>Detalhes da prova</summary>
+          <summary data-metric="details">Detalhes da prova</summary>
           {e.details && <p>{e.details}</p>}
           {info?.lot && <p>Lote · {info.lot}</p>}
           {info?.pickup && <p>Retirada do kit · {info.pickup}</p>}

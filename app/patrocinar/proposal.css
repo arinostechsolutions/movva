@@ -1,0 +1,204 @@
+.proposal {
+  padding: 28px 0 60px;
+  max-width: 1120px;
+}
+.proposal > .spread a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 5px;
+}
+.proposal .brand {
+  width: 132px;
+}
+.proposalGrid {
+  display: grid;
+  grid-template-columns: 0.84fr 1.16fr;
+  gap: 5%;
+  align-items: start;
+  margin: 52px 0 32px;
+}
+.pitch {
+  padding-top: 35px;
+}
+.pitchKicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--lime);
+}
+.pitch h1 {
+  font-size: clamp(58px, 7vw, 98px);
+  line-height: 1.03;
+  margin: 20px 0 26px;
+}
+.pitch em {
+  color: var(--lime);
+  display: block;
+  font-style: inherit;
+}
+.pitch p {
+  font-size: 19px;
+  max-width: 420px;
+}
+.pitch ul {
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+}
+.pitch li {
+  padding: 16px 0;
+  display: flex;
+  gap: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pitch li svg {
+  flex: none;
+  color: var(--lime);
+}
+.pitch li b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.pitchIdeas h2 {
+  font-size: 21px;
+}
+.pitchIdeas [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+.pitchIdeas button {
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 13px;
+}
+.pitchIdeas button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #080808;
+}
+.pitchPreview {
+  background:
+    linear-gradient(#0009, #101010 72%),
+    url(/orla.webp) center / cover;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 14px;
+  margin-bottom: 26px;
+}
+.pitchPreview small {
+  color: var(--lime);
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.pitchPreview strong {
+  display: block;
+  font:
+    36px Anton,
+    sans-serif;
+  text-transform: uppercase;
+  margin: 16px 0 4px;
+}
+.pitchPreview p {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.proposalCard {
+  scroll-margin-top: 16px;
+  background: var(--panel);
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.proposalCard h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.proposalCard p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 6px 0;
+}
+.proposalCard form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.proposalCard form label {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+}
+.proposalCard form :is(input, select, textarea) {
+  margin-top: 6px;
+  background: #090909;
+  color: var(--ink);
+}
+.proposalCard form :is(p, .cta, fieldset, label:has(textarea)) {
+  grid-column: 1/-1;
+}
+.proposalCard form p {
+  font-size: 12px;
+}
+.proposalCard form .cta {
+  margin: 0;
+  width: 100%;
+}
+.proposalCard [role="alert"] {
+  color: #ff9a95;
+  font-weight: 700;
+}
+.proposalCard [role="status"] {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.proposalCard [role="status"] b {
+  color: var(--lime);
+}
+.proposal .legalLinks {
+  margin-top: 28px;
+}
+@media (max-width: 800px) {
+  .proposalGrid {
+    display: block;
+    margin: 23px 0;
+  }
+  .pitch {
+    padding: 0;
+  }
+  .pitch h1 {
+    font-size: clamp(32px, 8.3vw, 59px);
+    margin: 10px 0;
+  }
+  .pitch em {
+    display: inline;
+  }
+  .pitch p {
+    font-size: 14px;
+  }
+  .proposal .brand {
+    width: 113px;
+  }
+  .proposalCard h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 560px) {
+  .proposalCard form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}

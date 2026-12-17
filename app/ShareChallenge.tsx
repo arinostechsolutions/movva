@@ -64,11 +64,11 @@ export default function ShareChallenge({
   }
   return (
     <div className="shareRow">
-      <button type="button" className="counter" onClick={shareLink}>
+      <button type="button" className="counter" data-metric="share" onClick={shareLink}>
         <Share2 />
         Compartilhar
       </button>
-      <button type="button" className="counter" disabled={busy} onClick={story}>
+      <button type="button" className="counter" disabled={busy} data-metric="story" onClick={story}>
         <ImageDown />
         {busy
           ? "Gerando…"

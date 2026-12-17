@@ -46,6 +46,7 @@ export function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Notice(message);
 }
 export type EventItem = import("./races").RaceFields & {
+  recommended?:boolean;
   id: string;
   title: string;
   city: string;
@@ -58,6 +59,8 @@ export type EventItem = import("./races").RaceFields & {
   feedback: import("./feedback").Post[];
 };
 export type Partner = {
+  founder?:boolean;
+  paidFrom?:string|null;
   bio: string;
   address: string;
   fee?: number | null;
@@ -74,26 +77,37 @@ export type Partner = {
 };
 export const ticketLabel = (n: number) => String(n).padStart(5, "0");
 export type Result = {
+  descending?:boolean;
   ticket: number;
   tickets?: number[];
   at: string;
   count: number;
 };
 export const ticketsOf = (result: Result) => result.tickets ?? [result.ticket];
+export function placements(result: Result, g: Slot["giveaway"]) {
+  const list=ticketsOf(result)
+  return list.map((ticket,i)=>{
+    const rank=result.descending ? list.length-i : i+1
+    return {ticket,rank,prize:g?.prizes?.[rank-1]??g?.prize}
+  })
+}
 export type Participant = { name: string; ticket: number; eligible: boolean };
 export type Slot = {
+  extras?: {founder?:string; ambassador?:string};
+  closed?: boolean;
+  revision?:string;
+  begin?: string;
+  finish?: string;
+  trial?:boolean;
   ticket?: number | null;
   winners?: Record<string, string> | null;
   eligible?: boolean;
   giveaway?: {
     prize: string;
+    prizes?:string[];
     winnerCount?: number;
     deadline?: string;
-    extraction?: string;
-    certificate?: string;
-    rules?: string;
   } | null;
-  federal?: { number: string; contest: string; source: string } | null;
   outcome?: Result | null;
   id: string;
   fee?: number | null;
@@ -131,6 +145,9 @@ export function needsDetails(p?: {
   );
 }
 export type Profile = {
+  photo?:string;cover?:string;
+  ambassadorBadge?: "ambassador" | "founder";
+  foundingMember?: boolean;
   full_name: string | null;
   name: string;
   email: string | null;
@@ -140,8 +157,10 @@ export type Profile = {
   whatsapp: string | null;
 };
 export type Data = {
+  founders?: {id:string; sponsor:string;email:string;invited:string|null;paid:string|null;message:string;details:import("./pricing").SponsorDetails}[];
   personal?: { slug: string; count: number; marked: boolean }[];
   weatherCalls?: number;
+  founderEnrollment?: boolean;
   profile?: Profile;
   day: string;
   events: EventItem[];
@@ -163,6 +182,7 @@ export type Data = {
   }[];
   sources?: { id: string; title: string; url: string }[];
   requests?: import("./legal").Ticket[];
+  attended?: import("./legal").Ticket[];
   moderation?: import("./races").Opinion[];
   feedback?: import("./feedback").Post[];
   partners: Partner[];
@@ -181,9 +201,9 @@ export async function api(action: string, payload: object = {}) {
   if (!res.ok) throw Error(body.error || "Tente novamente");
   return body;
 }
-export async function upload(file: File, logo = false, merchant = false) {
+export async function upload(file: File, logo = false, merchant: boolean | "ambassador" = false) {
   check(file.size <= 8 * 1024 * 1024, "Use uma imagem de até 8 MB.");
-  const { url, fields } = await api(merchant ? "merchantSign" : "sign", {
+  const { url, fields } = await api(merchant === "ambassador" ? "ambSign" : merchant ? "merchantSign" : "sign", {
     logo,
   });
   const form = new FormData();

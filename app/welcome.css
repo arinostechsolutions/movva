@@ -1,0 +1,104 @@
+dialog .popup:has(.guestWelcome) {
+  padding: 0;
+}
+.popup:has(.guestWelcome) .close {
+  z-index: 1;
+  color: white;
+  background: #080808cf;
+}
+.guestCover {
+  background:
+    linear-gradient(90deg, #000b, transparent 85%),
+    linear-gradient(transparent 55%, var(--panel)),
+    url(/orla.webp) 70% 28% / cover;
+  padding: 24px;
+  min-height: clamp(172px, 28dvh, 246px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+.guestCover h2 {
+  margin: 0;
+  font:
+    clamp(38px, 11vw, 54px)/1.06 Anton,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  transform: skewX(-7deg);
+}
+.guestCover em {
+  color: var(--lime);
+  font-style: normal;
+}
+.guestOptions {
+  padding: 0 24px 14px;
+  text-align: center;
+}
+.guestOptions p {
+  margin: 0 0 20px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #ddd;
+}
+.guestOptions button {
+  width: 100%;
+  min-height: 46px;
+}
+.guestOptions .cta {
+  margin: 0;
+  justify-content: center;
+}
+.guestLogin {
+  margin: 10px 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.guestSkip {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-height: 540px) {
+  .guestCover {
+    min-height: 0;
+    padding: 16px 24px;
+  }
+  .guestCover img {
+    display: none;
+  }
+  .guestCover h2 {
+    font-size: 30px;
+  }
+  .guestOptions p {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+}
+.memberBadge {
+  margin: 0 0 16px;
+  text-align: left;
+  font-size: 14px;
+}
+.memberBadge img {
+  display: block;
+  margin-bottom: 9px;
+}
+.account .memberBadge {
+  background: linear-gradient(115deg, #232713, #151615);
+  border: 1px solid #414626;
+  border-radius: 16px;
+  padding: 16px;
+}
+.account .memberBadge summary {
+  cursor: pointer;
+  color: var(--lime);
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.account .memberBadge p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 9px 0 0;
+}

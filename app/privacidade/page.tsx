@@ -94,6 +94,17 @@ export default function Privacy() {
         Patrocínio não concede acesso ao cadastro. A MOVVA não coleta dados de
         pagamento para inscrições.
       </p>
+      <h2>Métricas de uso</h2>
+      <p>
+        Para melhorar a MOVVA, contamos por dia a origem geral das entradas
+        (como Instagram ou busca no Google), a categoria de dispositivo ou modo
+        de abertura, as aberturas de telas e as interações com filtros, links,
+        desafios e benefícios. Esses contadores não incluem o texto das buscas,
+        dados de contato ou identificadores individuais. Respeitamos as
+        preferências Do Not Track e Global Privacy Control nesses novos
+        contadores. Para o destaque de eventos, guardamos no dispositivo uma
+        marca por evento e dia para evitar contagens repetidas.
+      </p>
       <h2>Cookies, segurança e duração</h2>
       <p>
         O cookie de sessão do atleta dura até 30 dias e os de parceiros e
@@ -141,6 +152,9 @@ export default function Privacy() {
         </a>
         .
       </p>
+      <h2>Embaixadores e indicações</h2>
+      <p>A publicação é opcional. Apelido, selo, imagens, recomendações de eventos e dados profissionais preenchidos para divulgação ficam públicos até a retirada do perfil. Imagens enviadas ficam no Cloudinary e podem ser vistas por quem tiver o link.</p>
+      <p>Ao abrir um convite, um cookie guarda o último código válido por até sete dias. A nova conta fica vinculada à indicação para medir cadastros, adesões e resgates. O embaixador recebe apenas totais.</p>
     </LegalPage>
   );
 }

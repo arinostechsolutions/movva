@@ -8,6 +8,7 @@ export const subjects = [
   "Outro assunto",
 ] as const;
 export type Ticket = {
+  sponsor?:string|null;
   id: string;
   email: string;
   subject: string;

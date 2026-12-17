@@ -292,6 +292,7 @@ export function MonthField(props: PickerProps) {
 }
 
 type DateProps = {
+  onDate?: (value:string)=>void;
   label: string;
   name: string;
   defaultValue?: string | null;
@@ -308,6 +309,7 @@ export function DateField({
   max = "9999-12-31",
   required,
   time,
+  onDate,
 }: DateProps) {
   const initial = defaultValue || "";
   const [text, write] = useState(localDate(initial)),
@@ -317,6 +319,7 @@ export function DateField({
     field = useRef<HTMLInputElement>(null),
     clock = useRef<HTMLInputElement>(null);
   const iso = parseDate(text);
+  useEffect(()=>{onDate?.(iso||"")},[iso,onDate]);
   const error = !text
     ? ""
     : !iso

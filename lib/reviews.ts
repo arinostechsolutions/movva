@@ -1,3 +1,4 @@
+import {recommended} from "./endorsement";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
@@ -109,7 +110,7 @@ async function catalog(
   order: SQL = sql`e.starts,e.id`,
   limit = 2000,
 ) {
-  return q(sql`select e.id,e.title,e.place,e.city,e.sport,e.kind,e.organizer,e.details,e.price,e.website,e.registration,e.opens,e.closes,e.ends,e.sample,e.checked::text as checked,e.info-'reports'-'summary' as info,
+  return q(sql`select ${recommended} as recommended,e.id,e.title,e.place,e.city,e.sport,e.kind,e.organizer,e.details,e.price,e.website,e.registration,e.opens,e.closes,e.ends,e.sample,e.checked::text as checked,e.info-'reports'-'summary'-'editorial'-'insightVersion' as info,
  case when not coalesce((e.info->>'unconfirmed')::boolean,false) then
  (select jsonb_agg(jsonb_build_object('type',x->>'type','topic',x->>'topic')) from jsonb_array_elements(e.info->'reports') x where x->>'type' in ('Positivo','Negativo')) end as topics,
  to_char(e.starts,'YYYY-MM-DD"T"HH24:MI') as starts,round(avg(r.stars),1)::float score,count(r.id)::int votes

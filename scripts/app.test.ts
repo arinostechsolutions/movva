@@ -231,6 +231,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     comment: "Gostei do percurso, faltou água.",
     participated: true,
   };
+  await call("ambAdmin",{},400);
   await call("rate", vote, 400);
   const password = randomBytes(18).toString("hex");
   const user = {
@@ -256,6 +257,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   });
   await call("resolveRequest", { id: ticket.id }, 400);
   assert.equal((await call("load")).requests, undefined);
+  assert.equal((await call("load")).founderEnrollment, true);
   await call("register", user);
   const acceptance = await one(
     sql`select terms_version,accepted_at from athletes where email='teste@example.org'`,
@@ -278,6 +280,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   await call("completeProfile", user);
   const profile = (await call("load")).profile;
   assert.ok(!needsDetails(profile));
+  assert.equal(profile.foundingMember, true);
   assert.equal(profile.gender, "Feminino");
   assert.deepEqual(profile.activities, ["Ciclismo", "Natação"]);
   assert.equal(profile.email, "teste@example.org");
@@ -500,7 +503,40 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   assert.equal((await call("merchant")).partner.id, business.id);
   await call("merchantProfile", { bio: "Perfil local", address: "Orla" });
   assert.equal((await call("merchant")).partner.bio, "Perfil local");
+  const amb={email:"teste@example.org",active:true};
+  await call("ambSave",{},400);
+  const pick={event:upcoming.id,recommend:true,sponsored:true};
+  await call("ambRecommendations",pick,400);
+  const member=(await call("ambActivate",amb)).members[0];
+  await call("ambRecommendations",pick,400);
+  assert.equal(member.published,false);
+  const card={city:"Araruama",sport:"Corrida",instagram:"@teste",badge:"founder",published:true};
+  await call("ambSave",{...card,photo:"movva/other/bad"},400);
+  await call("ambSave",card);
+  const picks=await call("ambRecommendations",pick);
+  const badge=async()=> (await catalogPage("upcoming")).items.find((v:any)=>v.id===upcoming.id)?.recommended;
+  assert.equal(await badge(),true);
+  assert.equal(picks.people[0].mine,true);
+  assert.equal(picks.people[0].sponsored,true);
+  assert.equal(picks.people[0].email,undefined);
+  await call("ambRecommendations",pick,400);
+  const listing=await call("ambDirectory");
+  assert.equal(listing.people[0].picks[0].id,upcoming.id);
+  assert.equal((await call("ambRecommendations",{...pick,recommend:false})).people.length,0);
+  assert.equal(await badge(),false);
+  await call("ambRecommendations",{...pick,sponsored:false});
+  await call("ambSave",{...card,published:false});
+  assert.equal(await badge(),false);
+  assert.equal((await call("ambRecommendations",{event:upcoming.id})).people.length,0);
+  await call("ambSave",card);
+  assert.equal(listing.mine.badge,"founder");
+  assert.equal(listing.people[0].email,undefined);
+  assert.equal(listing.people[0].registrations,undefined);
+  assert.equal(listing.people[0].instagram,"teste");
+  await call("ambIdea",{message:"Caminhada em grupo"});
+  assert.equal((await call("ambAdmin")).ideas.length,1);
   const request = {
+    founderExtra:"Brinde",ambassadorExtra:"Uma camiseta",
     month: today().slice(0, 7),
     title: "Caminhe com a loja",
     prizeEnabled: false,
@@ -517,7 +553,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   const candidate = (await call("merchant")).slots[0];
   assert.equal(candidate.sponsor, undefined);
   assert.equal(candidate.status, "pending");
-  assert.equal(candidate.title, "");
+  assert.equal(candidate.title, request.title);
   assert.equal(candidate.fee, 12590);
   assert.equal(
     (await call("load")).partners.find((x: any) => x.id === business.id).fee,
@@ -531,6 +567,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   await call("merchantDecision", {
     id: candidate.id,
     status: "approved",
+    revision: candidate.revision,
     title: "Manhã ativa",
   });
   assert.equal((await call("merchant")).slots[0].title, "Manhã ativa");
@@ -539,6 +576,9 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   await call("merchantRoster", { id }, 400);
   await call("merchantDraw", { id }, 400);
   await call("merchantDraw", own, 400);
+  assert.deepEqual((await call("load")).slots.find((s:any)=>s.id===candidate.id).extras,{founder:"Brinde",ambassador:"Uma camiseta"});
+  assert.equal((await call("ambDirectory")).mine.offers[0].extra,"Uma camiseta");
+  assert.equal((await call("load")).profile.ambassadorBadge,"founder");
   const voucher = await call("participate", { id: candidate.id });
   assert.notEqual(voucher.code, code);
   assert.equal((await call("participate", own)).ticket, voucher.ticket);
@@ -546,7 +586,19 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     { name: "Nadador", ticket: voucher.ticket, eligible: false },
   ]);
   await call("merchantDraw", own, 400);
+  const liveEdit = {
+    ...own, revision:(await call("merchant")).slots[0].revision,
+    proposal:"Caminhe com a gente.", amount:"15",
+  };
+  await call("merchantEdit", liveEdit);
+  const editedSlot = (await call("merchant")).slots[0];
+  assert.equal(editedSlot.benefit,"Desconto de 15%");
+  assert.equal(editedSlot.giveaway,null);
+  assert.equal(editedSlot.status,"approved");
+  assert.equal((await call("participate",own)).code,voucher.code);
+  await call("merchantEdit",liveEdit,400);
   await call("merchantDecision", { id: candidate.id, status: "paused" });
+  await call("merchantEdit",{...liveEdit,revision:(await call("merchant")).slots[0].revision},400);
   await call("participate", { id: candidate.id }, 400);
   await call("use", { id: candidate.id });
   const stats = (await call("merchant")).slots[0];
@@ -562,14 +614,14 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
       ...request,
       prizeEnabled: true,
       winnerCount: "5",
-      certificate: "Teste",
-      rules: "https://example.org/",
+      prizes: [request.prize,"Vale de 200","Vale de 150","Vale de 100","Vale de 50"],
       deadline: "2099-01-15T18:00",
-      extraction: "2099-01-16",
     },
     "2099-01-01",
   );
   assert.equal(config?.winnerCount, 5);
+  assert.throws(()=>giveaway({...config,prizeEnabled:true,prizes:["Faltam prêmios"]},"2099-01-01"))
+  assert.equal("certificate" in config!,false)
   for (const winnerCount of [0, -1, 1.5, 100001])
     assert.throws(() =>
       giveaway({ ...config, prizeEnabled: true, winnerCount }, "2099-01-01"),
@@ -577,42 +629,30 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   const fixture = {
     ...config,
     deadline: "2020-02-02T12:00",
-    extraction: "2020-02-03",
   };
   const historical = await one(
     sql`insert into challenges(month,title) values('2020-02-01','Teste') returning id`,
   );
+  const planned = { ...fixture, deadline: "2099-02-02T12:00" };
   const previous = await one(
-    sql`insert into challenge_slots(coupon,challenge,title,proposal,benefit,status,giveaway) values(${candidate.coupon},${historical.id},'Anterior','Teste','Café','pending',${JSON.stringify(fixture)}::jsonb) returning id`,
+    sql`insert into challenge_slots(coupon,challenge,title,proposal,benefit,status,giveaway) values(${candidate.coupon},${historical.id},'Anterior','Teste','Café','pending',${JSON.stringify(planned)}::jsonb) returning id,xmin::text as revision`,
   );
-  const decision = { id: previous.id, status: "approved", title: "Anterior" };
+  const decision = { id: previous.id, revision:previous.revision, status: "approved", title: "Anterior" };
   await call("merchantDecision", decision, 400);
   await call("merchantDecision", {
     ...decision,
     verified: true,
-    reviewed: fixture,
+    reviewed: planned,
   });
+  await call("merchantDraw", previous, 400);
+  // Advance the approved drawing to its historical dates for settlement.
+  await q(sql`update challenge_slots set giveaway=${JSON.stringify(fixture)}::jsonb where id=${previous.id}`);
   await q(
     sql`insert into coupon_claims(athlete,challenge,coupon,code,issued,ticket,participant) select athlete,${historical.id},coupon,'anterior','2020-02-02T14:59:00Z',0,'Teste' from coupon_claims where code=${voucher.code}`,
   );
   await q(
     sql`with late as (insert into athletes(name) values('Atrasado') returning id) insert into coupon_claims(athlete,challenge,coupon,code,issued,ticket,participant) select id,${historical.id},${candidate.coupon},'fora','2020-02-02T15:00:00Z',99999,'Atrasado' from late`,
   );
-  await call("merchantDraw", previous, 400);
-  const proof = {
-    id: previous.id,
-    contest: "123",
-    source: "https://www.caixa.gov.br/",
-    number: "99999",
-    confirmed: true,
-  };
-  await call(
-    "merchantFederal",
-    { ...proof, source: "https://example.org/" },
-    400,
-  );
-  await call("merchantFederal", proof);
-  await call("merchantFederal", proof, 400);
   for (const ticket of [2, 5, 8, 16, 21])
     await q(
       sql`with p as(insert into athletes(name) values('Atleta') returning id) insert into coupon_claims(athlete,challenge,coupon,issued,ticket,participant) select id,${historical.id},${candidate.coupon},'2020-02-02T14:55:00Z',${ticket}::int,'Atleta' from p`,
@@ -622,7 +662,15 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     call("merchantDraw", { ...previous, winnerCount: 1 }),
   ]);
   assert.deepEqual(final, retry);
-  assert.deepEqual(final.tickets, [0, 2, 5, 8, 16]);
+  assert.equal(final.tickets.length,5);
+  assert.equal(new Set(final.tickets).size,5);
+  for (const n of final.tickets) assert.ok([0,2,5,8,16,21].includes(n));
+  const {placements}=await import("../lib/shared")
+  assert.deepEqual(placements(final,config).map(x=>[x.rank,x.prize]),[
+    [5,"Vale de 50"],[4,"Vale de 100"],[3,"Vale de 150"],[2,"Vale de 200"],[1,request.prize]
+  ])
+  assert.deepEqual(placements({...final,tickets:[2,4]},config).map(x=>x.rank),[2,1])
+  assert.deepEqual(placements({...final,descending:undefined,tickets:[2,4]},{prize:"Kit"}).map(x=>x.rank),[1,2])
   assert.equal(
     Object.keys(
       (await call("merchant")).slots.find((s: any) => s.id === previous.id)
@@ -631,7 +679,7 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     5,
   );
   assert.equal(final.count, 6);
-  assert.equal(final.ticket, 0);
+  assert.equal(final.ticket, final.tickets[0]);
   assert.deepEqual((await call("load")).pastDraws[0].outcome, final);
   const only = await one(
     sql`update challenge_slots set benefit='',giveaway='{"deadline":"2099-01-01T12:00","prize":"Café","winnerCount":10}'::jsonb where id=(select id from challenge_slots where id<>${candidate.id} and id<>${id} and challenge=${candidate.challenge} and not exists(select 1 from coupon_claims k where k.coupon=challenge_slots.coupon and k.challenge=challenge_slots.challenge) limit 1) returning id,coupon`,
@@ -641,7 +689,10 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   assert.ok(Number.isInteger(entry.ticket));
   await call("use", { id: only.id }, 400);
   await q(
-    sql`update challenge_slots set federal='{"number":"10000"}'::jsonb where id=${only.id}`,
+    sql`update coupon_claims set issued='2020-01-01' where coupon=${only.coupon}`,
+  );
+  await q(
+    sql`update challenge_slots set giveaway=giveaway || '{"deadline":"2020-02-02T12:00"}'::jsonb where id=${only.id}`,
   );
   const { drawAction } = await import("../lib/draw");
   assert.equal(
@@ -671,8 +722,31 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     legacy.id,
   );
   assert.equal((await call("load")).profile.whatsapp, "22900000001");
+  assert.equal((await call("load")).profile.foundingMember, false);
   map.set("athlete", legacyToken);
   assert.equal((await call("load")).profile, undefined);
+  const prior = process.env.FOUNDER_ENROLLMENT_OPEN;
+  try {
+    process.env.FOUNDER_ENROLLMENT_OPEN = "false";
+    assert.equal((await call("load")).founderEnrollment, false);
+    await call("ambVisit",{code:member.code});
+    await call("register", {...user, email:"later@example.org", email_confirm:"later@example.org", foundingMember:true});
+    assert.equal((await call("load")).profile.foundingMember, false);
+    const count=(await call("ambAdmin")).members[0];
+    assert.equal(count.registrations,1);
+    assert.equal(count.visits,1);
+    assert.equal((await call("ambRecommendations",{event:upcoming.id})).people[0].mine,false);
+    await call("ambRecommendations",{...pick,recommend:false},400);
+    await call("ambActivate",{...amb,active:false});
+    assert.equal((await call("ambRecommendations",{event:upcoming.id})).people.length,0);
+    assert.equal((await call("ambDirectory")).people.length,0);
+    await call("ambActivate",{email:"later@example.org",active:true});
+    await call("ambSave",card,400);
+    assert.ok((await one(sql`select founding_member_at from athletes where email='teste@example.org'`)).founding_member_at);
+  } finally {
+    if (prior === undefined) delete process.env.FOUNDER_ENROLLMENT_OPEN;
+    else process.env.FOUNDER_ENROLLMENT_OPEN = prior;
+  }
 });
 test("Saída do agente: links, títulos e lotes de opiniões", async () => {
   const { parseAgent, linkKey, titleKey, feedbackDraft } =

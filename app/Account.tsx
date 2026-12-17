@@ -1,3 +1,4 @@
+import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
 import { useRef, useState, useEffect, FormEvent } from "react";
@@ -220,17 +221,21 @@ export function CompleteProfile({
   );
 }
 export default function Account({
+  founderEnrollment,
+  registerFirst = false,
   profile: p,
   done,
   training,
 }: {
+  founderEnrollment?: boolean;
+  registerFirst?: boolean;
   profile?: Profile;
   done: (message: string) => Promise<void>;
   training: () => void;
 }) {
   const legacy = !!p && !p.email;
   const [mode, screen] = useState<Mode>(
-    p?.email ? "profile" : legacy ? "register" : "signIn",
+    p?.email ? "profile" : legacy || registerFirst ? "register" : "signIn",
   );
   const [draft, save] = useState<Record<string, string>>({});
   const [choices, select] = useState(p?.activities || []);
@@ -346,9 +351,12 @@ export default function Account({
     <div className="account" ref={root}>
       {mode === "profile" && p ? (
         <>
-          <div className="identity">{p.name[0].toUpperCase()}</div>
+          {p.cover && <img src={p.cover} alt="" style={{width:"100%",aspectRatio:"1200/460",objectFit:"cover",borderRadius:16}}/>}
+          {p.photo ? <img className="identity" style={{objectFit:"cover"}} src={p.photo} alt="Foto de perfil"/> : <div className="identity">{p.name[0].toUpperCase()}</div>}
           <h2>{p.name}</h2>
           <p>{p.email}</p>
+          {p.ambassadorBadge==="ambassador" ? <img src="/embaixador.svg" width="162" alt="Embaixador MOVVA" /> : p.foundingMember && <MemberBadge earned />}
+          <a className="line" href="/embaixadores"><UserRound />{p.ambassadorBadge ? "Meu espaço de embaixador" : "Embaixadores MOVVA"}<ChevronRight /></a>
           <div className="selections">
             {p.activities.map((v) => (
               <span key={v}>{v}</span>
@@ -482,6 +490,7 @@ export default function Account({
           )}
           {registering && (
             <>
+              {founderEnrollment && !legacy && <MemberBadge invitation />}
               <h2>{legacy ? "Complete seu perfil" : "Crie sua conta"}</h2>
               <p>
                 {legacy

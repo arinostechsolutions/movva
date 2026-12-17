@@ -428,6 +428,8 @@
   font-size: 15px;
 }
 .specialToggle {
+  justify-content: center;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -437,6 +439,9 @@
   color: var(--muted);
   white-space: nowrap;
 }
+.raceSeries {margin: 12px 0; border-left: 3px solid var(--lime); padding-left: 12px; font-size: 15px}
+.raceSeries p {margin: 4px 0}
+.insightLink {display: block; width: fit-content; color: var(--lime); margin: 8px 0 16px; font-size: 14px}
 .specialToggle svg {
   width: 16px;
   height: 16px;
@@ -498,3 +503,17 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+.tools { flex-wrap: wrap; }
+.tools .search { min-width: min(235px, 100%); }
+@media (max-width: 800px) {
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tools .specialToggle { padding: 0 4px; font-size: 13px; min-height: 40px; }
+}
+@media (max-width: 350px) {
+  .tools .specialToggle svg { display: none; }
+}
+small.pickBadge{display:inline-flex;align-items:center;gap:4px;color:#99ebff;background:#10323c;padding:4px 8px;border-radius:7px;font:800 11px/1.2 Manrope,sans-serif;white-space:nowrap}
+small.pickBadge svg{width:14px;height:14px}
+.badges:empty{display:none}
+.eventText .pickBadge{margin:4px 0}

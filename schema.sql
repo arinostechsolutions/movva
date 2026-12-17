@@ -134,7 +134,6 @@ where k.code is not null and c.goal is not null on conflict do nothing;
 
 -- Sorteios de campanhas
 alter table challenge_slots add column if not exists giveaway jsonb,
- add column if not exists federal jsonb,
  add column if not exists outcome jsonb;
 alter table coupon_claims add column if not exists ticket integer check(ticket between 0 and 99999),
  add column if not exists participant text;
@@ -168,3 +167,49 @@ alter table contact_requests add column if not exists whatsapp text;
 -- Pedidos de patrocínio: dados do negócio e preço sugerido pela IA
 alter table contact_requests add column if not exists details jsonb,
  add column if not exists quote jsonb;
+
+-- Contadores diários sem identificadores de visitante.
+create table if not exists app_metrics (
+ day date not null, metric text not null, hits bigint not null default 0,
+ primary key(day,metric)
+);
+
+-- Partner onboarding stays in the private inbox, never in the public sponsor record.
+alter table contact_requests add column if not exists sponsor_id uuid references sponsors,
+ add column if not exists invited_at timestamptz,
+ add column if not exists paid_from date;
+create unique index if not exists partner_origin on contact_requests(sponsor_id);
+alter table challenge_slots add column if not exists starts_on date,
+ add column if not exists ends_on date,
+ add column if not exists trial boolean not null default false;
+create unique index if not exists one_founder_trial on challenge_slots(coupon) where trial;
+
+alter table athletes add column if not exists founding_member_at timestamptz;
+
+-- Embaixadores e indicações
+create table if not exists ambassadors (
+ athlete uuid primary key references athletes on delete cascade,
+ code uuid unique not null default gen_random_uuid(),
+ active boolean not null default true, published boolean not null default false,
+ badge text not null default 'ambassador' check(badge in ('ambassador','founder')),
+ info jsonb not null default '{}', visits int not null default 0,
+ created_at timestamptz not null default now()
+);
+alter table athletes add column if not exists referred_by uuid references ambassadors(code) on delete set null;
+create index if not exists referral_source on athletes(referred_by) where referred_by is not null;
+alter table challenge_slots add column if not exists extras jsonb not null default '{}';
+alter table coupon_claims add column if not exists extras jsonb not null default '{}';
+create table if not exists ambassador_ideas (
+ id uuid primary key default gen_random_uuid(), athlete uuid references ambassadors on delete cascade,
+ message text not null, created_at timestamptz not null default now()
+);
+
+-- Indicações públicas, independentes das notas de participantes.
+create table if not exists ambassador_recommendations (
+ event_id uuid not null references radar_events on delete cascade,
+ athlete uuid not null references ambassadors on delete cascade,
+ sponsored boolean not null default false,
+ created_at timestamptz not null default now(),
+ primary key(event_id,athlete)
+);
+create index if not exists ambassador_picks on ambassador_recommendations(athlete,created_at desc);

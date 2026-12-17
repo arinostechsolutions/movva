@@ -1,8 +1,13 @@
 "use client";
+import MemberBadge from "./MemberBadge";
+import "./radar-pitch.css";
+import "./welcome.css";
 import type { WeatherData } from "../lib/weather";
+import Recommended from "./Recommended";
 import Loader from "./Loader";
 import PullRefresh, { onPullRefresh } from "./PullRefresh";
 import UpdateCheck from "./UpdateCheck";
+import {useScreen} from "./CountActions";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -10,6 +15,7 @@ import { LegalLinks } from "./LegalLinks";
 import Challenges from "./Challenges";
 import Account, { CompleteProfile } from "./Account";
 import Feedback from "./Feedback";
+import Recommendations from "./Recommendations";
 import RaceInfo from "./RaceInfo";
 import { useState, useEffect, useRef } from "react";
 
@@ -162,9 +168,11 @@ function Weather({ city }: { city: string }) {
 function Modal({
   close,
   children,
+  label,
 }: {
   close?: () => void;
   children: React.ReactNode;
+  label?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -173,6 +181,7 @@ function Modal({
   return (
     <dialog
       ref={ref}
+      aria-label={label}
       onCancel={(e) => (close ? close() : e.preventDefault())}
       onClick={(e) => close && e.target === ref.current && close()}
     >
@@ -194,10 +203,25 @@ export default function Home() {
     [filter, filterBy] = useState("Todas as cidades"),
     [sport, choose] = useState("Modalidades");
   const [data, set] = useState<Data>(),
-    [modal, show] = useState<EventItem | "join" | "profile" | null>(null),
+    [modal, show] = useState<EventItem | "join" | "register" | "profile" | null>(null),
     [message, say] = useState("");
   const [pendingSlot, requestSlot] = useState<string | null>(null);
   const [returnRace, remember] = useState<EventItem | null>(null);
+  const [welcome, invite] = useState(false);
+  const checked = useRef(false);
+  useEffect(() => {
+    if (!data || checked.current) return;
+    checked.current = true;
+    if (data.profile || data.name || tab !== 0 || modal) return;
+    if(new URLSearchParams(location.search).has("convite")) {show("register");return}
+    try {
+      if (sessionStorage.getItem("movva:welcome")) return;
+      sessionStorage.setItem("movva:welcome", "1");
+    } catch {
+      // Storage may be disabled. The ref still prevents repeated prompts.
+    }
+    invite(true);
+  }, [data, tab, modal]);
   const load = async () => set(await api("load"));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   function notify(m: string) {
@@ -207,13 +231,19 @@ export default function Home() {
   }
   useEffect(() => {
     if (
+      new URLSearchParams(location.search).has("agenda") ||
       new URLSearchParams(location.search).has("organizadoras") ||
       new URLSearchParams(location.search).has("prova")
     )
       select(3);
     if (new URLSearchParams(location.search).has("desafio")) select(1);
-    const saved = localStorage.getItem("city") || "";
-    locate(isCity(saved) ? saved : cities[0]);
+    if (new URLSearchParams(location.search).has("clube")) select(2);
+    try {
+      const saved = localStorage.getItem("city") || "";
+      locate(isCity(saved) ? saved : cities[0]);
+    } catch {
+      locate(cities[0]);
+    }
     load().catch((e) => say(e.message));
     if ("serviceWorker" in navigator) {
       if (process.env.NODE_ENV === "production")
@@ -231,6 +261,7 @@ export default function Home() {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, []);
+  useScreen(tab);
   function go(i: number) {
     if (location.search.includes("organizadoras"))
       history.replaceState(null, "", "/");
@@ -286,9 +317,9 @@ export default function Home() {
             <button
               className={data?.name ? "avatar" : "entry"}
               aria-label={data?.name ? "Meu perfil" : "Entrar"}
-              onClick={() => show(data?.name ? "profile" : "join")}
+              data-metric="account" onClick={() => show(data?.name ? "profile" : "join")}
             >
-              {data?.name ? data.name[0].toUpperCase() : "Entrar"}
+              {data?.profile?.photo ? <img src={data.profile.photo} style={{width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover"}} alt=""/> : data?.name ? data.name[0].toUpperCase() : "Entrar"}
             </button>
           </div>
         </div>
@@ -326,6 +357,9 @@ export default function Home() {
                   )}
                 </div>
                 <Weather city={city} />
+                <a href="/patrocinar" className="radarPitch" data-metric="sponsorRadar">
+                <div><strong>Patrocine um desafio</strong><span>Divulgue seu negócio com cupons e sorteios para atletas da região.</span></div>
+                <b>Quero uma proposta <ArrowUpRight size={21}/></b></a>
                 {install.banner}
                 <section>
                   <div className="spread agenda">
@@ -365,7 +399,7 @@ export default function Home() {
                           Icon = sportIcons[i] || Sun;
                         return (
                           <button
-                            className="event"
+                            data-metric="race" className="event"
                             key={e.id}
                             onClick={() => show(e)}
                           >
@@ -377,6 +411,7 @@ export default function Home() {
                               <Icon size={24} />
                             </span>
                             <span className="eventText">
+                              <Recommended event={e}/>
                               <b>{e.title}</b>
                               {e.feedback?.length > 0 && (
                                 <span className="reviewsLabel">
@@ -428,6 +463,31 @@ export default function Home() {
         <LegalLinks />
       </main>
       {install.guide && <Modal close={install.close}>{install.guide}</Modal>}
+      {welcome && !data?.profile && !data?.name && !modal && !install.guide && (
+        <Modal label="Boas-vindas à MOVVA" close={() => invite(false)}>
+          <div className="guestWelcome">
+            <div className="guestCover">
+              <img src="/movva.svg" alt="MOVVA" width="132" />
+              <h2>Seu ritmo.<br/><em>Sua região.</em></h2>
+            </div>
+            <div className="guestOptions">
+              {data?.founderEnrollment ? (
+                <>
+                  <MemberBadge />
+                  <p>Todo movimento tem um começo. Crie sua conta grátis e ganhe o selo permanente de <b>Membro Fundador</b> da MOVVA na Região dos Lagos.</p>
+                </>
+              ) : <p>Crie sua conta grátis para participar de desafios, avaliar provas e aproveitar cupons na Região dos Lagos.</p>}
+              <button className="cta" data-metric="welcomeRegister" onClick={() => {invite(false);show("register")}}>
+                Criar conta grátis <ChevronRight size={21}/>
+              </button>
+              <button className="guestLogin" data-metric="welcomeLogin" onClick={() => {invite(false);show("join")}}>
+                Já tenho conta · Entrar
+              </button>
+              <button className="guestSkip" data-metric="welcomeSkip" onClick={() => invite(false)}>Continuar sem conta</button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {!modal && data?.profile && needsDetails(data.profile) && (
         <Modal>
           <CompleteProfile
@@ -447,8 +507,10 @@ export default function Home() {
             remember(null);
           }}
         >
-          {modal === "join" || modal === "profile" ? (
+          {modal === "join" || modal === "register" || modal === "profile" ? (
             <Account
+              founderEnrollment={data?.founderEnrollment}
+              registerFirst={modal === "register"}
               profile={data?.profile}
               training={() => go(1)}
               done={async (message) => {
@@ -495,6 +557,9 @@ export default function Home() {
                 <MapPin />
                 {[modal.place, modal.city].filter(Boolean).join(", ")}
               </p>
+              {modal.registration !== "Cancelado" && !modal.info?.unconfirmed && (
+                <Recommendations key={modal.id} event={modal.id} ambassador={!!data?.profile?.ambassadorBadge} />
+              )}
               {modal.kind === "Prova" ? (
                 <RaceInfo event={modal} />
               ) : (
