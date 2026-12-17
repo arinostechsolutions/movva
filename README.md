@@ -1,5 +1,7 @@
 # MOVVA · Região dos Lagos
 
+**Equipe** · [Manual Git, branches, pull requests e publicação](CONTRIBUTING.md)
+
 PWA em Next.js App Router, Node 22, TypeScript e Drizzle com PostgreSQL. O atleta participa grátis. O produto não processa inscrições nem pagamentos.
 
 ## Testar localmente
@@ -26,7 +28,7 @@ Para testar o fluxo real, configure todas as variáveis e um PostgreSQL vazio, e
 
 [Site](https://movva-production.up.railway.app) · [Projeto privado](https://railway.com/project/84d0c228-1c8d-4208-8bbc-0ee419ed68be)
 
-A publicação inicial usou a CLI a partir da pasta local. Para atualizar, confirme o projeto MOVVA com `railway status` e execute `railway up -s movva -e production`. O serviço tem `npm run migrate` no pré-deploy, `npm start` no início e `/api/health` para verificar o banco. Confira essas três configurações antes de atualizar. O serviço radar tem agenda diária às 10h UTC e usa uma referência à chave da Anthropic de movva. Se a chave estiver ausente, o job encerra sem fazer uma busca. A publicação de movva não atualiza radar. Para atualizar o código de radar pela CLI, use uma pasta separada com package.json, package-lock.json, lib/shared.ts, lib/sources.ts, lib/agent.ts, lib/discovery.ts, lib/feedback.ts, lib/races.ts e scripts/radar.ts nos mesmos caminhos. Copie radar.json para railway.json nessa pasta, use `railway up -s radar -e production --path-as-root` com o caminho dela e confira a agenda e o comando `npm run radar`.
+Após integrar na main, confira o deploy automático no Railway. Para publicar manualmente, confirme o projeto MOVVA com `railway status` e use a raiz limpa do repositório. Para o app, execute `railway up -s movva -e production` e confira o pré-deploy `npm run migrate`, o comando `npm start` e `/api/health`. Para o Radar, confirme que o serviço usa `/radar.json` e execute `railway up -s radar -e production` separadamente. Confira `npm run radar` e a agenda diária às 10h UTC. O Radar depende dos módulos compartilhados e das configurações de IA e e-mail do serviço.
 
 ## Publicar em outro projeto Railway
 
