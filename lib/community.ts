@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
 import { check, today } from "./shared";
+import { clockRJ } from "./races";
 import { publicPicks } from "./recommendations";
 import { sign, verify, logoUrl } from "./media";
 
@@ -68,6 +69,34 @@ export async function community(
         sql`select a.name,i.message,i.created_at from ambassador_ideas i join athletes a on a.id=i.athlete order by i.created_at desc limit 100`,
       ),
     };
+  }
+  if (action === "ambSpotlight") {
+    const rows = await q(sql`select m.code,a.name,m.info->>'photo' as photo
+      from ambassadors m join athletes a on a.id=m.athlete
+      where m.active and m.published order by md5(m.code::text || ${today()}) limit 12`);
+    return { people: rows.map(({code,name,photo}) => ({
+      code, name, photo: photo ? logoUrl(photo) : "",
+    })) };
+  }
+  if (action === "ambDirectory" && b.code != null) {
+    const code = z.uuid().safeParse(b.code);
+    if (!code.success) return { people: [], mine: null };
+    const now = clockRJ();
+    const person = await one(sql`select ${fields},
+      (select coalesce(jsonb_agg(jsonb_build_object(
+        'id',t.id,'name',t.name,'city',t.city,'nextRun',(
+          select to_char(min(starts_at),'DD/MM · HH24:MI') from (
+            select coalesce(d.starts,w.day+r.weekday+r.at_time) as starts_at
+            from team_runs r cross join (values (0),(7)) offset_days(n)
+            cross join lateral (select date_trunc('week',${now}::timestamp)::date+offset_days.n as day) w
+            left join team_dates d on d.run=r.id and d.week=w.day
+            where r.team=t.id and r.first_week<=w.day and (r.last_week is null or r.last_week>=w.day)
+            and not coalesce(d.cancelled,false)
+          ) schedule where starts_at>=${now}::timestamp
+        )) order by t.name),'[]'::jsonb) from teams t where t.owner_id=m.athlete) as teams
+      from ambassadors m join athletes a on a.id=m.athlete
+      where m.active and m.published and m.code=${code.data}`);
+    return { people: person ? [present(person)] : [], mine: null };
   }
   if (action === "ambDirectory") {
     const people = await q(

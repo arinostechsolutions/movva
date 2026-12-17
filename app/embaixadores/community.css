@@ -201,3 +201,8 @@
 .ambPicks summary{cursor:pointer;font-weight:800;font-size:15px}
 .ambPicks a{justify-content:space-between;margin:16px 0;font-size:14px}
 .ambPicks svg{flex:none}
+.galleryActions {margin-top:18px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.galleryActions a:first-child::after {content:"";position:absolute;inset:0}
+.galleryActions a + a {position:relative}
+.ambLayout .ambCard {position:relative}
+.ambLayout .ambCard:focus-within,.ambLayout .ambCard:hover {border-color:var(--lime)}
