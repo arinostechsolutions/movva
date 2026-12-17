@@ -1,3 +1,6 @@
+import { withRadarOrm } from "./radar-db";
+import { enrichRaces } from "../lib/insights";
+import { report, deliver } from "./radar-report";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import postgres from "postgres";
@@ -25,14 +28,16 @@ async function run() {
   )
     throw Error("Chave ausente");
   if (!process.env.DATABASE_URL) throw Error("Banco ausente");
-  const db = postgres(process.env.DATABASE_URL, { max: 1 });
+  const url = process.env.DATABASE_URL;
+  const db = postgres(url, { max: 1 });
   const ai = new Anthropic({ timeout: 85000, maxRetries: 0 });
   const day = today();
   let count = 0,
     failures = 0;
+  const scanned = new Set<string>();
   const save = async (key: string, category: string, payload: object) => {
     const added =
-      await db`insert into radar_drafts(fingerprint,category,payload) values(${digest(key)},${category},${JSON.stringify(payload)}::jsonb) on conflict do nothing returning id`;
+      await db`insert into radar_drafts(fingerprint,category,payload) values(${digest(key)},${category},${db.json(payload as postgres.JSONValue)}) on conflict do nothing returning id`;
     count += added.length;
   };
   async function task(key: string, work: () => Promise<void>) {
@@ -88,9 +93,12 @@ async function run() {
     const items = z
       .array(z.record(z.string(), z.unknown()))
       .parse(JSON.parse(json));
+    for (const key of urls.keys()) scanned.add(key);
     return { items, urls };
   }
   try {
+    // Older versions passed a JSON string to postgres.js, which encoded it twice.
+    await db`update radar_drafts set payload=(payload#>>'{}')::jsonb where not dismissed and jsonb_typeof(payload)='string' and ltrim(payload#>>'{}') like '{%'`;
     const races = await db<
       (Known & {
         organizer: string;
@@ -107,12 +115,9 @@ async function run() {
       "Cabo Frio, Búzios e Arraial do Cabo. Inclua Setor 01 e Correbz Crew",
       "São Pedro da Aldeia, Rio das Ostras e Casimiro de Abreu",
     ];
-    const first =
-      await db`select 1 from radar_tasks where task like 'clubs:%' and done limit 1`;
     const clubs =
       await db`select name,city,url from run_clubs order by city,name`;
     for (const [i, zone] of zones.entries()) {
-      if (first.length && i !== index % zones.length) continue;
       await task("clubs:" + day + ":" + i, async () => {
         const local = clubs
           .filter((c) => zone.includes(c.city))
@@ -233,7 +238,7 @@ async function run() {
         r.registration,
       ]);
       const { items, urls } = await web(
-        `Hoje ${day}. Busque páginas individuais de inscrições de eventos esportivos presenciais nos próximos 12 meses na Região dos Lagos RJ. Cidades ${towns.join(", ")}. Priorize ${focus.join(", ")}. Corrida, trilha, pedal, natação, surf, triatlo, caminhada, canoagem e treinos abertos. Até 6 achados. Prefira regulamento, inscrição e prefeitura. Já cadastrados (nome, largada, URL, preço em reais, situação): ${JSON.stringify(known)}. Omita repetições. Só preencha change se a fonte indicar mudança concreta. Responda só array JSON válido, sem markdown, sem numeração ou citações no texto, [] se nada. Cada objeto {title,city,starts,kind,sport,place,organizer,price,registration,website,details,change}. website deve ser URL HTTPS exata de resultado da ferramenta. starts YYYY-MM-DDTHH:mm local RJ ou YYYY-MM-DD se hora desconhecida. Sem data use "". kind Prova ou Treino. sport Corrida, Trilha, Ciclismo, Caminhada, Natação, Triatlo, Surf, Canoagem ou Outro. price string decimal em reais ou "" se desconhecido. registration "Inscrições abertas", "Inscrições encerradas", "Em breve", "Esgotado", "Cancelado" ou "A confirmar". details inclua distâncias, kits, taxas, lotes, prazo e retirada quando conhecidos. Para organizer procure no regulamento o nome da realizadora ou assessoria responsável. Preserve a grafia oficial. Não atribua a patrocinadores, plataformas de venda ou apoiadores. Sem confirmação deixe vazio. Campos não encontrados "".`,
+        `Hoje ${day}. Busque páginas individuais de inscrições de eventos esportivos presenciais nos próximos 12 meses na Região dos Lagos RJ. Cidades ${towns.join(", ")}. Priorize ${focus.join(", ")}. Corrida, trilha, pedal, natação, surf, triatlo, caminhada, canoagem e treinos abertos. Até 6 achados. Prefira regulamento, inscrição e prefeitura. Já cadastrados (nome, largada, URL, preço em reais, situação): ${JSON.stringify(known)}. Omita repetições. Só preencha change se a fonte indicar mudança concreta. Responda só array JSON válido, sem markdown, sem numeração ou citações no texto, [] se nada. Cada objeto {title,city,starts,kind,sport,place,organizer,price,registration,website,details,change}. website deve ser URL HTTPS exata de resultado da ferramenta. starts YYYY-MM-DDTHH:mm local RJ ou YYYY-MM-DD se hora desconhecida. Sem data use "". kind Prova ou Treino. sport Corrida, Trilha, Ciclismo, Caminhada, Natação, Triatlo, Surf, Canoagem ou Outro. price string decimal em reais ou "" se desconhecido. registration "Inscrições abertas", "Inscrições encerradas", "Em breve", "Esgotado", "Cancelado" ou "A confirmar". Busque também circuitos regionais, regulamentos e calendários de etapas, inclusive da Zip Sports. Uma etapa por evento, sem extrapolar datas. Em details use frases completas de até 150 caracteres cada. Informe nome exato do circuito, etapa atual e, em frase separada, total de etapas, sedes ou regras confirmadas. Não confunda edição com etapa. Procure diferenciais explícitos como terreno e paisagem do trajeto, corridinha kids, acessibilidade, causa social, provas noturnas, experiências extras e prêmios especiais. Mantenha restrições na mesma frase. Para evento já cadastrado com novo detalhe relevante, registre o fato em change com fonte. Em details inclua distâncias, kits, taxas, lotes, prazo e retirada quando conhecidos. Para organizer procure no regulamento o nome da realizadora ou assessoria responsável. Preserve a grafia oficial. Não atribua a patrocinadores, plataformas de venda ou apoiadores. Sem confirmação deixe vazio. Campos não encontrados "".`,
         3,
       );
       for (const item of items) {
@@ -258,6 +263,13 @@ async function run() {
         }
       }
       console.log("Busca", urls.size, "fontes,", count, "sugestões");
+    });
+    await task("insights:" + day,async()=>{
+      const stats = await withRadarOrm(url, (orm) =>
+        enrichRaces(async query => Array.from(await orm.execute(query)), day),
+      );
+      console.log("Diferenciais",stats);
+      if(stats.failed) throw Error("Leitura incompleta");
     });
     const groups =
       await db`select id,title,info->'reports' as reports,starts::date::text as day from radar_events where jsonb_array_length(info->'reports')>0 and not coalesce((info->>'unconfirmed')::boolean,false) order by starts desc`;
@@ -366,14 +378,32 @@ async function run() {
       failures,
     );
     if (failures) process.exitCode = 1;
+  } catch (err) {
+    failures++;
+    throw err;
   } finally {
-    await db.end();
+    try {
+      await report(db, day, failures, scanned.size);
+    } finally {
+      await db.end();
+    }
   }
 }
-run().catch((e) => {
+run().catch(async (e) => {
   console.error(
     "Radar interrompido",
     e instanceof Anthropic.APIError ? e.status : e.code || e.name,
   );
   process.exitCode = 1;
+  if (process.env.RADAR_REPORT_TO) {
+    try {
+      await deliver(
+        today() + "-alert",
+        "MOVVA | Falha no radar · " + today(),
+        "A execução ou o relatório diário não foi concluído. Confira o serviço radar no Railway.",
+      );
+    } catch {
+      console.error("Alerta indisponível");
+    }
+  }
 });
