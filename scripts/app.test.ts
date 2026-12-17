@@ -741,14 +741,19 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   );
   assert.equal((await call("load")).profile.whatsapp, "22900000001");
   assert.equal((await call("load")).profile.foundingMember, false);
+  const friend = (await call("friendCode")).code;
+  assert.equal((await call("friendCode")).code,friend);
   map.set("athlete", legacyToken);
   assert.equal((await call("load")).profile, undefined);
+  await call("friendCode",{},400);
   const prior = process.env.FOUNDER_ENROLLMENT_OPEN;
   try {
     process.env.FOUNDER_ENROLLMENT_OPEN = "false";
     assert.equal((await call("load")).founderEnrollment, false);
     await call("ambVisit",{code:member.code});
-    await call("register", {...user, email:"later@example.org", email_confirm:"later@example.org", foundingMember:true});
+    await call("register", {...user, email:"later@example.org", email_confirm:"later@example.org", foundingMember:true, friend});
+    assert.equal((await one(sql`select invited_by from athletes where email='later@example.org'`)).invited_by,legacy.id);
+    assert.equal((await call("load")).plan.friends,0);
     assert.equal((await call("load")).profile.foundingMember, false);
     const count=(await call("ambAdmin")).members[0];
     assert.equal(count.registrations,1);

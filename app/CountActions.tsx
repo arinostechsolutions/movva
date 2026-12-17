@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import {today} from "../lib/shared";
 import { originGroup, screens, labels, type Metric } from "../lib/metrics";
 let queue: Metric[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -16,13 +17,28 @@ function flush() {
     keepalive: true,
   }).catch(() => {});
 }
-export function track(metric: Metric) {
-  if (
+function optedOut(){
+  return (
     navigator.doNotTrack === "1" ||
     (navigator as Navigator & { globalPrivacyControl?: boolean })
       .globalPrivacyControl
-  )
-    return;
+  );
+}
+function returns(){
+  if(optedOut()||document.hidden)return;
+  try{
+    const day=today(), key="movva:firstDay";
+    const first=localStorage.getItem(key);
+    if(!first){localStorage.setItem(key,day);track("firstDevice");return}
+    const days=(Date.parse(day)-Date.parse(first))/86400000;
+    if((days===7||days===30)&&!localStorage.getItem(key+days)){
+      localStorage.setItem(key+days,"1");
+      track(days===7?"return7":"return30");
+    }
+  }catch{/* Não medir retornos quando o armazenamento está bloqueado. */}
+}
+export function track(metric: Metric) {
+  if(optedOut())return;
   queue.push(metric);
   if (queue.length === 1) timer = setTimeout(flush, 900);
   if (queue.length >= 30) flush();
@@ -50,6 +66,7 @@ export default function CountActions() {
       } as Record<string, Metric>
     )[path];
     const id = setTimeout(() => {
+      returns();
       if (!entered) {
         entered = true;
         track(
@@ -92,6 +109,7 @@ export default function CountActions() {
     }
     function hide() {
       if (document.hidden) flush();
+      else returns();
     }
     document.addEventListener("click", observe, true);
     document.addEventListener("change", observe, true);

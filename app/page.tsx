@@ -1,4 +1,7 @@
 "use client";
+import {Bell,CalendarCheck} from "lucide-react";
+import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices} from "./Agenda";
+import {clockRJ} from "../lib/races";
 import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
 import { priority } from "../lib/event-priority";
@@ -213,6 +216,8 @@ export default function Home() {
     [message, say] = useState("");
   const [pendingSlot, requestSlot] = useState<string | null>(null);
   const [returnRace, remember] = useState<EventItem | null>(null);
+  const [panel,viewPanel]=useState<"agenda"|"alerts"|null>(null);
+  const [saveAfterLogin,queueSave]=useState(false);
   const [complete, setComplete] = useState(false);
   const [expanded, expand] = useState(false);
   const [prefs, personalize] = useState<Preferences>();
@@ -223,9 +228,14 @@ export default function Home() {
     checked.current = true;
     if (data.profile || data.name || tab !== 0 || modal) return;
     if(new URLSearchParams(location.search).has("equipe")) {show("join");return}
-    if(new URLSearchParams(location.search).has("convite")) {show("register");return}
+    if(new URLSearchParams(location.search).has("amigo") || new URLSearchParams(location.search).has("convite")) {show("register");return}
   }, [data, tab, modal]);
-  const load = async () => set(await api("load"));
+  const version=useRef(0);
+  async function load(){
+    const request=++version.current;
+    const fresh=await api("load");
+    if(request===version.current)set(fresh);
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   function notify(m: string) {
     say(m);
@@ -270,9 +280,10 @@ export default function Home() {
   useScreen(tab);
   function go(i: number) {
     const url = new URL(location.href);
-    for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite"]) url.searchParams.delete(key);
+    for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite","amigo"]) url.searchParams.delete(key);
     const dest = ["", "desafios", "clube", "agenda", "equipes"][i];
     if (dest) url.searchParams.set(dest, "1");
+    url.hash="";
     history.replaceState(null, "", url);
     expand(false);
     select(i);
@@ -299,6 +310,7 @@ export default function Home() {
         e.sport === sport),
   ).sort((a,b) => priority(b, prefs?.city, interests) - priority(a, prefs?.city, interests));
   if (!data && !message) return <Loader />;
+  const alerts=data?notices(data,clockRJ()):[];
   const toast = data && message && <aside role="status">{message}</aside>;
   return (
     <>
@@ -358,11 +370,12 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events open={show} preferredCity={prefs?.city} interests={interests} />
+              <Events plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
             ) : tab === 4 ? (
               <section className="catalog">
                 <h1 className="intro">Comunidade</h1>
                 <AmbassadorStrip />
+                <Regional plan={data.plan}/>
                 <Directory />
               </section>
             ) : tab === 0 ? (
@@ -387,12 +400,17 @@ export default function Home() {
                   )}
                 </div>
                 {!prefs && !data.name && <p className="radarExplain">Encontre eventos, participe de desafios e ganhe benefícios na Região dos Lagos.</p>}
+                {data.plan&&<div className="agendaTools">
+                  <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
+                  <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos{alerts.length>0&&<b>{alerts.length}</b>}</button>
+                </div>}
                 <Weather city={city} />
                 <div className="quickLinks">
                   <button data-metric="quickEvents" onClick={()=>go(3)}><CalendarDays/>Ver eventos</button>
                   <button data-metric="quickChallenges" onClick={()=>go(1)}><Flag/>Desafios</button>
                   <button data-metric="quickClub" onClick={()=>go(2)}><Ticket/>Benefícios</button>
                 </div>
+                <NextUp data={data} open={()=>viewPanel("agenda")}/>
                 <section>
                   <div className="spread agenda">
                     <h2>Agenda da semana</h2>
@@ -492,12 +510,23 @@ export default function Home() {
                   <ArrowRight/>
                 </button>}
                 <button className="moreRadar" onClick={()=>go(4)}><UsersRound size={18}/> Equipes e embaixadores <ArrowRight size={18}/></button>
+                <a href="/patrocinar" className="radarPitch" data-metric="sponsorRadar">
+                  <div><strong>Patrocine um desafio</strong><span>Divulgue seu negócio com cupons e sorteios para atletas da região.</span></div>
+                  <b>Quero uma proposta <ArrowUpRight size={21}/></b>
+                </a>
                 {install.banner}
               </>
             ) : (
               <>
               {tab===2 && <section className="myRadar">
                 <h1>Perfil</h1>
+                {data.plan&&<>
+                 <div className="agendaTools">
+                  <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
+                  <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos · {alerts.length}</button>
+                 </div>
+                 <Progress plan={data.plan}/>
+                </>}
                 {data.profile && needsDetails(data.profile) && <button className="moreRadar" onClick={()=>setComplete(true)}>Completar perfil <ArrowRight size={18}/></button>}
                 <button className="discoverPath" data-metric="account" onClick={()=>show(data.name?"profile":"join")}>
                   <span><strong>{data.name || "Entrar ou criar conta"}</strong>{data.name?"Gerenciar minha conta":"Participe de desafios e acesse seus benefícios."}</span><ArrowRight/>
@@ -521,6 +550,9 @@ export default function Home() {
         {install.link}
         <LegalLinks />
       </main>
+      {panel&&data?.plan&&<Modal label={panel==="agenda"?"Minha agenda":"Avisos"} close={()=>viewPanel(null)}>
+        {panel==="agenda"?<Schedule plan={data.plan} browse={()=>{viewPanel(null);go(3)}}/>:<Inbox items={alerts}/>}
+      </Modal>}
       {install.guide && <Modal close={install.close}>{install.guide}</Modal>}
       {welcome && data && !modal && !install.guide && !complete && (
         <Modal label="Personalizar Radar" close={()=>invite(false)}>
@@ -544,6 +576,7 @@ export default function Home() {
         <Modal
           close={() => {
             requestSlot(null);
+            queueSave(false);
             show(returnRace);
             remember(null);
           }}
@@ -557,6 +590,11 @@ export default function Home() {
               done={async (message) => {
                 const team = new URLSearchParams(location.search).get("equipe");
                 if(team && /^[a-f0-9-]{36}$/.test(team)){location.assign("/equipes?id="+team); return}
+                if(saveAfterLogin && returnRace){
+                  queueSave(false);
+                  try {await changeFavorite(returnRace.id,true);message="Evento salvo na sua agenda. Isso não confirma inscrição."}
+                  catch(error){message=(error as Error).message}
+                }
                 if (pendingSlot) {
                   try {
                     const personal = pendingSlot.startsWith("goal:");
@@ -588,6 +626,7 @@ export default function Home() {
                 {modal.kind} · {modal.sport}
               </div>
               <h2>{modal.title}</h2>
+              <SaveRace key={modal.id} event={modal} plan={data?.plan} reload={load} login={()=>{remember(modal);queueSave(true);show("join")}}/>
               {modal.registration === "Cancelado" ? (
                 <section className="cancellation">
                   <CancelledBadge kind={modal.kind} />

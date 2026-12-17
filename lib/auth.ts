@@ -150,7 +150,7 @@ export async function authenticate(
       const legacy = existingSession ? digest(existingSession) : null;
       const account = legacy
         ? sql`update athletes set name=${p.name},full_name=${p.full_name},email=${email},password_hash=${encoded},terms_version=${version},accepted_at=now(),session_hash=null where session_hash=${legacy} and email is null returning id`
-        : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at,founding_member_at,referred_by) values(${p.name},${p.full_name},${email},${encoded},${version},now(),case when ${founderEnrollmentOpen()} then now() end,(select code from ambassadors where active and published and code::text=${referral??""})) returning id`;
+        : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at,founding_member_at,referred_by,invited_by) values(${p.name},${p.full_name},${email},${encoded},${version},now(),case when ${founderEnrollmentOpen()} then now() end,(select code from ambassadors where active and published and code::text=${referral??""}),(select id from athletes where friend_code=${z.uuid().safeParse(raw.friend).data??null} and email is not null)) returning id`;
       check(
         await one(
           sql`with account as (${account}) insert into athlete_sessions(token_hash,athlete) select ${key},id from account returning athlete`,

@@ -142,10 +142,11 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
       hits: counts.reduce((a, r) => a + (r.metric === k ? r.hits : 0), 0),
     }))
     .sort((a, b) => b.hits - a.hits);
+  const returns: Metric[] = ["firstDevice","return7","return30"];
   const by = (screen: boolean) =>
     groups.filter(
       (r) =>
-        !devices.includes(r.k) &&
+        !returns.includes(r.k) && !devices.includes(r.k) &&
         !sources.includes(r.k) &&
         pages.includes(r.k) === screen,
     );
@@ -163,7 +164,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
         .filter(
           (r) =>
             r.day === day &&
-            !devices.includes(r.metric) &&
+            !returns.includes(r.metric) && !devices.includes(r.metric) &&
             !sources.includes(r.metric) &&
             pages.includes(r.metric) === screen,
         )
@@ -316,6 +317,10 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
                 Abrir formulário <ExternalLink size={16} />
               </a>
             </div>
+          </div>
+          <div className="deskGrid equal">
+            {bars("Primeiro acesso e retorno", returns.map(key=>[labels[key], groups.find(g=>g.k===key)?.hits||0]))}
+            <div className="deskBox"><h3>Como interpretar</h3><p>Contagens por navegador neste período. O retorno é registrado somente no 7º ou no 30º dia após a primeira visita medida. Trocar de dispositivo ou limpar os dados inicia uma nova contagem. Os totais não representam contas únicas.</p></div>
           </div>
           <div className="deskGrid equal">
             {bars("Telas mais acessadas", list(true))}

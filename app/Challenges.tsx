@@ -53,6 +53,9 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
   // Opened from a shared link (/?desafio=id): scroll to that card and highlight it.
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("desafio");
+    if(club && /^#(beneficios|desafio-[a-f0-9-]+)$/.test(location.hash)){
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({block:"center"});
+    }
     if (!id || club) return;
     history.replaceState(null, "", "/");
     const card = document.getElementById("desafio-" + id);
@@ -108,7 +111,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
   return (
     <section className="campaigns">
       <div className="spread intro">
-        {club ? <h2>Meus benefícios</h2> : <h1>Desafios</h1>}
+        {club ? <h2 id="beneficios">Meus benefícios</h2> : <h1>Desafios</h1>}
         <button onClick={() => go(club ? 1 : 2)} className="counter">
           {club
             ? "Ver desafios"

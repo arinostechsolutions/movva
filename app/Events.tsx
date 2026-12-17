@@ -1,3 +1,4 @@
+import {hasKm,thisWeekend,type Plan} from "../lib/planner";
 import CancelledBadge from "./CancelledBadge";
 import Recommended from "./Recommended";
 import { priority } from "../lib/event-priority";
@@ -94,11 +95,12 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Events({
-  open, preferredCity, interests = [],
+  open, preferredCity, interests = [], plan,
 }: {
-  preferredCity?: string; interests?: string[];
+  plan?:Plan; preferredCity?: string; interests?: string[];
   open: (e: Race) => void;
 }) {
+  const [km,distance]=useState(""),[weekend,week]=useState(false),[saved,favorites]=useState(false);
   const [byDate, chronological] = useState(false);
   const [upcoming, set] = useState<Race[]>([]),
     [past, setPast] = useState<{ items: Race[]; next: string | null }>(),
@@ -142,7 +144,7 @@ export function Events({
     if (id)
       getJSON<{ item: Race | null }>(EVENTS + "?scope=item&id=" + id)
         .then(({ item }) => {
-          if(params.get("origem")==="embaixador") history.replaceState(null,"","/?agenda=1");
+          if(["agenda","embaixador"].includes(params.get("origem")||"")) history.replaceState(null,"","/?agenda=1");
           else {
             history.replaceState(null, "", "/?organizadoras");
             change("Organizadoras");
@@ -184,7 +186,7 @@ export function Events({
       )
       .catch((e) => say(e.message));
   }
-  useEffect(() => show(PAGE), [period, city, price, term, special, series]);
+  useEffect(() => show(PAGE), [period, city, price, term, special, series, km, weekend, saved]);
   useEffect(() => {
     if (period === "Histórico" && !past) loadPast();
   }, [period, past]);
@@ -213,8 +215,14 @@ export function Events({
       ).includes(normalize(term.trim()))
     );
   });
+  const savedIds = new Set(plan?.favorites.map(e=>e.id));
+  const similar = new Set(plan?.favorites.filter(e=>e.registration!=="Cancelado"&&!finished(e,now)).map(e=>e.city+"|"+e.sport));
+  const useSaved = !preferredCity && !interests.length && similar.size>0;
+  const relevance = (e: EventItem) => useSaved ? Number(similar.has(e.city+"|"+e.sport)) : priority(e,preferredCity,interests);
   const results = inPeriod.filter(
-    (e) => priceMatch(price, e.price) && (!special || !!e.info?.highlight) && (!series || !!e.info?.circuit),
+    (e) => (!weekend||period==="Histórico"||thisWeekend(e.starts,now.slice(0,10))) &&
+      (!saved||!plan||savedIds.has(e.id)) &&
+      (!km||hasKm(e.info,Number(km))) && priceMatch(price, e.price) && (!special || !!e.info?.highlight) && (!series || !!e.info?.circuit),
   );
   if (period === "Histórico")
     results.sort((a, b) => b.starts.localeCompare(a.starts));
@@ -222,7 +230,7 @@ export function Events({
   else
     results.sort(
       (a, b) => Number(sponsored(b, now)) - Number(sponsored(a, now)) ||
-        (byDate ? 0 : priority(b, preferredCity, interests) - priority(a, preferredCity, interests)),
+        (byDate ? 0 : relevance(b) - relevance(a)),
     );
   return (
     <section className="catalog">
@@ -234,9 +242,9 @@ export function Events({
           </button>
         ))}
       </div>
-      {view === "Eventos" && period !== "Histórico" && (preferredCity || interests.length > 0) && (
+      {view === "Eventos" && period !== "Histórico" && (preferredCity || interests.length > 0 || useSaved) && (
         <button className="adjustRadar" onClick={()=>chronological(!byDate)}>
-          {byDate ? "Ordenar por minhas preferências" : "Ver em ordem de data"}
+          {byDate ? (useSaved ? "Priorizar cidades e esportes salvos" : "Ordenar por minhas preferências") : (useSaved ? "Com base nos salvos · Ver em ordem de data" : "Ver em ordem de data")}
         </button>
       )}
       {view === "Organizadoras" ? (
@@ -325,6 +333,15 @@ export function Events({
               Circuitos
             </button>
           </div>
+          <div className="agendaTools raceTools">
+            <select data-metric="distance" aria-label="Distância da prova" value={km} onChange={e=>distance(e.target.value)}>
+              <option value="">Distância</option>
+              {[3,5,10,15,21,42].map(v=><option key={v} value={v}>{v} km</option>)}
+            </select>
+            {period!=="Histórico"&&<button data-metric="weekend" aria-pressed={weekend} onClick={()=>week(!weekend)}>Fim de semana</button>}
+            {plan&&<button aria-pressed={saved} onClick={()=>favorites(!saved)}>Salvos</button>}
+          </div>
+          {km&&<p className="fine">Apenas provas com distância informada.</p>}
           {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
           {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
           {price && (
@@ -349,7 +366,8 @@ export function Events({
           ) : msg ? (
             <p role="status">{msg}</p>
           ) : !results.length ? (
-            <p className="panel">Nenhum evento encontrado nesta seleção.</p>
+            <div className="panel">Nenhum evento encontrado nesta seleção.
+            <button className="moreRadar" onClick={()=>{week(false);favorites(false);distance("");pick("");locate("");filterSeries(false);highlight(false);search("");choose("Próximas")}}>Limpar filtros</button></div>
           ) : (
             <div className="raceGrid">
               {results.slice(0, shown).map((e) => {
@@ -375,6 +393,7 @@ export function Events({
                         </>
                       ) : <>
                       <span className="badges">
+                        {savedIds.has(e.id)&&<small>Salvo</small>}
                         <small
                           className={
                             status === "Inscrições abertas" ? "openBadge" : ""
@@ -388,6 +407,7 @@ export function Events({
                         </small>
                       </span>
                       <span className="badges">
+                        {savedIds.has(e.id)&&<small>Salvo</small>}
                           <Recommended event={e}/>
                           {sponsored(e, now) && (
                             <small className="sponsoredBadge">
