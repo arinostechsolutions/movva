@@ -1,3 +1,4 @@
+import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
@@ -160,6 +161,12 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action.startsWith("team")) {
+    const user = a?.email ? a.id : undefined;
+    if (user && !["teamList","teamDetail","teamPeople"].includes(action))
+      await quota("team:"+user, 180);
+    return teams(action,b,user);
+  }
   if(action==="ambRecommendations"){
     if (b.recommend!==undefined && a) await quota("recommend:"+a.id,120);
     return recommendations(b,a?.id)

@@ -213,6 +213,7 @@ export default function Home() {
     if (!data || checked.current) return;
     checked.current = true;
     if (data.profile || data.name || tab !== 0 || modal) return;
+    if(new URLSearchParams(location.search).has("equipe")) {show("join");return}
     if(new URLSearchParams(location.search).has("convite")) {show("register");return}
     try {
       if (sessionStorage.getItem("movva:welcome")) return;
@@ -232,6 +233,7 @@ export default function Home() {
   useEffect(() => {
     if (
       new URLSearchParams(location.search).has("agenda") ||
+      new URLSearchParams(location.search).has("equipes") ||
       new URLSearchParams(location.search).has("organizadoras") ||
       new URLSearchParams(location.search).has("prova")
     )
@@ -514,6 +516,8 @@ export default function Home() {
               profile={data?.profile}
               training={() => go(1)}
               done={async (message) => {
+                const team = new URLSearchParams(location.search).get("equipe");
+                if(team && /^[a-f0-9-]{36}$/.test(team)){location.assign("/equipes?id="+team); return}
                 if (pendingSlot) {
                   try {
                     const personal = pendingSlot.startsWith("goal:");

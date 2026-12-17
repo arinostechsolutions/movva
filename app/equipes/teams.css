@@ -1,0 +1,200 @@
+.teams {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.teamPage {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(22px + env(safe-area-inset-top)) 18px 110px;
+}
+.teams fieldset,
+.teams form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.teams button,
+.teams a,
+.teams summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font: 750 14px "Manrope Variable";
+  color: var(--ink);
+  text-decoration: none;
+}
+.teams button,
+.teams .teamAdd {
+  background: #252525;
+  border: 0;
+  border-radius: 13px;
+  padding: 11px 14px;
+  min-height: 44px;
+  justify-content: center;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.teams .teamAdd {
+  background: var(--lime);
+  color: #0c0d08;
+}
+.teams button:hover,
+.teams .teamAdd:hover {
+  background: white;
+  color: black;
+}
+.teamRow,
+.teamTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.teamRow svg {
+  flex: none;
+}
+.teamTabs button {
+  flex: 1;
+}
+.teams h1,
+.teams h2,
+.teams h3 {
+  font: 400 32px/1.13 Anton;
+  text-transform: uppercase;
+  letter-spacing: 0.1px;
+  margin: 0;
+}
+.teams h1 {
+  font-size: 42px;
+}
+.teams h2 {
+  font-size: 27px;
+}
+.teams h3 {
+  font-size: 24px;
+}
+.teams p {
+  color: #bcbdbd;
+  margin: 0;
+  font: 550 14px/1.5 "Manrope Variable";
+}
+.teamGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+}
+.teams .teamCard,
+.teamRun {
+  display: block;
+  overflow: hidden;
+  background: #141414;
+  border: 1px solid #303030;
+  border-radius: 22px;
+  transition: border-color 0.25s;
+}
+.teams a.teamCard:hover {
+  border-color: var(--lime);
+}
+.teamCover {
+  height: clamp(115px, 35vw, 245px);
+  background:
+    linear-gradient(110deg, #15170e88, #13140b11),
+    repeating-linear-gradient(-24deg, #343a16 0 32px, #657127 33px 34px);
+  position: relative;
+}
+.teamGrid .teamCover {
+  height: 115px;
+}
+.teamCover img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.teamCover span {
+  position: absolute;
+  left: 19px;
+  bottom: -22px;
+  background: var(--lime);
+  color: #111;
+  display: grid;
+  place-items: center;
+  border: 4px solid #141414;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.teamCard section,
+.teamRun {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+.teamCard section {
+  padding-top: 36px;
+}
+.teamKicker {
+  font: 850 12px "Manrope Variable";
+  color: var(--lime);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.teamStory {
+  white-space: pre-line;
+}
+.teamPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.teamPhotos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.teams label {
+  display: block;
+  font-weight: 700;
+}
+.teams input:not([type="checkbox"]),
+.teams textarea,
+.teams select {
+  max-width: 100%;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 5px;
+}
+.teams summary {
+  padding: 8px 0;
+  color: var(--lime);
+}
+.teams details[open] summary {
+  margin-bottom: 10px;
+}
+.teamRoster .teamRow {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.teamRoster b {
+  margin-right: auto;
+}
+.teams .teamError {
+  position: sticky;
+  top: 12px;
+  background: white;
+  color: #111;
+  z-index: 5;
+}
+.teams button:disabled {
+  opacity: 0.55;
+}

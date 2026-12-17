@@ -27,6 +27,13 @@ export default function Privacy() {
           equipe pode ler avaliações enviadas, inclusive antes de aprová-las.
         </li>
         <li>
+          <b>Equipes.</b> Nome, história, fotos, cidade e agenda da equipe são públicos.
+          Ao pedir entrada, seu nome fica visível ao embaixador responsável.
+          Registramos seu vínculo e, ao fazer check-in, o encontro e o horário.
+          Apenas o responsável consulta a lista de presenças, inclusive após a sua saída.
+          Não coletamos GPS para essa função.
+        </li>
+        <li>
           <b>Desafios.</b> Registramos a participação ao entrar no desafio. Não
           pedimos GPS, distância ou comprovante de treino. Guardamos o apelido
           usado na adesão e o número de inscrição. O parceiro responsável vê

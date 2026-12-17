@@ -1,4 +1,5 @@
 import Recommended from "./Recommended";
+import Directory from "./equipes/Directory";
 import Loader from "./Loader";
 import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useState } from "react";
@@ -115,6 +116,7 @@ export function Events({
     let live = true;
     const params = new URLSearchParams(location.search);
     if (params.has("organizadoras")) change("Organizadoras");
+    if (params.has("equipes")) change("Equipes");
     // Shows the copy saved on the phone and only asks the server when it is older than MAX_AGE.
     function refresh(force = false) {
       const saved = cached(UPCOMING);
@@ -233,6 +235,9 @@ export function Events({
         ))}
       </div>
       {view === "Equipes" ? (
+        <>
+        <Directory/>
+        {!!clubs.length && <details><summary>Outros grupos da região ({clubs.length})</summary>
         <div className="clubGrid">
           {clubs.map((c) => (
             <a
@@ -251,6 +256,8 @@ export function Events({
             </a>
           ))}
         </div>
+        </details>}
+        </>
       ) : view === "Organizadoras" ? (
         <div className="orgList">
           <input
