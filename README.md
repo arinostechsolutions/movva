@@ -26,7 +26,7 @@ Para testar o fluxo real, configure todas as variáveis e um PostgreSQL vazio, e
 
 ## Produção no Railway
 
-[Site](https://movva-production.up.railway.app) · [Projeto privado](https://railway.com/project/84d0c228-1c8d-4208-8bbc-0ee419ed68be)
+[Site](https://movvaaplicativo.com.br) · [Projeto privado](https://railway.com/project/84d0c228-1c8d-4208-8bbc-0ee419ed68be)
 
 Após integrar na main, confira o deploy automático no Railway. Para publicar manualmente, confirme o projeto MOVVA com `railway status` e use a raiz limpa do repositório. Para o app, execute `railway up -s movva -e production` e confira o pré-deploy `npm run migrate`, o comando `npm start` e `/api/health`. Para o Radar, confirme que o serviço usa `/radar.json` e execute `railway up -s radar -e production` separadamente. Confira `npm run radar` e a agenda diária às 10h UTC. O Radar depende dos módulos compartilhados e das configurações de IA e e-mail do serviço.
 

@@ -1,4 +1,5 @@
-import { appUrl, sharedChallenge } from "../../../lib/share";
+import { publicOrigin } from "../../../lib/public-links";
+import { sharedChallenge } from "../../../lib/share";
 import { challengeImage } from "../../../lib/share-image";
 
 export const size = { width: 1200, height: 630 };
@@ -11,5 +12,5 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const c = await sharedChallenge((await params).id);
-  return challengeImage(c, false, appUrl());
+  return challengeImage(c, false, publicOrigin);
 }

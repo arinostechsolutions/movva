@@ -1,4 +1,5 @@
 "use client";
+import { challengeUrl } from "../lib/public-links";
 // Share a challenge: link (WhatsApp, etc.) or a 9:16 image for Stories.
 // The Stories image is prepared on the first tap and shared on the second,
 // because mobile browsers only allow sharing right after a tap.
@@ -15,21 +16,20 @@ export default function ShareChallenge({
   const [file, setFile] = useState<File>(),
     [busy, wait] = useState(false),
     [note, say] = useState("");
-  // Read on click: location does not exist during server rendering.
-  const link = () => location.origin + "/desafio/" + encodeURIComponent(id);
+  const link = challengeUrl(id);
   const text = title + " · desafio grátis na MOVVA";
   async function copy(message: string) {
     try {
-      await navigator.clipboard.writeText(link());
+      await navigator.clipboard.writeText(link);
       say(message);
     } catch {
-      say(link());
+      say(link);
     }
   }
   async function shareLink() {
     say("");
     if (navigator.share)
-      return navigator.share({ title, text, url: link() }).catch(() => {});
+      return navigator.share({ title, text, url: link }).catch(() => {});
     copy("Link copiado.");
   }
   async function story() {
