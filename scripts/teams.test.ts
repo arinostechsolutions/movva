@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { readFileSync } from "node:fs";
+import { community } from "../lib/community";
 import { teams } from "../lib/teams";
 test("Equipes • aprovação, ajuste semanal, presença única, histórico e acesso", async (t) => {
   const pg = new PGlite();
@@ -46,6 +47,15 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   await assert.rejects(call("Change", other, change));
   await assert.rejects(call("Change", owner, { ...change, day: "2026-12-24" }));
   await call("Change", owner, { ...change, cancelled: true });
+  const code = (await pg.query<{code:string}>(
+    "update ambassadors set published=true where athlete=$1 returning code",[owner]
+  )).rows[0].code;
+  const nextRun = async () => {
+    const profile = await community("ambDirectory",{code},null,false,async()=>{});
+    assert.ok("people" in profile && profile.people);
+    return profile.people[0].teams[0].nextRun;
+  };
+  assert.equal(await nextRun(),"25/12 · 07:00");
   await call("Join", member);
   await assert.rejects(call("Check", member, ref));
   assert.equal(
@@ -55,6 +65,7 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   await call("Decide", owner, { athlete: member, accept: true });
   await assert.rejects(call("Check", member, ref));
   await call("Change", owner, change);
+  assert.equal(await nextRun(),"17/12 · 09:10");
   assert.equal(
     (await call("Detail", member, { offset: 1 })).runs[0].place,
     "Praça",

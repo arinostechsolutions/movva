@@ -14,6 +14,7 @@ import { api, upload } from "../../lib/shared";
 import Loader from "../Loader";
 import "./community.css";
 type Person = {
+  teams?: { id: string; name: string; city: string; nextRun: string | null }[];
   picks?: {
     id: string;
     title: string;
@@ -47,18 +48,19 @@ const badges = {
   ambassador: "/embaixador.svg",
   founder: "/membro-fundador.svg",
 };
-function Profile({ p }: { p: Person }) {
+function Profile({ p, preview = false }: { p: Person; preview?: boolean }) {
+  const profile = "/embaixadores?perfil=" + p.code + "&origem=galeria";
   return (
     <article className="ambCard">
       {p.cover ? (
-        <img className="ambCover" src={p.cover} alt="" />
+        <img loading="lazy" className="ambCover" src={p.cover} alt="" />
       ) : (
         <div className="ambCover ambPattern" />
       )}
       <div className="ambContent">
         <div className="ambPair">
           {p.photo ? (
-            <img className="ambFace" src={p.photo} alt="" />
+            <img loading="lazy" className="ambFace" src={p.photo} alt="" />
           ) : (
             <span className="ambFace">{p.name[0]}</span>
           )}
@@ -73,6 +75,12 @@ function Profile({ p }: { p: Person }) {
           <MapPin size={16} />
           {[p.city, p.sport].filter(Boolean).join(" · ")}
         </strong>
+        {preview ? (
+          <div className="ambLinks galleryActions">
+            <a href={profile}>Abrir perfil <ArrowUpRight size={17} /></a>
+            {p.instagram && <a href={"https://instagram.com/" + p.instagram} target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={17} /></a>}
+          </div>
+        ) : <>
         {p.team && (
           <p>
             <Users size={17} /> {p.team}
@@ -83,6 +91,17 @@ function Profile({ p }: { p: Person }) {
           <p>
             <CalendarDays size={17} /> {p.training}
           </p>
+        )}
+        {!!p.teams?.length && (
+          <section className="ambPicks">
+            <h3>Equipes e treinos</h3>
+            {p.teams.map(team => (
+              <a key={team.id} href={"/equipes?id=" + team.id}>
+                <span>{team.name}<small>{team.city} · {team.nextRun ? "Próximo corre " + team.nextRun : "Ver agenda"}</small></span>
+                <ArrowUpRight size={18} />
+              </a>
+            ))}
+          </section>
         )}
         {!!p.picks?.length && (
           <details className="ambPicks">
@@ -121,6 +140,7 @@ function Profile({ p }: { p: Person }) {
             </a>
           )}
         </div>
+        </>}
       </div>
     </article>
   );
@@ -407,11 +427,14 @@ export default function Ambassadors() {
   const [state, set] = useState<{ mine: Mine | null; people: Person[] }>(),
     [error, say] = useState(""),
     [ready, enable] = useState(false);
-  const reload = async () => set(await api("ambDirectory"));
+  const reload = async () => {
+    const code = new URLSearchParams(location.search).get("perfil");
+    set(await api("ambDirectory", code ? { code } : {}));
+  };
   useEffect(() => {
     const code = new URLSearchParams(location.search).get("perfil");
     const visit =
-      code && new URLSearchParams(location.search).get("origem") !== "evento"
+      code && !new URLSearchParams(location.search).has("origem")
         ? api("ambVisit", { code }).catch(() => null)
         : Promise.resolve();
     visit.finally(() => enable(true));
@@ -426,6 +449,7 @@ export default function Ambassadors() {
     );
   if (!state) return <Loader />;
   const code = new URLSearchParams(location.search).get("perfil");
+  const internal = new URLSearchParams(location.search).has("origem");
   const person = state.people.find((p) => p.code === code);
   return (
     <main className="amb wrap">
@@ -444,6 +468,7 @@ export default function Ambassadors() {
             <>
               <div className="over">Embaixadores · Região dos Lagos</div>
               <Profile p={person} />
+              {internal ? <a className="cta" href="/embaixadores">Conheça outros embaixadores <ArrowUpRight /></a> : <>
               <p>
                 Seu convite para a MOVVA. Descubra corridas, desafios e
                 benefícios perto de você.
@@ -458,6 +483,7 @@ export default function Ambassadors() {
                 contar como indicação. Compartilhamos apenas totais.{" "}
                 <a href="/privacidade">Privacidade</a>
               </p>
+              </>}
             </>
           ) : (
             <p>
@@ -477,9 +503,17 @@ export default function Ambassadors() {
             <p>Gente da Região dos Lagos que aproxima pessoas pelo esporte.</p>
           </header>
           {state.mine && <><a className="cta" href="/equipes">Minhas equipes e corres →</a><Space m={state.mine} reload={reload} /></>}
+          {state.people.length > 0 && (
+            <section>
+              <h2>Conheça os embaixadores</h2>
+              <div className="ambLayout">
+                {state.people.map(p => <Profile key={p.code} p={p} preview />)}
+              </div>
+            </section>
+          )}
           <section className="ambBox">
             <div className="over">Programa de embaixadores</div>
-            <h2>O que você ganha</h2>
+            <h2>Quer representar a MOVVA?</h2>
             <p>
               Um perfil para divulgar seu trabalho e seus treinos, um selo
               exclusivo e um convite com QR Code para acompanhar o crescimento
@@ -498,24 +532,9 @@ export default function Ambassadors() {
               divulgação envolver benefícios, identifique a parceria.
             </p>
             <a href="/embaixadores/candidatura">
-              Falar com a equipe <ArrowUpRight size={17} />
+              Quero me candidatar <ArrowUpRight size={17} />
             </a>
           </section>
-          {state.people.length > 0 && (
-            <section>
-              <h2>Conheça a equipe</h2>
-              <div className="ambLayout">
-                {state.people.map((p) => (
-                  <div key={p.code}>
-                    <Profile p={p} />
-                    <a className="ambOpen" href={"?perfil=" + p.code}>
-                      Abrir perfil <ArrowUpRight size={16} />
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </>
       )}
       <footer>MOVVA · Um passo puxa o outro.</footer>

@@ -1,4 +1,5 @@
 "use client";
+import AmbassadorStrip from "./AmbassadorStrip";
 import MemberBadge from "./MemberBadge";
 import "./radar-pitch.css";
 import "./welcome.css";
@@ -362,6 +363,7 @@ export default function Home() {
                 <a href="/patrocinar" className="radarPitch" data-metric="sponsorRadar">
                 <div><strong>Patrocine um desafio</strong><span>Divulgue seu negócio com cupons e sorteios para atletas da região.</span></div>
                 <b>Quero uma proposta <ArrowUpRight size={21}/></b></a>
+                <AmbassadorStrip />
                 {install.banner}
                 <section>
                   <div className="spread agenda">
