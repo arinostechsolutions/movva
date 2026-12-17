@@ -16,7 +16,7 @@ function flush() {
     keepalive: true,
   }).catch(() => {});
 }
-function track(metric: Metric) {
+export function track(metric: Metric) {
   if (
     navigator.doNotTrack === "1" ||
     (navigator as Navigator & { globalPrivacyControl?: boolean })

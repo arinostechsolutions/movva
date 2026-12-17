@@ -1,7 +1,11 @@
 "use client";
 import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
-import MemberBadge from "./MemberBadge";
+import { priority } from "../lib/event-priority";
+import Discovery, { readPreferences, rememberPreferences, type Preferences } from "./Discovery";
+import Directory from "./equipes/Directory";
+import { ArrowRight, SlidersHorizontal, Ticket, Flag, UsersRound } from "lucide-react";
+import "./discovery.css";
 import "./radar-pitch.css";
 import "./welcome.css";
 import type { WeatherData } from "../lib/weather";
@@ -9,7 +13,7 @@ import Recommended from "./Recommended";
 import Loader from "./Loader";
 import PullRefresh, { onPullRefresh } from "./PullRefresh";
 import UpdateCheck from "./UpdateCheck";
-import {useScreen} from "./CountActions";
+import {useScreen, track} from "./CountActions";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -48,7 +52,7 @@ import {
   EventItem,
   needsDetails,
 } from "../lib/shared";
-const tabs = ["Radar", "Desafios", "Clube", "Eventos"] as const;
+const tabs = ["Início", "Desafios", "Perfil", "Eventos", "Comunidade"] as const;
 const sportIcons = [Footprints, PersonStanding, Bike, Waves, Mountain, Sun];
 function Filter({
   value,
@@ -209,6 +213,9 @@ export default function Home() {
     [message, say] = useState("");
   const [pendingSlot, requestSlot] = useState<string | null>(null);
   const [returnRace, remember] = useState<EventItem | null>(null);
+  const [complete, setComplete] = useState(false);
+  const [expanded, expand] = useState(false);
+  const [prefs, personalize] = useState<Preferences>();
   const [welcome, invite] = useState(false);
   const checked = useRef(false);
   useEffect(() => {
@@ -217,13 +224,6 @@ export default function Home() {
     if (data.profile || data.name || tab !== 0 || modal) return;
     if(new URLSearchParams(location.search).has("equipe")) {show("join");return}
     if(new URLSearchParams(location.search).has("convite")) {show("register");return}
-    try {
-      if (sessionStorage.getItem("movva:welcome")) return;
-      sessionStorage.setItem("movva:welcome", "1");
-    } catch {
-      // Storage may be disabled. The ref still prevents repeated prompts.
-    }
-    invite(true);
   }, [data, tab, modal]);
   const load = async () => set(await api("load"));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -235,15 +235,17 @@ export default function Home() {
   useEffect(() => {
     if (
       new URLSearchParams(location.search).has("agenda") ||
-      new URLSearchParams(location.search).has("equipes") ||
       new URLSearchParams(location.search).has("organizadoras") ||
       new URLSearchParams(location.search).has("prova")
     )
       select(3);
-    if (new URLSearchParams(location.search).has("desafio")) select(1);
+    if (new URLSearchParams(location.search).has("desafio") || new URLSearchParams(location.search).has("desafios")) select(1);
     if (new URLSearchParams(location.search).has("clube")) select(2);
+    if (new URLSearchParams(location.search).has("equipes")) select(4);
+    const stored = readPreferences();
+    personalize(stored);
     try {
-      const saved = localStorage.getItem("city") || "";
+      const saved = stored?.city || localStorage.getItem("city") || "";
       locate(isCity(saved) ? saved : cities[0]);
     } catch {
       locate(cities[0]);
@@ -267,21 +269,35 @@ export default function Home() {
   }, []);
   useScreen(tab);
   function go(i: number) {
-    if (location.search.includes("organizadoras"))
-      history.replaceState(null, "", "/");
+    const url = new URL(location.href);
+    for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite"]) url.searchParams.delete(key);
+    const dest = ["", "desafios", "clube", "agenda", "equipes"][i];
+    if (dest) url.searchParams.set(dest, "1");
+    history.replaceState(null, "", url);
+    expand(false);
     select(i);
     show(null);
     window.scrollTo(0, 0);
   }
   const master = data?.partners.find((p) => p.master);
+  const interests = prefs?.activities ?? data?.profile?.activities ?? [];
+  function savePreferences(value: Preferences) {
+    personalize(value);
+    locate(value.city);
+    filterBy("Todas as cidades");
+    choose("Modalidades");
+    if (!rememberPreferences(value)) notify("Preferências válidas só nesta visita.");
+  }
+  const highlight = data?.slots[0];
+  const sponsor = data?.partners.find(p => p.id === highlight?.sponsor);
   const events = data?.events.filter(
     (e) =>
       (filter === "Todas as cidades" || e.city === filter) &&
       (sport === "Modalidades" ||
         (sport === "Minhas modalidades" &&
-          data?.profile?.activities.includes(e.sport)) ||
+          interests.includes(e.sport)) ||
         e.sport === sport),
-  );
+  ).sort((a,b) => priority(b, prefs?.city, interests) - priority(a, prefs?.city, interests));
   if (!data && !message) return <Loader />;
   const toast = data && message && <aside role="status">{message}</aside>;
   return (
@@ -291,8 +307,8 @@ export default function Home() {
           <button aria-label="Início" onClick={() => go(0)}>
             <img className="brand" src="/movva.svg?v=5" alt="MOVVA" />
           </button>
-          <nav aria-label="Principal">
-            {[0, 3, 1, 2].map((i) => {
+          <nav className="mainTabs" aria-label="Principal">
+            {[0, 3, 1, 4, 2].map((i) => {
               const t = tabs[i];
               return (
                 <button
@@ -308,13 +324,14 @@ export default function Home() {
           </nav>
           <div className="row">
             <Filter
-              label="Cidade do clima"
+              label={prefs ? "Cidade do Radar" : "Cidade do clima"}
               location
               items={[...cities]}
               value={city}
               set={(x) => {
                 locate(x);
-                localStorage.setItem("city", x);
+                if (prefs) savePreferences({...prefs,city:x});
+                else try { localStorage.setItem("city", x); } catch { /* Session only */ }
                 go(0);
               }}
             />
@@ -341,12 +358,21 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events open={show} />
+              <Events open={show} preferredCity={prefs?.city} interests={interests} />
+            ) : tab === 4 ? (
+              <section className="catalog">
+                <h1 className="intro">Comunidade</h1>
+                <AmbassadorStrip />
+                <Directory />
+              </section>
             ) : tab === 0 ? (
               <>
                 <div className="spread intro">
                   <div className="row">
                     <h1>Radar</h1>
+                    <button className="adjustRadar" data-metric="discovery" onClick={()=>invite(true)}>
+                      <SlidersHorizontal size={15}/> {prefs ? "Ajustar" : "Personalizar"}
+                    </button>
                   </div>
                   {master && (
                     <button className="support" onClick={() => go(2)}>
@@ -360,12 +386,13 @@ export default function Home() {
                     </button>
                   )}
                 </div>
+                {!prefs && !data.name && <p className="radarExplain">Encontre eventos, participe de desafios e ganhe benefícios na Região dos Lagos.</p>}
                 <Weather city={city} />
-                <a href="/patrocinar" className="radarPitch" data-metric="sponsorRadar">
-                <div><strong>Patrocine um desafio</strong><span>Divulgue seu negócio com cupons e sorteios para atletas da região.</span></div>
-                <b>Quero uma proposta <ArrowUpRight size={21}/></b></a>
-                <AmbassadorStrip />
-                {install.banner}
+                <div className="quickLinks">
+                  <button data-metric="quickEvents" onClick={()=>go(3)}><CalendarDays/>Ver eventos</button>
+                  <button data-metric="quickChallenges" onClick={()=>go(1)}><Flag/>Desafios</button>
+                  <button data-metric="quickClub" onClick={()=>go(2)}><Ticket/>Benefícios</button>
+                </div>
                 <section>
                   <div className="spread agenda">
                     <h2>Agenda da semana</h2>
@@ -388,7 +415,7 @@ export default function Home() {
                         value={sport}
                         items={[
                           "Modalidades",
-                          ...(data.profile?.activities.length
+                          ...(interests.length
                             ? ["Minhas modalidades"]
                             : []),
                           ...sports,
@@ -399,7 +426,7 @@ export default function Home() {
                   </div>
                   <div className="list">
                     {events?.length ? (
-                      events.map((e) => {
+                      events.slice(0, expanded ? undefined : 3).map((e) => {
                         const i = sports.indexOf(e.sport),
                           Icon = sportIcons[i] || Sun;
                         return (
@@ -454,9 +481,29 @@ export default function Home() {
                       </div>
                     )}
                   </div>
+                  {events && events.length > 3 && <button className="moreRadar" aria-expanded={expanded} onClick={()=>expand(!expanded)}>
+                    {expanded ? "Mostrar menos" : "Ver agenda completa (" + events.length + ")"}
+                  </button>}
+                  <button className="moreRadar" data-metric="quickEvents" onClick={()=>go(3)}>Ver todos os eventos <ArrowRight size={18}/></button>
                 </section>
+                {highlight && sponsor && <button className="dailyPick" data-metric="quickChallenges" onClick={()=>go(1)}>
+                  <span><span className="over">Desafio em destaque</span>
+                  <strong>{highlight.title}</strong>Patrocinado por {sponsor.name}</span>
+                  <ArrowRight/>
+                </button>}
+                <button className="moreRadar" onClick={()=>go(4)}><UsersRound size={18}/> Equipes e embaixadores <ArrowRight size={18}/></button>
+                {install.banner}
               </>
             ) : (
+              <>
+              {tab===2 && <section className="myRadar">
+                <h1>Perfil</h1>
+                {data.profile && needsDetails(data.profile) && <button className="moreRadar" onClick={()=>setComplete(true)}>Completar perfil <ArrowRight size={18}/></button>}
+                <button className="discoverPath" data-metric="account" onClick={()=>show(data.name?"profile":"join")}>
+                  <span><strong>{data.name || "Entrar ou criar conta"}</strong>{data.name?"Gerenciar minha conta":"Participe de desafios e acesse seus benefícios."}</span><ArrowRight/>
+                </button>
+                <button className="moreRadar" data-metric="discovery" onClick={()=>invite(true)}><SlidersHorizontal size={18}/> Personalizar Radar</button>
+              </section>}
               <Challenges
                 club={tab === 2}
                 data={data}
@@ -467,6 +514,7 @@ export default function Home() {
                 }}
                 go={go}
               />
+              </>
             )}
           </>
         )}
@@ -474,37 +522,19 @@ export default function Home() {
         <LegalLinks />
       </main>
       {install.guide && <Modal close={install.close}>{install.guide}</Modal>}
-      {welcome && !data?.profile && !data?.name && !modal && !install.guide && (
-        <Modal label="Boas-vindas à MOVVA" close={() => invite(false)}>
-          <div className="guestWelcome">
-            <div className="guestCover">
-              <img src="/movva.svg" alt="MOVVA" width="132" />
-              <h2>Seu ritmo.<br/><em>Sua região.</em></h2>
-            </div>
-            <div className="guestOptions">
-              {data?.founderEnrollment ? (
-                <>
-                  <MemberBadge />
-                  <p>Todo movimento tem um começo. Crie sua conta grátis e ganhe o selo permanente de <b>Membro Fundador</b> da MOVVA na Região dos Lagos.</p>
-                </>
-              ) : <p>Crie sua conta grátis para participar de desafios, avaliar provas e aproveitar cupons na Região dos Lagos.</p>}
-              <button className="cta" data-metric="welcomeRegister" onClick={() => {invite(false);show("register")}}>
-                Criar conta grátis <ChevronRight size={21}/>
-              </button>
-              <button className="guestLogin" data-metric="welcomeLogin" onClick={() => {invite(false);show("join")}}>
-                Já tenho conta · Entrar
-              </button>
-              <button className="guestSkip" data-metric="welcomeSkip" onClick={() => invite(false)}>Continuar sem conta</button>
-            </div>
-          </div>
+      {welcome && data && !modal && !install.guide && !complete && (
+        <Modal label="Personalizar Radar" close={()=>invite(false)}>
+          <Discovery initial={{city,activities:interests}} save={value=>{savePreferences(value);track("preferences")}}
+            finish={i=>{invite(false);go(i)}}/>
         </Modal>
       )}
-      {!modal && data?.profile && needsDetails(data.profile) && (
-        <Modal>
+      {complete && !modal && data?.profile && needsDetails(data.profile) && (
+        <Modal close={()=>setComplete(false)}>
           <CompleteProfile
             profile={data.profile}
             done={async () => {
               await load();
+              setComplete(false);
               notify("Perfil completo. Obrigado!");
             }}
           />
@@ -534,11 +564,12 @@ export default function Home() {
                       personal ? "joinGoal" : "participate",
                       { id: personal ? pendingSlot.slice(5) : pendingSlot },
                     );
+                    track("joinedOk");
                     message = entry.personal
                       ? "Você entrou no desafio. Registre seu primeiro dia quando quiser."
                       : entry.code
                         ? "Você já está participando. Cupom liberado!"
-                        : "Inscrição confirmada. Veja seu número no Clube.";
+                        : "Inscrição confirmada. Veja seu número em Perfil.";
                   } catch (e: any) {
                     message = e.message;
                   }

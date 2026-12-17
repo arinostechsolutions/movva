@@ -1,6 +1,6 @@
 import CancelledBadge from "./CancelledBadge";
 import Recommended from "./Recommended";
-import Directory from "./equipes/Directory";
+import { priority } from "../lib/event-priority";
 import Loader from "./Loader";
 import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useState } from "react";
@@ -94,10 +94,12 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Events({
-  open,
+  open, preferredCity, interests = [],
 }: {
+  preferredCity?: string; interests?: string[];
   open: (e: Race) => void;
 }) {
+  const [byDate, chronological] = useState(false);
   const [upcoming, set] = useState<Race[]>([]),
     [past, setPast] = useState<{ items: Race[]; next: string | null }>(),
     [orgs, setOrgs] = useState<{ name: string; races: number }[]>(),
@@ -114,7 +116,6 @@ export function Events({
     let live = true;
     const params = new URLSearchParams(location.search);
     if (params.has("organizadoras")) change("Organizadoras");
-    if (params.has("equipes")) change("Equipes");
     // Shows the copy saved on the phone and only asks the server when it is older than MAX_AGE.
     function refresh(force = false) {
       const saved = cached(UPCOMING);
@@ -220,21 +221,25 @@ export function Events({
   // Paid placement: active sponsored events go first, then the usual date order.
   else
     results.sort(
-      (a, b) => Number(sponsored(b, now)) - Number(sponsored(a, now)),
+      (a, b) => Number(sponsored(b, now)) - Number(sponsored(a, now)) ||
+        (byDate ? 0 : priority(b, preferredCity, interests) - priority(a, preferredCity, interests)),
     );
   return (
     <section className="catalog">
       <h1 className="intro">Eventos</h1>
       <div className="directories" role="group" aria-label="Explorar eventos">
-        {["Eventos", "Organizadoras", "Equipes"].map((x) => (
-          <button key={x} aria-pressed={x === view} data-metric={x==="Organizadoras"?"orgs":x==="Equipes"?"teams":undefined} onClick={() => change(x)}>
+        {["Eventos", "Organizadoras"].map((x) => (
+          <button key={x} aria-pressed={x === view} data-metric={x==="Organizadoras"?"orgs":undefined} onClick={() => change(x)}>
             {x === "Eventos" ? "Agenda" : x}
           </button>
         ))}
       </div>
-      {view === "Equipes" ? (
-        <Directory />
-      ) : view === "Organizadoras" ? (
+      {view === "Eventos" && period !== "Histórico" && (preferredCity || interests.length > 0) && (
+        <button className="adjustRadar" onClick={()=>chronological(!byDate)}>
+          {byDate ? "Ordenar por minhas preferências" : "Ver em ordem de data"}
+        </button>
+      )}
+      {view === "Organizadoras" ? (
         <div className="orgList">
           <input
             type="search"
