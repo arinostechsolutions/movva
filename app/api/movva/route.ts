@@ -1,3 +1,4 @@
+import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
   moderation,
@@ -10,6 +11,7 @@ import {
   rate,
 } from "../../../lib/reviews";
 import {
+  founderEnrollmentOpen,
   signedIn,
   endSession,
   authenticate,
@@ -28,9 +30,13 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { one, q, current, summary } from "../../../lib/db";
 import { check, Notice, today } from "../../../lib/shared";
-import { readEvent, suggestHighlight, priceSponsor } from "../../../lib/ai";
+import { editorial, enrichRaces } from "../../../lib/insights";
+import { readEvent, priceSponsor } from "../../../lib/ai";
 import { sponsorDetails, sponsorSubject } from "../../../lib/pricing";
 import { verify, sign } from "../../../lib/media";
+import { recommendations } from "../../../lib/recommendations";
+import { community } from "../../../lib/community";
+import { founderAction } from "../../../lib/founders";
 import { media, merchantAction, participate } from "../../../lib/slots";
 const secret = () => randomBytes(32).toString("hex");
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -70,6 +76,16 @@ async function handle(b: any) {
     Number(expires) > Date.now() &&
     mac === hash("movva-admin:" + expires + ":" + pass);
   const action = z.string().parse(b.action);
+  if (action === "track") {
+    const events = batch.parse(b.events)
+    await quota("metrics-total", 30000)
+    await recordMetrics(events)
+    return {}
+  }
+  if (action === "metrics") {
+    check(admin, "Entre no painel.")
+    return readMetrics(z.union([z.literal(1),z.literal(7),z.literal(30)]).parse(b.days))
+  }
   if (action === "forgotPassword") {
     await requestCode(b.email, quota, after);
     return {};
@@ -144,6 +160,17 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if(action==="ambRecommendations"){
+    if (b.recommend!==undefined && a) await quota("recommend:"+a.id,120);
+    return recommendations(b,a?.id)
+  }
+  if(action.startsWith("amb")){
+    if(action==="ambVisit" && jar.get("movva_ref")?.value===b.code) return {};
+    const result=await community(action,b,a,admin,quota);
+    if(action==="ambVisit" && "valid" in result && result.valid)
+      jar.set("movva_ref",b.code,{...cookie,maxAge:7*86400});
+    return result;
+  }
   if (action === "register" || action === "signIn" || action === "password") {
     const token = secret();
     if (action === "password") {
@@ -155,7 +182,8 @@ async function handle(b: any) {
         !a || (action === "register" && !a.email),
         "Você já está conectado.",
       );
-      await authenticate(action, b, token, quota, a ? session : undefined);
+      await authenticate(action, b, token, quota, a ? session : undefined, jar.get("movva_ref")?.value);
+      jar.delete("movva_ref");
     }
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
     return {};
@@ -202,11 +230,16 @@ async function handle(b: any) {
             sql`select id,category,payload from radar_drafts where not dismissed order by created desc limit 100`,
           )
         : undefined,
+      founderEnrollment: !panel && !a && founderEnrollmentOpen(),
       profile:
         !panel && a
           ? {
               name: a.name,
               email: a.email,
+              ambassadorBadge: a.ambassador?.badge,
+              photo: a.ambassador?.photo && media(a.ambassador.photo,true),
+              cover: a.ambassador?.cover && media(a.ambassador.cover,true),
+              foundingMember: !!a.founding_member_at,
               full_name: a.full_name,
               birth_date: a.birth_date,
               gender: a.gender,
@@ -214,9 +247,13 @@ async function handle(b: any) {
               whatsapp: a.whatsapp,
             }
           : undefined,
+      founders: panel ? await q(sql`select id,sponsor_id as sponsor,email,to_char(invited_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') as invited,paid_from::text as paid,message,details from contact_requests where sponsor_id is not null order by created_at desc`):undefined,
+      attended: panel ? await q(sql`select id,sponsor_id as sponsor,email,subject,message,whatsapp,details,quote,
+        to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received
+        from contact_requests where resolved_at is not null and details is not null and subject=${sponsorSubject} order by resolved_at desc`) : undefined,
       requests: panel
         ? await q(
-            sql`select id,email,subject,message,whatsapp,details,quote,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
+            sql`select id,sponsor_id as sponsor,email,subject,message,whatsapp,details,quote,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
           )
         : undefined,
       sources: panel
@@ -247,6 +284,7 @@ async function handle(b: any) {
     return participate(action, b.id, a.id, c.id);
   }
   check(admin, "Entre no painel.");
+  if(action.startsWith("founder")) return founderAction(action,b,quota);
   if (action === "publishClub") {
     const note = z.string().trim().min(6).max(320).parse(b.note);
     const name = z.string().trim().min(2).max(100).parse(b.name);
@@ -267,6 +305,10 @@ async function handle(b: any) {
       check(published, "Resumo indisponível.");
     } else
       await q(sql`update radar_drafts set dismissed=true where id=${draft}`);
+    return {};
+  }
+  if (action === "reopenRequest") {
+    await q(sql`update contact_requests set resolved_at=null where id=${id.parse(b.id)} and subject=${sponsorSubject} and details is not null`);
     return {};
   }
   if (action === "resolveRequest") {
@@ -337,7 +379,7 @@ async function handle(b: any) {
         .replace(/\s+/g, " ")
         .trim();
       await q(
-        sql`update radar_events set info=case when ${h}='' and info ? 'highlight' then (info-'highlight'-'highlightAi')||'{"noHighlight":true}'::jsonb when ${h}='' then info when info->>'highlight' is distinct from ${h} then (info-'noHighlight')||jsonb_build_object('highlight',${h}::text,'highlightAi',false) else info end where id=${saved.id}`,
+        sql`update radar_events set info=case when ${h}='' and info ? 'highlight' then (info-'highlight'-'highlightAi'-'highlightType')||'{"noHighlight":true}'::jsonb when ${h}='' then info when info->>'highlight' is distinct from ${h} then (info-'noHighlight'-'highlightType')||jsonb_build_object('highlight',${h}::text,'highlightAi',false) else info end where id=${saved.id}`,
       );
     }
     if (draft)
@@ -349,22 +391,8 @@ async function handle(b: any) {
   } else if (action === "quoteRequest") {
     return quoteRequest(id.parse(b.id));
   } else if (action === "highlights") {
-    // Suggests the diferencial for up to 12 upcoming races that have none yet.
-    const rows = await q(
-      sql`select id,title,place,organizer,details,info-'reports'-'summary'-'prior'-'profile' as info from radar_events
-      where kind='Prova' and starts>=${day}::date and coalesce(info->>'highlight','')=''
-      and not coalesce((info->>'noHighlight')::boolean,false) and not coalesce((info->>'unconfirmed')::boolean,false)
-      order by starts limit 12`,
-    );
-    let found = 0;
-    for (const r of rows) {
-      const h = await suggestHighlight(JSON.stringify(r));
-      if (h) found++;
-      await q(
-        sql`update radar_events set info=info||${JSON.stringify(h ? { highlight: h, highlightAi: true } : { noHighlight: true })}::jsonb where id=${r.id}`,
-      );
-    }
-    return { checked: rows.length, found };
+    await quota("highlights", 12);
+    return enrichRaces(q,day,z.array(editorial).max(12).parse(b.notes ?? []));
   } else if (action === "partner") {
     const pid = b.id ? id.parse(b.id) : null;
     const logo = b.image

@@ -1,0 +1,94 @@
+.desk .founderBox,
+.desk .founderAlert {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin: 14px 0 24px;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.desk .founderAlert,
+.desk .founderBox :is(summary, a, strong, [role="status"]) {
+  color: var(--lime);
+}
+.desk .founderBox [role="alert"] {
+  color: #ff998c;
+}
+.desk .founderBox details {
+  border-block: 1px solid var(--bd);
+  margin: 20px 0;
+}
+.desk .founderBox form {
+  padding-bottom: 18px;
+}
+.desk .founderPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 16px 0;
+}
+.desk .founderPair > div {
+  background: #090909;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 18px;
+}
+.desk .founderBox label {
+  margin: 14px 0;
+}
+.desk .founderBox .founderPair label {
+  margin: 0;
+}
+.desk .founderBox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+@media (max-width: 720px) {
+  .desk .founderPair {
+    grid-template-columns: 1fr;
+  }
+}
+.desk .founderBox label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+.desk .founderBox :is(select, textarea, input:not([type="checkbox"])) {
+  display: block;
+  width: 100%;
+  background: #101011;
+  color: var(--ink);
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  padding: 12px 14px;
+  margin-top: 7px;
+  font: inherit;
+}
+.desk .founderBox > label > select {
+  max-width: 550px;
+}
+.desk .founderBox progress {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  height: 9px;
+  accent-color: var(--lime);
+}
+.desk .founderBox summary {
+  font-size: 16px;
+}
+.desk .founderBox h3 {
+  font-size: 22px;
+  margin: 20px 0 4px;
+}
+.desk .founderBox .row input[type="checkbox"] {
+  margin-right: 6px;
+}
+.desk .founderBox .quantity input[type="number"] {
+  width: 96px;
+}
+.inboxTabs {display:flex;flex-wrap:wrap;gap:10px}
+.desk .deskContent .inboxTabs button {padding:12px 18px;border-radius:10px;border:1px solid var(--bd)}
+.desk .deskContent .inboxTabs button[aria-pressed=true] {background:var(--lime);color:#111}

@@ -1,3 +1,4 @@
+import Recommended from "./Recommended";
 import Loader from "./Loader";
 import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useState } from "react";
@@ -106,6 +107,7 @@ export function Events({
     [city, locate] = useState(""),
     [price, pick] = useState(""),
     [special, highlight] = useState(false),
+    [series, filterSeries] = useState(false),
     [term, search] = useState(""),
     [msg, say] = useState<string>();
   const now = useClock();
@@ -139,8 +141,11 @@ export function Events({
     if (id)
       getJSON<{ item: Race | null }>(EVENTS + "?scope=item&id=" + id)
         .then(({ item }) => {
-          history.replaceState(null, "", "/?organizadoras");
-          change("Organizadoras");
+          if(params.get("origem")==="embaixador") history.replaceState(null,"","/?agenda=1");
+          else {
+            history.replaceState(null, "", "/?organizadoras");
+            change("Organizadoras");
+          }
           if (live && item) open(item);
         })
         .catch(() => {});
@@ -178,7 +183,7 @@ export function Events({
       )
       .catch((e) => say(e.message));
   }
-  useEffect(() => show(PAGE), [period, city, price, term, special]);
+  useEffect(() => show(PAGE), [period, city, price, term, special, series]);
   useEffect(() => {
     if (period === "Histórico" && !past) loadPast();
   }, [period, past]);
@@ -203,12 +208,12 @@ export function Events({
           : status !== "Realizado" && status !== "Cancelado") &&
       (!city || e.city === city) &&
       normalize(
-        [e.title, e.city, e.place, e.organizer, e.sport].join(" "),
+        [e.title, e.city, e.place, e.organizer, e.sport, e.info?.highlight, e.info?.highlightType, e.info?.circuit?.name, e.info?.circuit?.stage].join(" "),
       ).includes(normalize(term.trim()))
     );
   });
   const results = inPeriod.filter(
-    (e) => priceMatch(price, e.price) && (!special || !!e.info?.highlight),
+    (e) => priceMatch(price, e.price) && (!special || !!e.info?.highlight) && (!series || !!e.info?.circuit),
   );
   if (period === "Histórico")
     results.sort((a, b) => b.starts.localeCompare(a.starts));
@@ -222,7 +227,7 @@ export function Events({
       <h1 className="intro">Eventos</h1>
       <div className="directories" role="group" aria-label="Explorar eventos">
         {["Eventos", "Organizadoras", "Equipes"].map((x) => (
-          <button key={x} aria-pressed={x === view} onClick={() => change(x)}>
+          <button key={x} aria-pressed={x === view} data-metric={x==="Organizadoras"?"orgs":x==="Equipes"?"teams":undefined} onClick={() => change(x)}>
             {x === "Eventos" ? "Agenda" : x}
           </button>
         ))}
@@ -261,7 +266,7 @@ export function Events({
             msg || (!matches.length && "Nenhuma organizadora encontrada.")
           )}
           {matches.map(([key, o]) => (
-            <a className="orgRow" key={key} href={orgLink(o.name)}>
+            <a data-metric="org" className="orgRow" key={key} href={orgLink(o.name)}>
               <span>{o.name}</span>
               <em>
                 {o.races} {o.races === 1 ? "prova" : "provas"}
@@ -283,14 +288,14 @@ export function Events({
               <Search />
               <input
                 type="search"
-                aria-label="Buscar eventos"
-                placeholder="Prova, treino, local ou grupo"
+                data-metric="search" aria-label="Buscar eventos"
+                placeholder="Prova, circuito, local ou grupo"
                 value={term}
                 onChange={(e) => search(e.target.value)}
               />
             </label>
             <select
-              aria-label="Cidade dos eventos"
+              data-metric="city" aria-label="Cidade dos eventos"
               value={city}
               onChange={(e) => locate(e.target.value)}
             >
@@ -300,7 +305,7 @@ export function Events({
               ))}
             </select>
             <select
-              aria-label="Preço"
+              data-metric="price" aria-label="Preço"
               value={price}
               onChange={(e) => pick(e.target.value)}
             >
@@ -320,14 +325,20 @@ export function Events({
             </select>
             <button
               type="button"
-              className="specialToggle"
+              data-metric="special" className="specialToggle"
               aria-pressed={special}
               onClick={() => highlight(!special)}
             >
               <Sparkles />
               Com diferencial
             </button>
+            <button type="button" className="specialToggle" aria-pressed={series}
+              onClick={() => filterSeries(!series)}>
+              Circuitos
+            </button>
           </div>
+          {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
+          {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
           {price && (
             <p className="fine">
               Mostrando só eventos com preço informado. Confirme o valor e as
@@ -339,7 +350,7 @@ export function Events({
               <button
                 aria-pressed={period === s}
                 key={s}
-                onClick={() => choose(s)}
+                data-metric={s==="Histórico"?"past":s==="Inscrições abertas"?"open":undefined} onClick={() => choose(s)}
               >
                 {s}
               </button>
@@ -358,7 +369,7 @@ export function Events({
                 return (
                   <button
                     key={e.id}
-                    className="raceCard"
+                    data-metric="race" className="raceCard"
                     onClick={() => open(e)}
                   >
                     <span className="raceDate">
@@ -380,8 +391,8 @@ export function Events({
                               : status}
                         </small>
                       </span>
-                      {(sponsored(e, now) || e.hot) && (
-                        <span className="badges">
+                      <span className="badges">
+                          <Recommended event={e}/>
                           {sponsored(e, now) && (
                             <small className="sponsoredBadge">
                               <Megaphone />
@@ -395,8 +406,8 @@ export function Events({
                             </small>
                           )}
                         </span>
-                      )}
                       <b>{e.title}</b>
+                        {e.info?.circuit && <span className="meta">Circuito · {e.info.circuit.stage || e.info.circuit.name}</span>}
                       {e.info?.highlight && (
                         <span className="highlight">
                           <Sparkles />
@@ -517,7 +528,7 @@ export function RaceDetails({
       )}
       {e.website && (
         <a
-          className="cta official"
+          data-metric="official" className="cta official"
           target="_blank"
           rel="noopener noreferrer"
           href={e.website}
@@ -531,7 +542,7 @@ export function RaceDetails({
       {e.organizer && (
         <p className="fine">
           Organização:{" "}
-          <a className="orgLink" href={orgLink(e.organizer)}>
+          <a data-metric="org" className="orgLink" href={orgLink(e.organizer)}>
             {e.organizer}
           </a>
         </p>
@@ -572,7 +583,7 @@ export function RaceDetails({
                 </button>
               ) : !own || own.status === "rejected" ? (
                 <details>
-                  <summary>Avaliar prova</summary>
+                  <summary data-metric="rate">Avaliar prova</summary>
                   <form
                     onSubmit={async (ev) => {
                       ev.preventDefault();

@@ -1,5 +1,5 @@
 import { Ticket } from "lucide-react";
-import { fmt, Slot, ticketsOf, ticketLabel } from "../lib/shared";
+import { fmt, Slot, placements, ticketLabel } from "../lib/shared";
 import { clockRJ } from "../lib/races";
 export function DrawInfo({
   slot: s,
@@ -9,8 +9,8 @@ export function DrawInfo({
   personal?: boolean;
 }) {
   const g = s.giveaway,
-    tickets = s.outcome ? ticketsOf(s.outcome) : [],
-    won = s.ticket != null && tickets.includes(s.ticket);
+    tickets = s.outcome ? placements(s.outcome, g) : [],
+    won = tickets.find((w) => w.ticket === s.ticket);
   const closed = s.outcome || (g?.deadline && clockRJ() >= g.deadline);
   if (!g && (!personal || s.ticket == null)) return null;
   return (
@@ -23,23 +23,31 @@ export function DrawInfo({
               ? "1 ganhador"
               : g.winnerCount + " ganhadores"}
           </b>
-          <strong>{g.prize}</strong>
-          {g.deadline && g.extraction && (
-            <>
-              <span>
-                Participe antes de {fmt(g.deadline, { dateStyle: "short" })} às{" "}
-                {g.deadline.slice(11)} (Brasília). Extração da Federal em{" "}
-                {fmt(g.extraction, { dateStyle: "short" })}.
-              </span>
-              <a href={g.rules} target="_blank" rel="noreferrer">
-                Regulamento · {g.certificate}
-              </a>
-              {s.federal && (
-                <a href={s.federal.source} target="_blank" rel="noreferrer">
-                  Concurso {s.federal.contest} · 1º prêmio {s.federal.number}
-                </a>
+          {g.prizes && g.prizes.length > 1 ? (
+            <div className="drawPrizes">
+              {g.prizes.map((prize, i) => (
+                <div key={i}>
+                  <b>{i + 1}º lugar</b> · {prize}
+                </div>
+              ))}
+              {g.prizes.length < (g.winnerCount ?? 1) && (
+                <div>Demais lugares · {g.prize}</div>
               )}
-            </>
+            </div>
+          ) : (
+            <strong>{g.prize}</strong>
+          )}
+          {g.prizes && (g.winnerCount ?? 1) > 1 && (
+            <span>
+              Apuração do último ao primeiro lugar. Se houver menos inscritos,
+              valem os primeiros lugares.
+            </span>
+          )}
+          {g.deadline && (
+            <span>
+              Encerramento em {fmt(g.deadline, { dateStyle: "short" })} às{" "}
+              {g.deadline.slice(11)} (Brasília).
+            </span>
           )}
         </>
       )}
@@ -57,11 +65,14 @@ export function DrawInfo({
       {personal && s.outcome && (
         <strong>
           {won
-            ? "Seu número foi sorteado! Confira o regulamento."
+            ? "Você ganhou o " + won.rank + "º lugar! " + won.prize
             : tickets.length === 1
               ? "Número sorteado"
               : "Números sorteados"}{" "}
-          · {tickets.map(ticketLabel).join(" · ")}
+          ·{" "}
+          {tickets
+            .map((w) => w.rank + "º · " + ticketLabel(w.ticket))
+            .join(" · ")}
         </strong>
       )}
       {personal && s.eligible && closed && !s.outcome && (

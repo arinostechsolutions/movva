@@ -1,0 +1,110 @@
+"use client";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { originGroup, screens, labels, type Metric } from "../lib/metrics";
+let queue: Metric[] = [];
+let timer: ReturnType<typeof setTimeout> | undefined;
+function flush() {
+  clearTimeout(timer);
+  if (!queue.length) return;
+  const events = queue.splice(0, 30);
+  void fetch("/api/movva", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "track", events }),
+    credentials: "omit",
+    keepalive: true,
+  }).catch(() => {});
+}
+function track(metric: Metric) {
+  if (
+    navigator.doNotTrack === "1" ||
+    (navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl
+  )
+    return;
+  queue.push(metric);
+  if (queue.length === 1) timer = setTimeout(flush, 900);
+  if (queue.length >= 30) flush();
+}
+export function useScreen(tab: number) {
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (screens[tab]) track(screens[tab]);
+    }, 150);
+    return () => clearTimeout(id);
+  }, [tab]);
+}
+let entered = false;
+export default function CountActions() {
+  const path = usePathname();
+  useEffect(() => {
+    if (!path || path.startsWith("/admin")) return;
+    const page = (
+      {
+        "/organizadora": "organizer",
+        "/parceiros": "partner",
+        "/patrocinar": "proposal",
+        "/contato": "contact",
+        "/desafio": "shared",
+      } as Record<string, Metric>
+    )[path];
+    const id = setTimeout(() => {
+      if (!entered) {
+        entered = true;
+        track(
+          originGroup(
+            new URLSearchParams(location.search).get("utm_source"),
+            document.referrer,
+            location.hostname,
+          ),
+        );
+        track(
+          matchMedia("(display-mode: standalone)").matches ||
+            (navigator as Navigator & { standalone?: boolean }).standalone
+            ? "standalone"
+            : /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
+                (navigator.maxTouchPoints > 1 &&
+                  navigator.platform === "MacIntel")
+              ? "mobile"
+              : "desktop",
+        );
+      }
+      if (page) track(page);
+    }, 160);
+    function observe(e: Event) {
+      const el =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>("[data-metric]")
+          : null;
+      if (!el || !e.isTrusted) return;
+      const key = el.dataset.metric as Metric;
+      if (!Object.hasOwn(labels, key)) return;
+      if (
+        el.matches("select,input")
+          ? e.type !== "change" || !(el as HTMLInputElement).value.trim()
+          : e.type !== "click"
+      )
+        return;
+      if (el.tagName === "SUMMARY" && el.parentElement?.hasAttribute("open"))
+        return;
+      track(key);
+    }
+    function hide() {
+      if (document.hidden) flush();
+    }
+    document.addEventListener("click", observe, true);
+    document.addEventListener("change", observe, true);
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("click", observe, true);
+      document.removeEventListener("change", observe, true);
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [path]);
+  return null;
+}

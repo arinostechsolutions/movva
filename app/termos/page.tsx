@@ -89,7 +89,7 @@ export default function Terms() {
         Use dados próprios e proteja sua senha. Participar de um desafio é um
         compromisso pessoal. Quando a campanha oferece cupom, ele é liberado na
         adesão. A MOVVA não pede comprovante de treino nem mede desempenho ou
-        localização. O cupom vale até o último dia do mês da campanha, no
+        localização. O cupom vale até o último dia da campanha, no
         horário de Brasília, e pode ser usado uma vez.
       </p>
       <p>
@@ -100,13 +100,12 @@ export default function Terms() {
         benefício enquanto o desafio estiver aberto.
       </p>
       <p>
-        O parceiro promotor é responsável pela autorização, pelo regulamento e
-        pela entrega do prêmio. A MOVVA registra os números e calcula o
-        resultado conforme a regra exibida. A apuração usa o primeiro prêmio da
-        Loteria Federal como ponto de partida. A seleção começa nesse número se
-        elegível e segue em ordem crescente, retornando ao início da série após
-        99999, até atingir a quantidade anunciada ou esgotar as inscrições
-        elegíveis. Cada conta pode ganhar uma única vez por campanha.
+        O parceiro cuida das condições da campanha e da entrega dos prêmios.
+        Após o encerramento, a MOVVA sorteia os números elegíveis ao acaso,
+        sem repetição. Cada conta pode ganhar uma vez por campanha. Nas campanhas
+        com prêmios por colocação, o primeiro número selecionado recebe o último
+        lugar e o último número recebe o primeiro lugar. Se houver menos inscritos
+        elegíveis do que prêmios, as primeiras colocações são preenchidas.
       </p>
       <p>
         Estabelecimentos com acesso autorizado podem publicar informações

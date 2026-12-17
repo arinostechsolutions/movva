@@ -1,0 +1,90 @@
+.radarPitch {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  overflow: hidden;
+  padding: 22px 26px;
+  margin: 18px 0;
+  border-radius: 18px;
+  background: var(--lime);
+  color: #101108 !important;
+  text-decoration: none !important;
+  transition: background 0.25s ease;
+}
+.radarPitch:before {
+  content: "";
+  position: absolute;
+  inset: -150px -55px -170px auto;
+  width: 54%;
+  z-index: -1;
+  transform: skew(-25deg);
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 16px,
+    #12140024 17px 18px
+  );
+}
+.radarPitch strong {
+  display: block;
+  font:
+    400 italic clamp(27px, 3.5vw, 40px)/1.1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+}
+.radarPitch span {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 5px;
+}
+.radarPitch b {
+ flex-shrink:0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #101108;
+  color: white;
+  border-radius: 40px;
+  padding: 13px 20px;
+  white-space: nowrap;
+}
+.radarPitch svg {
+ width:21px;height:21px;flex:none;
+  transition: transform 0.24s ease;
+}
+.radarPitch:hover {
+  background: #ebff58;
+}
+.radarPitch:hover svg {
+  transform: translate(2px, -2px);
+}
+@media (max-width: 700px) {
+  .radarPitch {
+    padding: 17px 16px;
+    gap: 8px;
+    border-radius: 14px;
+    margin: 14px 0;
+  }
+  .radarPitch strong {
+    font-size: clamp(20px, 6.1vw, 30px);
+  }
+  .radarPitch span {
+    font-size: 12px;
+    line-height: 1.4;
+    max-width: 250px;
+  }
+  .radarPitch b {
+ flex-shrink:0;
+    font-size: 0;
+    gap: 0;
+    padding: 9px;
+  }
+  .radarPitch:before {
+    right: -46px;
+    width: 47%;
+    opacity: 0.6;
+  }
+}

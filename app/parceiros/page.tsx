@@ -1,7 +1,9 @@
 "use client";
+import FounderBadge from "../FounderBadge";
 import { MonthField } from "../Calendar";
 import Loader from "../Loader";
-import { DrawFields, DrawPanel } from "./DrawPanel";
+import Composer from "./Composer";
+import { DrawPanel } from "./DrawPanel";
 import { useEffect, useState, FormEvent } from "react";
 import { api, upload, Merchant, fmt } from "../../lib/shared";
 import { LegalLinks } from "../LegalLinks";
@@ -12,6 +14,7 @@ export default function Portal() {
     [busy, wait] = useState(false),
     [msg, say] = useState(""),
     [month, pick] = useState("");
+  const [editing, edit] = useState("");
   const load = async () => set(await api("merchant"));
   const [starting, setStarting] = useState(true);
   useEffect(() => {
@@ -32,21 +35,29 @@ export default function Portal() {
         const image = file?.size ? await upload(file, true, true) : undefined;
         await api(action, {
           ...Object.fromEntries(fields),
-          ...(action === "merchantSlot"
-            ? { couponEnabled: fields.has("couponEnabled") }
+          ...(action === "merchantSlot" || action === "merchantEdit"
+            ? {
+                couponEnabled: fields.has("couponEnabled"),
+                prizes: fields.getAll("prize"),
+                prize: fields.get("prize"),
+                repeatPrize: fields.has("repeatPrize"),
+              }
             : {}),
           image,
           ...extra,
         });
-        if (file) form.reset();
+        if (action === "merchantEdit" || action === "merchantLogout") edit("");
+        if (file && action === "merchantProfile") form.reset();
         if (action === "merchantLogout") pick("");
         await load();
         say(
-          action === "merchantSlot"
-            ? "Pedido enviado para análise. A vaga depende da aprovação da MOVVA."
-            : action === "merchantProfile"
-              ? "Perfil atualizado."
-              : "",
+          action === "merchantEdit"
+            ? "Desafio atualizado. As participações foram mantidas."
+            : action === "merchantSlot"
+              ? "Desafio enviado para análise da MOVVA."
+              : action === "merchantProfile"
+                ? "Perfil atualizado."
+                : "",
         );
       } catch (err: any) {
         say(err.message);
@@ -59,7 +70,17 @@ export default function Portal() {
   const p = data?.partner;
   const start = data?.day.slice(0, 7) || "";
   const selected = month || start;
-  const slot = data?.slots.find((s) => s.month.slice(0, 7) === selected);
+  const free = !!p?.founder && !p.paidFrom;
+  const slot = free
+    ? data?.slots.find((s) => s.trial)
+    : (data?.slots.find((s) => s.month.slice(0, 7) === selected) ??
+      data?.slots.find(
+        (s) =>
+          s.begin &&
+          s.finish &&
+          s.begin.slice(0, 7) <= selected &&
+          s.finish.slice(0, 7) >= selected,
+      ));
   const fee =
     slot && ["approved", "paused"].includes(slot.status) ? slot.fee : p?.fee;
   const allowed =
@@ -85,16 +106,15 @@ export default function Portal() {
         <div className="portalIntro">
           <h1>Leve sua marca para a orla</h1>
           <p>
-            Ofereça cupom, sorteio ou os dois. A equipe MOVVA dá nome ao desafio
-            e destaca sua marca como patrocinadora.
+            Crie um desafio com a sua marca, escolha o nome e ofereça cupons ou
+            sorteios. A MOVVA revisa antes de publicar.
           </p>
-          <a href="/contato" className="cta">
+          <a href="/patrocinar" data-metric="sponsor" className="cta">
             Solicitar parceria <ArrowUpRight />
           </a>
           <p>
-            Escolha “Quero patrocinar um desafio” e informe o estabelecimento, a
-            cidade e a categoria. A equipe combina a cota e libera uma chave de
-            acesso.
+            Informe o estabelecimento, a cidade e a categoria. A equipe combina
+            a cota e libera uma chave de acesso.
           </p>
           <form className="panel" onSubmit={submit("merchantLogin")}>
             <h2>Já sou parceiro</h2>
@@ -115,6 +135,7 @@ export default function Portal() {
       ) : (
         <>
           <h1>{p.name}</h1>
+          {p.founder && <FounderBadge />}
           <p>
             {p.category} · {p.active ? "Parceiro ativo" : "Parceria inativa"}
           </p>
@@ -128,7 +149,7 @@ export default function Portal() {
                 <img className="merchantLogo" src={p.logo} alt="Logo atual" />
               )}
               <label>
-                Logo de perfil
+                Logo de perfil · 600 × 600 px · até 8 MB
                 <input
                   type="file"
                   name="file"
@@ -154,31 +175,39 @@ export default function Portal() {
           </details>
           <section className="panel">
             <h2 className="row">
-              <CalendarDays /> Vaga de desafio
+              <CalendarDays /> {!slot ? "Crie seu desafio" : "Seu desafio"}
             </h2>
             <p>
-              Uma campanha por mês para sua categoria. Solicitar a vaga não gera
-              cobrança. A contratação é feita fora da plataforma.
+              {free
+                ? slot?.finish
+                  ? "Parceiros Fundadores · 30 dias grátis, sem renovação automática."
+                  : "Parceiros Fundadores · Você cria o desafio e a MOVVA revisa. Seus 30 dias grátis começam na aprovação."
+                : "Uma campanha por mês para sua categoria. A MOVVA revisa antes da publicação."}
             </p>
-            <b>
-              {fee == null
-                ? "Valor a combinar"
-                : "Cota mensal · " +
-                  (fee / 100).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-            </b>
-            <MonthField
-              label="Mês da campanha"
-              value={selected}
-              min={start}
-              marked={data.slots.map((s) => s.month.slice(0, 7))}
-              onChange={(v) => {
-                say("");
-                pick(v);
-              }}
-            />
+            {!free && (
+              <>
+                <b>
+                  {fee == null
+                    ? "Valor a combinar"
+                    : "Cota mensal · " +
+                      (fee / 100).toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                </b>
+                <MonthField
+                  label="Mês da campanha"
+                  value={selected}
+                  min={start}
+                  marked={data.slots.map((s) => s.month.slice(0, 7))}
+                  onChange={(v) => {
+                    say("");
+                    edit("");
+                    pick(v);
+                  }}
+                />
+              </>
+            )}
             {slot && (
               <>
                 <h3>
@@ -186,7 +215,7 @@ export default function Portal() {
                     {
                       pending: "Aguardando aprovação",
                       rejected: "Ajustes solicitados",
-                      approved: "Vaga confirmada",
+                      approved: "Desafio aprovado",
                       paused: "Adesões pausadas",
                     }[slot.status]
                   }
@@ -198,7 +227,14 @@ export default function Portal() {
                     alt="Banner da campanha"
                   />
                 )}
-                <b>{slot.title || "Nome a definir pela MOVVA"}</b>
+                {slot.begin && slot.finish && (
+                  <p>
+                    {slot.trial ? "Período gratuito" : "Campanha"} ·{" "}
+                    {slot.begin.split("-").reverse().join("/")} a{" "}
+                    {slot.finish.split("-").reverse().join("/")}
+                  </p>
+                )}
+                <b>{slot.title || "Nome a definir"}</b>
                 <p>{slot.proposal}</p>
                 {slot.benefit && <p>Cupom · {slot.benefit}</p>}
                 <div className="metrics">
@@ -213,56 +249,80 @@ export default function Portal() {
                     </div>
                   ))}
                 </div>
-                {!allowed && <DrawPanel key={slot.id} slot={slot} />}
+                {p.active &&
+                  slot.status === "approved" &&
+                  (slot.begin && slot.finish
+                    ? slot.begin <= data.day && slot.finish >= data.day
+                    : slot.month.slice(0, 7) === start) &&
+                  (editing === slot.id ? (
+                    <form
+                      key={slot.id + slot.revision}
+                      onSubmit={submit("merchantEdit", {
+                        id: slot.id,
+                        revision: slot.revision,
+                      })}
+                    >
+                      <h3>Editar desafio</h3>
+                      <Composer partner={p} slot={slot} />
+                      <p>
+                        As alterações entram no ar imediatamente. O desafio
+                        continua ativo.
+                      </p>
+                      <button disabled={busy} className="cta">
+                        Salvar alterações
+                      </button>
+                      <button
+                        disabled={busy}
+                        type="button"
+                        onClick={() => edit("")}
+                      >
+                        Cancelar
+                      </button>
+                    </form>
+                  ) : (
+                    <button
+                      className="cta"
+                      onClick={() => {
+                        say("");
+                        edit(slot.id);
+                      }}
+                    >
+                      Editar desafio
+                    </button>
+                  ))}
+                {!allowed && editing !== slot.id && (
+                  <DrawPanel key={slot.id + slot.revision} slot={slot} />
+                )}
               </>
             )}
-            {allowed && p.active && selected >= start && (
-              <form
-                key={selected + (slot?.id || "")}
-                onSubmit={submit("merchantSlot", { month: selected })}
-              >
-                <p>
-                  A MOVVA define o nome do desafio. Sua marca aparece como
-                  “Patrocinado por {p.name}”.
-                </p>
-                <label>
-                  Convite para participar
-                  <textarea
-                    name="proposal"
-                    required
-                    minLength={8}
-                    maxLength={300}
-                    rows={3}
-                    defaultValue={slot?.proposal}
-                    placeholder="Convide um amigo para caminhar na orla."
-                  />
-                </label>
-                <DrawFields slot={slot} benefit={p.benefit} />
-                <label>
-                  Banner da campanha · imagem horizontal até 8 MB
-                  <input
-                    name="file"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                  />
-                </label>
-                <p>
-                  Quando oferecido, o cupom é liberado ao entrar no desafio e
-                  vale até o fim do mês. Envie somente artes que você possa
-                  publicar.
-                </p>
-                <button disabled={busy} className="cta">
-                  {slot ? "Atualizar solicitação" : "Solicitar vaga"}
-                </button>
-              </form>
-            )}
+            {allowed &&
+              p.active &&
+              (free ||
+                !p.founder ||
+                (p.paidFrom && selected + "-01" >= p.paidFrom)) &&
+              selected >= start && (
+                <form
+                  key={selected + (slot?.id || "") + (slot?.revision || "")}
+                  onSubmit={submit("merchantSlot", { month: selected })}
+                >
+                  <Composer partner={p} slot={slot} />
+                  <p>
+                    O cupom é liberado na adesão e vale até o último dia da
+                    campanha. Envie apenas imagens que você possa publicar.
+                  </p>
+                  <button disabled={busy} className="cta">
+                    {slot ? "Atualizar desafio" : "Enviar para aprovação"}
+                  </button>
+                </form>
+              )}
           </section>
-          <h2>Minhas campanhas</h2>
+          {data.slots.length > 0 && <h2>Minhas campanhas</h2>}
           {data.slots.map((s) => (
             <button
               className="history"
               key={s.id}
               onClick={() => {
+                edit("");
                 pick(s.month.slice(0, 7));
                 say("");
                 window.scrollTo(0, 0);

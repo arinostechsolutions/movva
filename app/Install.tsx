@@ -62,7 +62,7 @@ export function useInstall() {
     close: () => toggle(false),
     banner: available && !compact && (
       <div className="installStrip">
-        <button onClick={show} aria-haspopup="dialog">
+        <button data-metric="install" onClick={show} aria-haspopup="dialog">
           <img src="/192.png?v=5" alt="" width="40" height="40" />
           <span>
             Instalar a MOVVA<span>Abra direto pela tela inicial</span>
@@ -81,7 +81,7 @@ export function useInstall() {
       </div>
     ),
     link: available && (
-      <button className="installLink" aria-haspopup="dialog" onClick={show}>
+      <button className="installLink" aria-haspopup="dialog" data-metric="install" onClick={show}>
         <ArrowDownToLine /> Instalar a MOVVA
       </button>
     ),

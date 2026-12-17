@@ -79,7 +79,7 @@ export default function Feedback({
             <p className="takeaway">{note}</p>
           )}
           <details>
-            <summary>Ver resumo e fontes</summary>
+            <summary data-metric="feedback">Ver resumo e fontes</summary>
             <p>{note}</p>
             <p>
               Síntese de relatos reunidos em 15/12/2026. Vários pontos podem vir

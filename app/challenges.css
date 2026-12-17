@@ -72,7 +72,6 @@
   font-size: 14px;
   margin: 9px 0 14px;
 }
-.brandLine,
 .counter,
 .joined > span,
 .sponsorLink,
@@ -80,20 +79,6 @@
   display: flex;
   align-items: center;
   gap: 9px;
-}
-.brandLine img,
-.brandLine > span {
-  object-fit: contain;
-  width: 43px;
-  height: 43px;
-  border-radius: 12px;
-}
-.brandLine > span {
-  background: var(--raised);
-  display: grid;
-  place-items: center;
-  font-size: 21px;
-  font-weight: 850;
 }
 .brandLine b {
   font-size: 15px;
@@ -457,4 +442,106 @@
 .sharedChallenge .counter {
   text-align: center;
   text-decoration: none;
+}
+
+.drawPrizes {display:grid;gap:7px;max-height:290px;overflow:auto;overflow-wrap:anywhere}
+.drawPrizes b {color:var(--lime)}
+.drawWinner .winnerList>div {display:grid;gap:4px;overflow-wrap:anywhere}
+.drawWinner .winnerList>div:last-child b {color:var(--lime)}
+.drawWinner .winnerList>div:not(:last-child) strong {font-size:24px;color:var(--muted)}
+
+.campaign.sponsored {
+  container-type: inline-size;
+  align-self: start;
+}
+.campaign.sponsored .inner h2 {
+  font-size: clamp(27px, 8cqi, 34px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.campaignHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.campaignHeader img {
+  width: clamp(99px, 33cqi, 129px);
+  margin: 0 !important;
+  flex: none;
+}
+.sponsored .campaignBadges {
+  gap: 5px;
+}
+.sponsored .campaignBadges span {
+  padding: 6px 9px;
+  font-size: 11px;
+}
+@container (max-width: 340px) {
+  .sponsored .campaignBadges span {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+  .sponsored .campaignBadges svg {
+    display: none;
+  }
+}
+.sponsored .brandLine {
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.sponsored .brandLine b {
+  font-size: inherit;
+}
+.campaignBenefits {
+  margin: 8px 0 12px;
+  background: var(--raised);
+  border-radius: 15px;
+}
+.campaignBenefits > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.campaignBenefits > button svg:first-child {
+  color: var(--lime);
+}
+.campaignBenefits > button svg:last-child {
+  margin-left: auto;
+  transition: transform .28s ease;
+}
+.campaignBenefits > button[aria-expanded=true] svg:last-child {
+  transform: rotate(180deg);
+}
+.benefitBody {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows .3s ease, opacity .24s ease;
+}
+.benefitBody[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.benefitBody > div {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 10px;
+}
+.benefitBody > div > :last-child {
+  margin-bottom: 10px;
+}
+.benefitBody p {
+  padding-inline: 5px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .benefitBody, .campaignBenefits > button svg:last-child {
+    transition: none;
+  }
 }

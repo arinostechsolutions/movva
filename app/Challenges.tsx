@@ -1,3 +1,4 @@
+import FounderBadge from "./FounderBadge";
 import { goals } from "../lib/goals";
 import Loader from "./Loader";
 import { useEffect, useState } from "react";
@@ -9,12 +10,34 @@ import {
   Gift,
   Check,
   ChevronRight,
+  ChevronDown,
   Store,
   MapPin,
 } from "lucide-react";
 import { api, Data, fmt, Slot } from "../lib/shared";
 
 import { DrawInfo } from "./DrawInfo";
+function Benefits({id, entered, children}: {
+  id: string;
+  entered: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, toggle] = useState(entered);
+  return (
+    <div className="campaignBenefits">
+      <button type="button" aria-expanded={open} aria-controls={"benefits-" + id}
+        onClick={() => toggle(!open)}>
+        <Gift size={18} />
+        {entered ? "Meus benefícios" : open ? "Ocultar benefícios" : "Ver benefícios"}
+        <ChevronDown size={18} />
+      </button>
+      <div className="benefitBody" id={"benefits-" + id} inert={!open}>
+        <div>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 type Props = {
   club: boolean;
   data: Data;
@@ -93,7 +116,9 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
       <p>
         {club
           ? "Seus desafios e conquistas."
-          : "No seu ritmo, sem prazo. Registre um dia por desafio sempre que treinar."}
+          : list.length
+            ? "Confira os desafios dos parceiros e escolha sua próxima meta."
+            : "No seu ritmo, sem prazo. Registre um dia por desafio sempre que treinar."}
       </p>
       {message && <p role="alert">{message}</p>}
       {club && !list.length && !mine.length && (
@@ -110,6 +135,144 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
         </div>
       )}
       <div className="campaignGrid">
+        {list.map((s, i) => {
+          const partner = data.partners.find((p) => p.id === s.sponsor);
+          if (!partner) return null;
+          const entered = !!s.code || s.ticket != null;
+          const closed =
+            !s.benefit &&
+            (!!s.outcome ||
+              (!!s.giveaway?.deadline && clockRJ() >= s.giveaway.deadline));
+          return (
+            <article className="campaign sponsored" key={s.id} id={"desafio-" + s.id}>
+              {!club && (
+                <div className={"cover cover" + (i % 4)}>
+                  {s.banner ? (
+                    <img src={s.banner} alt={"Banner de " + partner.name} />
+                  ) : (
+                    <div
+                      className={
+                        "art " +
+                        (/pedal|cicl/i.test(s.title)
+                          ? "pedal"
+                          : /pausa/i.test(s.title)
+                            ? "passos"
+                            : i % 3 === 0
+                              ? "orla"
+                              : "grupo")
+                      }
+                    />
+                  )}
+                </div>
+              )}
+              <div className="inner">
+                <div className="campaignHeader">
+                  <div className="campaignBadges">
+                    {s.giveaway && (
+                      <span>
+                        <Trophy size={15} />
+                        Sorteio
+                      </span>
+                    )}
+                    {s.benefit && (
+                      <span>
+                        <Ticket size={15} />
+                        Cupom
+                      </span>
+                    )}
+                  </div>
+                  {partner.founder && <FounderBadge />}
+                </div>
+                <h2>{s.title}</h2>
+                <div className="brandLine">
+                  Patrocinado por <b>{partner.name}</b>
+                </div>
+                {!club && <p>{s.proposal}</p>}
+                <Benefits id={s.id} key={String(entered)} entered={entered}>
+                  {s.benefit && (
+                    <div className="voucher">
+                      <div className="row">
+                        <b>{s.benefit}</b>
+                      </div>
+                      {s.extras?.founder && <p><b>Membro Fundador</b> · {s.extras.founder}</p>}
+                      {s.extras?.ambassador && <p><b>Embaixador</b> · {s.extras.ambassador}</p>}
+                      <span>Válido até {fmt(s.finish || until, { dateStyle: "short" })}</span>
+                      {s.code && (
+                        <div aria-live="polite" className="ticketCode">
+                          {s.used ? (
+                            <b>
+                              <Check /> Resgate registrado
+                            </b>
+                          ) : (
+                            <>
+                              <span>{data.name}, seu cupom está liberado</span>
+                              <strong>{s.code}</strong>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <DrawInfo slot={s} personal />
+                  {partner.address && (
+                    <p className="row">
+                      <MapPin />
+                      {partner.address}
+                    </p>
+                  )}
+                  {partner.bio && <p>{partner.bio}</p>}
+                </Benefits>
+                {!entered && !closed && (
+                  <small>
+                    Ao participar, você compartilha seu apelido e número de inscrição com o parceiro.
+                  </small>
+                )}
+                {!entered ? (
+                  closed ? (
+                    <b>Inscrições encerradas</b>
+                  ) : (
+                    <button
+                      className="cta"
+                      disabled={!!busy}
+                      data-metric="campaign" onClick={() => act(s, "participate")}
+                    >
+                      {busy === s.id ? (
+                        <Loader
+                          size="inline"
+                          label="Confirmando participação"
+                        />
+                      ) : data.name ? (
+                        "Participar"
+                      ) : (
+                        "Entrar e participar"
+                      )}
+                      <ChevronRight />
+                    </button>
+                  )
+                ) : !club ? (
+                  <div className="spread joined">
+                    <span>
+                      <Check /> Participando
+                    </span>
+                    <button onClick={() => go(2)}>Ver no Clube</button>
+                  </div>
+                ) : (
+                  s.code &&
+                  !s.used && (
+                    <button
+                      disabled={!!busy}
+                      className="cta"
+                      data-metric="redeem" onClick={() => act(s, "use")}
+                    >
+                      Registrar uso
+                    </button>
+                  )
+                )}
+                {!club && <ShareChallenge id={s.id} title={s.title} />}
+              </div>
+            </article>
+          );
+        })}
         {(club ? mine : goals).map((g) => {
           const row = data.personal?.find((p) => p.slug === g.id);
           const count = row?.count ?? 0,
@@ -167,7 +330,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                         <button
                           className="cta"
                           disabled={!!busy}
-                          onClick={() => record(g.id, "markGoal")}
+                          data-metric="mark" onClick={() => record(g.id, "markGoal")}
                         >
                           <Check />
                           Registrar hoje
@@ -179,154 +342,13 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                   <button
                     className="cta"
                     disabled={!!busy}
-                    onClick={() => record(g.id, "joinGoal")}
+                    data-metric="join" onClick={() => record(g.id, "joinGoal")}
                   >
                     {data.name ? "Participar" : "Entrar e participar"}
                     <ChevronRight />
                   </button>
                 )}
                 {!club && <ShareChallenge id={g.id} title={g.title} />}
-              </div>
-            </article>
-          );
-        })}
-        {list.map((s, i) => {
-          const partner = data.partners.find((p) => p.id === s.sponsor);
-          if (!partner) return null;
-          const entered = !!s.code || s.ticket != null;
-          const closed =
-            !s.benefit &&
-            (!!s.outcome ||
-              (!!s.giveaway?.deadline && clockRJ() >= s.giveaway.deadline));
-          return (
-            <article className="campaign" key={s.id} id={"desafio-" + s.id}>
-              {!club && (
-                <div className={"cover cover" + (i % 4)}>
-                  {s.banner ? (
-                    <img src={s.banner} alt={"Banner de " + partner.name} />
-                  ) : (
-                    <div
-                      className={
-                        "art " +
-                        (/pedal|cicl/i.test(s.title)
-                          ? "pedal"
-                          : /pausa/i.test(s.title)
-                            ? "passos"
-                            : i % 3 === 0
-                              ? "orla"
-                              : "grupo")
-                      }
-                    />
-                  )}
-                </div>
-              )}
-              <div className="inner">
-                <div className="campaignBadges">
-                  {s.giveaway && (
-                    <span>
-                      <Trophy size={15} />
-                      Sorteio
-                    </span>
-                  )}
-                  {s.benefit && (
-                    <span>
-                      <Ticket size={15} />
-                      Cupom
-                    </span>
-                  )}
-                </div>
-                <h2>{s.title}</h2>
-                <div className="brandLine">
-                  {partner.logo ? (
-                    <img src={partner.logo} alt="" />
-                  ) : (
-                    <span>{partner.name[0]}</span>
-                  )}
-                  <div>
-                    Patrocinado por <b>{partner.name}</b>
-                    <div>{partner.category}</div>
-                  </div>
-                </div>
-                {!club && <p>{s.proposal}</p>}
-                {s.benefit && (
-                  <div className="voucher">
-                    <div className="row">
-                      <Gift />
-                      <b>{s.benefit}</b>
-                    </div>
-                    <span>Válido até {fmt(until, { dateStyle: "short" })}</span>
-                    {s.code && (
-                      <div aria-live="polite" className="ticketCode">
-                        {s.used ? (
-                          <b>
-                            <Check /> Resgate registrado
-                          </b>
-                        ) : (
-                          <>
-                            <span>{data.name}, seu cupom está liberado</span>
-                            <strong>{s.code}</strong>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-                <DrawInfo slot={s} personal />
-                {!entered && !closed && (
-                  <small>
-                    Ao participar, você compartilha seu apelido e número de
-                    inscrição com {partner.name}.
-                  </small>
-                )}
-                {partner.address && (
-                  <p className="row">
-                    <MapPin />
-                    {partner.address}
-                  </p>
-                )}
-                {partner.bio && <p>{partner.bio}</p>}
-                {!entered ? (
-                  closed ? (
-                    <b>Inscrições encerradas</b>
-                  ) : (
-                    <button
-                      className="cta"
-                      disabled={!!busy}
-                      onClick={() => act(s, "participate")}
-                    >
-                      {busy === s.id ? (
-                        <Loader
-                          size="inline"
-                          label="Confirmando participação"
-                        />
-                      ) : data.name ? (
-                        "Participar"
-                      ) : (
-                        "Entrar e participar"
-                      )}
-                      <ChevronRight />
-                    </button>
-                  )
-                ) : !club ? (
-                  <div className="spread joined">
-                    <span>
-                      <Check /> Participando
-                    </span>
-                    <button onClick={() => go(2)}>Ver no Clube</button>
-                  </div>
-                ) : (
-                  s.code &&
-                  !s.used && (
-                    <button
-                      disabled={!!busy}
-                      className="cta"
-                      onClick={() => act(s, "use")}
-                    >
-                      Registrar uso
-                    </button>
-                  )
-                )}
-                {!club && <ShareChallenge id={s.id} title={s.title} />}
               </div>
             </article>
           );
@@ -345,7 +367,8 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
           ))}
         </>
       )}
-      <a className="sponsorLink" href="/parceiros">
+      {club && <a className="sponsorLink" href="/embaixadores">Embaixadores MOVVA <ChevronRight /></a>}
+      <a data-metric="sponsor" className="sponsorLink" href="/patrocinar">
         <Store />
         Quero patrocinar um desafio
         <ChevronRight />

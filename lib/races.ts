@@ -15,6 +15,9 @@ export type RaceFields = {
     highlight?: string;
     /** true quando o diferencial foi sugerido pela IA e não editado no painel. */
     highlightAi?: boolean;
+    highlightType?: string;
+    circuit?: { name: string; stage?: string; context?: string };
+    insightSource?: string;
     /** IA não achou diferencial ou o painel removeu: não sugerir de novo. */
     noHighlight?: boolean;
     /** Destaque patrocinado até esta data (YYYY-MM-DD), inclusive. */
@@ -56,6 +59,7 @@ export type RaceFields = {
 };
 export type Race = EventItem & {
   /** Among the most viewed upcoming events in the last 7 days. */
+  recommended?: boolean;
   hot?: boolean;
   topics?: { type: string; topic: string }[] | null;
   score: number | null;

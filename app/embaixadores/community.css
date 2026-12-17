@@ -1,0 +1,203 @@
+.amb {
+  max-width: 1060px;
+  padding-bottom: 90px;
+  overflow-wrap: anywhere;
+}
+.amb .ambNav,
+.ambPair,
+.ambLinks,
+.amb a,
+.ambCard strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.amb .ambNav,
+.ambPair {
+  justify-content: space-between;
+}
+.amb .ambNav {
+  padding: 24px 0;
+}
+.amb a:not(.cta) {
+  color: var(--lime);
+  font-weight: 800;
+}
+.amb .ambHero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 26px;
+  background:
+    linear-gradient(90deg, #080a08e8, #08090833),
+    url(/orla.webp) center 35% / cover;
+  padding: clamp(22px, 5vw, 58px);
+  margin: 8px 0 28px;
+}
+.amb .ambHero h1 {
+  font-size: clamp(39px, 7vw, 82px);
+  line-height: 1.06;
+  margin: 25px 0 12px;
+}
+.ambHero em,
+.ambCard strong,
+.ambNumbers b {
+  color: var(--lime);
+}
+.amb .ambHero p {
+  max-width: 410px;
+  color: white;
+  margin: 0;
+}
+.amb h2 {
+  margin: 22px 0 14px;
+  font-size: clamp(29px, 4vw, 42px);
+  line-height: 1.1;
+}
+.amb h3 {
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+.ambLayout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin: 16px 0;
+}
+.ambCard,
+.ambBox {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.ambBox,
+.ambContent {
+  padding: clamp(16px, 3vw, 28px);
+}
+.ambCard + .ambBox {
+  margin-top: 16px;
+}
+.ambCover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200/460;
+  object-fit: cover;
+}
+.ambFace {
+  width: clamp(76px, 20vw, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: black;
+  font: 40px Anton;
+  border: 4px solid var(--panel);
+}
+.ambPair .ambFace {
+  margin-top: -16%;
+}
+.ambPair img:last-child {
+  max-width: 57%;
+}
+.ambContent h2 {
+  margin: 12px 0 8px;
+}
+.amb p,
+.amb small {
+  line-height: 1.55;
+  font-size: 15px;
+}
+.amb label {
+  display: block;
+  margin: 15px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.amb input:not([type="checkbox"]),
+.amb textarea,
+.amb select {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.amb input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--lime);
+}
+.amb small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ambLinks {
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.ambNumbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 15px 0;
+}
+.ambNumbers div {
+  background: var(--raised);
+  padding: 14px;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.ambNumbers b {
+  display: block;
+  font: 32px Anton;
+}
+.ambQR {
+  text-align: center;
+}
+.ambQR svg {
+  width:min(100%, 212px);
+  height:auto;
+  aspect-ratio:1;
+  border-radius: 12px;
+}
+.amb .cta {
+  width: 100%;
+  justify-content: center;
+  margin: 12px 0 0;
+}
+.ambSingle {
+  max-width: 540px;
+  margin: auto;
+}
+.ambOpen {
+  padding: 12px;
+}
+@media (max-width: 740px) {
+  .ambLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ambPattern {
+  background:
+    url(/passada.svg) 88% 50% / 36% auto no-repeat,
+    repeating-linear-gradient(115deg, transparent 0 22px, #e3ff0011 23px 24px),
+    linear-gradient(135deg, #41492b, #14160f);
+}
+.amb .ambNav {
+  flex-wrap: wrap;
+}
+.amb select {
+  background: #222;
+  color: white;
+  padding: 12px;
+  border: 1px solid #444;
+  border-radius: 12px;
+}
+.ambPicks{border-top:1px solid var(--line);margin:16px 0;padding-top:12px}
+.ambPicks summary{cursor:pointer;font-weight:800;font-size:15px}
+.ambPicks a{justify-content:space-between;margin:16px 0;font-size:14px}
+.ambPicks svg{flex:none}

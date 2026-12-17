@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DrawInfo } from "../DrawInfo";
-import { api, Data, ticketsOf, ticketLabel } from "../../lib/shared";
+import { api, Data, placements, ticketLabel } from "../../lib/shared";
 export default function SlotAdmin({
   data,
   reload,
@@ -21,7 +21,7 @@ export default function SlotAdmin({
     )
       return;
     const campaign = data.slots.find((s) => s.id === id);
-    const title = titles[id]?.trim();
+    const title = (titles[id] ?? campaign?.title)?.trim();
     if (
       status === "approved" &&
       campaign?.status === "pending" &&
@@ -37,7 +37,7 @@ export default function SlotAdmin({
     if (
       verified &&
       !confirm(
-        "Conferiu o certificado, a data da Federal e o regulamento? A regra deve usar os cinco dígitos do primeiro prêmio e os próximos números elegíveis em ordem crescente, com retorno ao início.",
+        "Confira os prêmios, as datas e as condições da campanha antes de aprovar.",
       )
     )
       return;
@@ -56,6 +56,7 @@ export default function SlotAdmin({
             campaign?.status === "pending" && status === "approved"
               ? title
               : undefined,
+          revision: campaign?.revision,
           verified,
           reviewed: campaign?.giveaway,
         });
@@ -70,9 +71,10 @@ export default function SlotAdmin({
   return (
     <section>
       <h2>Desafios patrocinados</h2>
+      <a href="#parceiros">Criar desafio em Parceiros ↗</a>
       <p>
-        Valide o estabelecimento e combine o valor fora da plataforma. A
-        aprovação publica a campanha no mês solicitado.
+        Valide o estabelecimento e combine o valor fora da plataforma. Revise o
+        nome e os benefícios antes da publicação.
       </p>
       <details className="panel">
         <summary>Acesso dos estabelecimentos</summary>
@@ -112,6 +114,11 @@ export default function SlotAdmin({
               }[s.status]
             }
           </summary>
+          {s.trial && !s.finish && (
+            <p>
+              Parceiro fundador · os 30 dias gratuitos começam na aprovação.
+            </p>
+          )}
           {s.banner && <img src={s.banner} alt="Banner da campanha" />}
           {s.status === "pending" ? (
             <label>
@@ -121,7 +128,7 @@ export default function SlotAdmin({
                 minLength={3}
                 maxLength={90}
                 placeholder="Ex. Corre na Orla"
-                value={titles[s.id] || ""}
+                value={titles[s.id] ?? s.title}
                 onChange={(e) =>
                   setTitles({ ...titles, [s.id]: e.target.value })
                 }
@@ -139,76 +146,34 @@ export default function SlotAdmin({
                   currency: "BRL",
                 })}
           </p>
+          {s.begin && s.finish && (
+            <p>
+              {s.trial ? "30 dias grátis" : "Período"} ·{" "}
+              {s.begin.split("-").reverse().join("/")} até{" "}
+              {s.finish.split("-").reverse().join("/")} · {s.issued}{" "}
+              participações · {s.redeemed} resgates
+            </p>
+          )}
           <p>{s.proposal}</p>
           {s.benefit && <b>Cupom · {s.benefit}</b>}
+          {s.extras?.founder && <p>Extra de fundador · {s.extras.founder}</p>}
+          {s.extras?.ambassador && <p>Extra de embaixador · {s.extras.ambassador}</p>}
           <DrawInfo slot={s} />
           {s.outcome && (
             <p>
-              Resultado · {ticketsOf(s.outcome).map(ticketLabel).join(" · ")}
+              Resultado ·{" "}
+              {placements(s.outcome, s.giveaway)
+                .map(
+                  (w) =>
+                    w.rank +
+                    "º lugar · " +
+                    ticketLabel(w.ticket) +
+                    " · " +
+                    w.prize,
+                )
+                .join(" / ")}
             </p>
           )}
-          {s.giveaway &&
-            !s.federal &&
-            ["approved", "paused"].includes(s.status) && (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const fields = Object.fromEntries(
-                    new FormData(e.currentTarget),
-                  );
-                  if (
-                    !confirm(
-                      "Conferiu o concurso e o primeiro prêmio " +
-                        fields.number +
-                        " na Caixa? O registro é definitivo.",
-                    )
-                  )
-                    return;
-                  wait(true);
-                  say("");
-                  try {
-                    await api("merchantFederal", {
-                      ...fields,
-                      id: s.id,
-                      confirmed: true,
-                    });
-                    await reload();
-                  } catch (err: any) {
-                    say(err.message);
-                  } finally {
-                    wait(false);
-                  }
-                }}
-              >
-                <label>
-                  Concurso da Federal
-                  <input
-                    name="contest"
-                    inputMode="numeric"
-                    required
-                    pattern="[0-9]{1,10}"
-                  />
-                </label>
-                <label>
-                  Primeiro prêmio · 5 dígitos
-                  <input
-                    name="number"
-                    inputMode="numeric"
-                    required
-                    pattern="[0-9]{5}"
-                  />
-                </label>
-                <label>
-                  Resultado oficial na Caixa
-                  <input name="source" required type="url" />
-                </label>
-                <button
-                  disabled={busy || data.day < (s.giveaway.extraction || "")}
-                >
-                  Registrar extração
-                </button>
-              </form>
-            )}
           <div>
             {s.status === "pending" && (
               <button disabled={busy} onClick={() => act(s.id, "rejected")}>
@@ -226,7 +191,7 @@ export default function SlotAdmin({
                   ? "Pausar novas adesões"
                   : s.status === "paused"
                     ? "Retomar"
-                    : "Aprovar vaga"}
+                    : "Aprovar e publicar"}
               </button>
             )}
           </div>
