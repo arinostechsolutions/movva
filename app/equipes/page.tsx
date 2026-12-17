@@ -1,4 +1,5 @@
 "use client";
+import { teamUrl } from "../../lib/public-links";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -370,13 +371,14 @@ export default function TeamsPage() {
                     aria-label="Compartilhar equipe"
                     onClick={() =>
                       run(async () => {
+                        const url = teamUrl(team.id);
                         if (navigator.share)
                           await navigator.share({
                             title: team.name,
-                            url: location.href,
+                            url,
                           });
                         else {
-                          await navigator.clipboard.writeText(location.href);
+                          await navigator.clipboard.writeText(url);
                           say("Link copiado");
                         }
                       })

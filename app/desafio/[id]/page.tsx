@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { appUrl, sharedChallenge } from "../../../lib/share";
+import { challengeUrl, publicOrigin } from "../../../lib/public-links";
+import { sharedChallenge } from "../../../lib/share";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await sharedChallenge((await params).id);
   if (!c) return { title: "Desafio não encontrado · MOVVA" };
+  const url = challengeUrl(c.id);
   const title = c.title + (c.sponsor ? " · " + c.sponsor : "") + " · MOVVA";
   const description = c.benefit
     ? c.text + " Benefício: " + c.benefit
     : c.text + " Participe grátis na MOVVA.";
   return {
-    metadataBase: new URL(appUrl()),
+    metadataBase: new URL(publicOrigin),
     title,
     description,
-    openGraph: { title, description, type: "website", locale: "pt_BR" },
+    alternates: { canonical: url },
+    openGraph: { url, title, description, type: "website", locale: "pt_BR" },
     twitter: { card: "summary_large_image", title, description },
   };
 }

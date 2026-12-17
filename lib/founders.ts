@@ -1,3 +1,4 @@
+import { publicOrigin } from "./public-links";
 import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -43,10 +44,7 @@ export async function founderAction(
     check(from.success && apiKey, "Configure o Resend para enviar o convite.");
     await quota("invite:" + id, 4);
     const key = randomBytes(24).toString("base64url");
-    const url = new URL(
-      "/parceiros",
-      process.env.NEXT_PUBLIC_APP_URL || "https://movvaaplicativo.com.br",
-    );
+    const url = new URL("/parceiros", publicOrigin);
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
       redirect: "error",

@@ -1,4 +1,5 @@
 "use client";
+import { ambassadorUrl } from "../../lib/public-links";
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -193,7 +194,7 @@ function Picture({
   );
 }
 function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
-  const url = location.origin + "/embaixadores?perfil=" + m.code;
+  const url = ambassadorUrl(m.code);
   const [busy, wait] = useState(false),
     [message, say] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>, idea = false) {

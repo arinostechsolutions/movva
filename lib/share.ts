@@ -46,8 +46,3 @@ export async function sharedChallenge(
     benefit: s.benefit || undefined,
   };
 }
-
-export const appUrl = () =>
-  (process.env.NEXT_PUBLIC_APP_URL || "https://movva-production.up.railway.app")
-    .trim()
-    .replace(/\/$/, "");
