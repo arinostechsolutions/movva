@@ -47,16 +47,27 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   await assert.rejects(call("Change", other, change));
   await assert.rejects(call("Change", owner, { ...change, day: "2026-12-24" }));
   await call("Change", owner, { ...change, cancelled: true });
-  const code = (await pg.query<{code:string}>(
-    "update ambassadors set published=true where athlete=$1 returning code",[owner]
-  )).rows[0].code;
+  const code = (
+    await pg.query<{ code: string }>(
+      "update ambassadors set published=true where athlete=$1 returning code",
+      [owner],
+    )
+  ).rows[0].code;
   const nextRun = async () => {
-    const profile = await community("ambDirectory",{code},null,false,async()=>{});
+    const profile = await community(
+      "ambDirectory",
+      { code },
+      null,
+      false,
+      async () => {},
+    );
     assert.ok("people" in profile && profile.people);
     return profile.people[0].teams[0].nextRun;
   };
-  assert.equal(await nextRun(),"25/12 · 07:00");
+  assert.equal(await nextRun(), "25/12 · 07:00");
   await call("Join", member);
+  const role = { athlete: member, manager: true };
+  await assert.rejects(call("Role", owner, role));
   await assert.rejects(call("Check", member, ref));
   assert.equal(
     (await call("People", owner, { kind: "pending" })).items[0].name,
@@ -65,7 +76,7 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   await call("Decide", owner, { athlete: member, accept: true });
   await assert.rejects(call("Check", member, ref));
   await call("Change", owner, change);
-  assert.equal(await nextRun(),"17/12 · 09:10");
+  assert.equal(await nextRun(), "17/12 · 09:10");
   assert.equal(
     (await call("Detail", member, { offset: 1 })).runs[0].place,
     "Praça",
@@ -78,11 +89,88 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   assert.equal((await call("Detail", member)).runs[0].total, undefined);
   const list = { kind: "attendance", ...ref };
   await assert.rejects(call("People", other, list));
-  await call("Join", other);
+  await call("Join", other, { shareManagement: true });
   await call("Decide", owner, { athlete: other, accept: true });
   await call("Check", other, ref);
   assert.equal((await call("Detail", owner)).runs[0].total, 2);
   assert.equal((await call("People", owner, list)).items.length, 2);
+
+  const range = { from: "2026-12-01", until: "2026-12-17" };
+  await assert.rejects(call("Impact", member, range));
+  await assert.rejects(call("Role", member, role));
+  await call("Role", owner, role);
+  const delegated = await call("Detail", member);
+  assert.ok(delegated.mine && !delegated.owner);
+  const visible = await call("People", member, list);
+  assert.equal(visible.items.length, 1);
+  assert.equal(visible.items[0].name, "Caio");
+  assert.equal(
+    (await call("People", member, { kind: "members" })).items.length,
+    1,
+  );
+  await assert.rejects(
+    call("Impact", member, { ...range, until: "2026-12-20" }),
+  );
+  await assert.rejects(call("Role", member, { ...role, athlete: other }));
+  await assert.rejects(
+    call("Decide", owner, { athlete: member, accept: false, member: true }),
+  );
+  await call("Save", member, {
+    ...input,
+    kind: "Extensão universitária",
+    institution: "Universidade",
+    founding: true,
+  });
+  assert.equal((await call("Detail", owner)).founding, false);
+  const grant = (admin: boolean) =>
+    community(
+      "ambFounding",
+      { team: id, founding: true },
+      null,
+      admin,
+      async () => {},
+    );
+  await assert.rejects(grant(false));
+  await grant(true);
+  assert.equal((await call("Detail", member)).founding, true);
+  assert.equal(
+    (await call("List", member, { search: "Universidade" })).items.length,
+    1,
+  );
+  const action = {
+    day: "2026-12-17",
+    time: "10:00",
+    campaign: "Corrida solidária",
+    purpose: "Arrecadar alimentos",
+    place: "Campus",
+  };
+  await call("Campaign", member, action);
+  const meeting = (await call("Detail", owner)).runs.find(
+    (r: any) => r.campaign,
+  );
+  const record = { run: meeting.id, week, outcome: "10 kg de alimentos" };
+  await assert.rejects(call("Outcome", member, record));
+  t.mock.timers.setTime(Date.parse("2026-12-17T13:10Z"));
+  await call("Outcome", member, record);
+  let report = await call("Impact", member, range);
+  assert.equal(report.meetings, 1);
+  assert.equal(report.sessions.length, 2);
+  await call("Check", member, record);
+  report = await call("Impact", owner, range);
+  assert.deepEqual(
+    [report.visits, report.attendees, report.returning, report.meetings],
+    [3, 2, 1, 2],
+  );
+  assert.equal(report.sessions[1].outcome, record.outcome);
+  assert.ok(!JSON.stringify(report).includes(member));
+  assert.equal(
+    (await call("Detail", other)).runs.some((r: any) => "outcome" in r),
+    false,
+  );
+  await call("Role", owner, { ...role, manager: false });
+  await assert.rejects(call("Impact", member, range));
+  await assert.rejects(call("Save", member, input));
+  await assert.rejects(call("Campaign", member, action));
   await call("Decide", owner, { athlete: other, accept: false, member: true });
   await call("Leave", member);
   assert.ok(

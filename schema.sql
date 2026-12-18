@@ -340,3 +340,18 @@ create table if not exists radar_usage (
  cache_write int not null, cache_read int not null, micro_usd bigint not null
 );
 create index if not exists radar_usage_day on radar_usage(day);
+
+-- MOVVA Comunidades: a mesma equipe mantém histórico, links e membros.
+alter table teams
+ add column if not exists kind text not null default 'Equipe de corrida',
+ add column if not exists institution text not null default '',
+ add column if not exists founding boolean not null default false;
+alter table team_members add column if not exists manager boolean not null default false check(not manager or approved);
+alter table team_runs
+ add column if not exists campaign text,
+ add column if not exists purpose text,
+ add column if not exists outcome text;
+create index if not exists community_dates on team_dates(run,starts) where not cancelled;
+-- Prior memberships and check-ins remain visible by name only to the owner.
+alter table team_members add column if not exists shared_with_managers boolean not null default false;
+alter table team_checkins add column if not exists shared_with_managers boolean not null default false;

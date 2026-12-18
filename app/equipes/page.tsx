@@ -14,10 +14,15 @@ import {
 import { api, dateAdd, fmt, upload } from "../../lib/shared";
 import { clockRJ } from "../../lib/races";
 import Directory, { Banner, type Team } from "./Directory";
+import Impact from "./Impact";
+import { communityKinds } from "../../lib/community-types";
 import Loader from "../Loader";
 import { DateField } from "../Calendar";
 
 type Run = {
+  campaign?: string;
+  purpose?: string;
+  outcome?: string;
   id: string;
   starts: string;
   place: string;
@@ -32,6 +37,7 @@ type Run = {
 };
 type Detail = Team & {
   leader: string;
+  owner: boolean;
   tag: string;
   story: string;
   gallery: string[];
@@ -41,7 +47,13 @@ type Detail = Team & {
   week: string;
 };
 type Kind = "attendance" | "members" | "pending";
-type Person = { tag: string; name: string; athlete?: string; arrival?: string };
+type Person = {
+  manager?: boolean;
+  tag: string;
+  name: string;
+  athlete?: string;
+  arrival?: string;
+};
 const days = [
   "Segunda",
   "Terça",
@@ -69,13 +81,29 @@ function Editor({
         submit(new FormData(e.currentTarget));
       }}
     >
-      <h2>{team ? "Editar perfil" : "Criar equipe"}</h2>
+      <h2>{team ? "Editar perfil" : "Criar comunidade"}</h2>
       <p>
-        Perfil público na MOVVA. Seu nome aparecerá como responsável. Use apenas
-        fotos autorizadas.
+        Perfil público na MOVVA. O nome de quem criou a comunidade fica visível.
+        Use apenas fotos autorizadas.
       </p>
       <label>
-        Nome da equipe
+        Tipo de comunidade
+        <select name="kind" defaultValue={team?.kind}>
+          {communityKinds.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Instituição ou organização (opcional)
+        <input
+          name="institution"
+          maxLength={100}
+          defaultValue={team?.institution}
+        />
+      </label>
+      <label>
+        Nome da comunidade
         <input
           required
           name="name"
@@ -103,7 +131,7 @@ function Editor({
           minLength={5}
           required
           maxLength={900}
-          placeholder="Como nasceu a equipe? Quem pode participar?"
+          placeholder="Como nasceu a comunidade? Quem pode participar?"
         />
       </label>
       {(["photo", "cover"] as const).map((k) => (
@@ -134,7 +162,7 @@ function Editor({
       </div>
       <p>JPG, PNG ou WebP · até 8 MB por foto</p>
       <button className="teamAdd">
-        {team ? "Salvar perfil" : "Publicar equipe"}
+        {team ? "Salvar perfil" : "Publicar comunidade"}
       </button>
       <button type="button" onClick={close}>
         Cancelar
@@ -216,20 +244,22 @@ export default function TeamsPage() {
         files = (f.getAll("gallery") as File[]).filter((x) => x.size);
       if (files.length + (team?.gallery.length || 0) - removed.length > 6)
         throw Error("Escolha até seis fotos no total.");
+      const source = id ? { team: id } : "ambassador";
       const media: Record<string, string | null> = {};
       for (const k of ["photo", "cover"]) {
         const file = f.get(k) as File;
-        if (file.size) media[k] = await upload(file, true, "ambassador");
+        if (file.size) media[k] = await upload(file, true, source);
         else if (f.has("remove" + k)) media[k] = null;
       }
       const gallery = [];
-      for (const file of files)
-        gallery.push(await upload(file, true, "ambassador"));
+      for (const file of files) gallery.push(await upload(file, true, source));
       const result = await api("teamSave", {
         id,
         ...media,
         removed,
         gallery,
+        kind: f.get("kind"),
+        institution: f.get("institution"),
         name: f.get("name"),
         city: f.get("city"),
         story: f.get("story"),
@@ -246,7 +276,8 @@ export default function TeamsPage() {
       });
       form?.closest("details")?.removeAttribute("open");
       form?.reset();
-      if (action === "Decide" && list) show({ ...list, page: 0 });
+      if ((action === "Role" || action === "Decide") && list)
+        show({ ...list, page: 0 });
       if (result.first && team) {
         move(
           Math.round(
@@ -290,7 +321,8 @@ export default function TeamsPage() {
             {people.items.map((p, i) => (
               <div className="teamRow" key={p.athlete || i}>
                 <div style={{ marginRight: "auto" }}>
-                  <b>{p.name}</b> <small>#{p.tag}</small>
+                  <b>{p.name}</b>
+                  {p.manager && <small> · Admin</small>} <small>#{p.tag}</small>
                 </div>
                 {p.arrival || (
                   <>
@@ -304,18 +336,36 @@ export default function TeamsPage() {
                         Aceitar
                       </button>
                     )}
-                    <button
-                      onClick={() => {
-                        if (confirm("Confirmar para " + p.name + "?"))
-                          act("Decide", {
-                            athlete: p.athlete,
-                            accept: false,
-                            member: kind === "members",
-                          });
-                      }}
-                    >
-                      {kind === "members" ? "Remover" : "Recusar"}
-                    </button>
+                    {kind === "members" && team?.owner && (
+                      <button
+                        onClick={() => {
+                          const verb = p.manager
+                            ? "Remover acesso de administração de "
+                            : "Dar acesso à gestão, presenças e relatórios a ";
+                          if (confirm(verb + p.name + "?"))
+                            act("Role", {
+                              athlete: p.athlete,
+                              manager: !p.manager,
+                            });
+                        }}
+                      >
+                        {p.manager ? "Retirar função" : "Tornar admin"}
+                      </button>
+                    )}
+                    {!p.manager && (
+                      <button
+                        onClick={() => {
+                          if (confirm("Confirmar para " + p.name + "?"))
+                            act("Decide", {
+                              athlete: p.athlete,
+                              accept: false,
+                              member: kind === "members",
+                            });
+                        }}
+                      >
+                        {kind === "members" ? "Remover" : "Recusar"}
+                      </button>
+                    )}
                   </>
                 )}
               </div>
@@ -340,7 +390,7 @@ export default function TeamsPage() {
     <main className="teams teamPage">
       <div className="teamRow">
         <a href="/?equipes=1">
-          <ArrowLeft size={18} /> Equipes
+          <ArrowLeft size={18} /> Comunidades
         </a>
         <img width={100} src="/movva.svg" alt="MOVVA" />
       </div>
@@ -368,7 +418,7 @@ export default function TeamsPage() {
                 <div className="teamRow">
                   <span className="teamKicker">{team.city}</span>
                   <button
-                    aria-label="Compartilhar equipe"
+                    aria-label="Compartilhar comunidade"
                     onClick={() =>
                       run(async () => {
                         const url = teamUrl(team.id);
@@ -387,7 +437,15 @@ export default function TeamsPage() {
                     <Share2 size={17} />
                   </button>
                 </div>
+                {team.founding && (
+                  <span className="foundingCommunity">
+                    Comunidade Fundadora
+                  </span>
+                )}
                 <h1>{team.name}</h1>
+                <strong>
+                  {[team.kind, team.institution].filter(Boolean).join(" · ")}
+                </strong>
                 <p>Por {team.leader} · Embaixador MOVVA</p>
                 <div className="teamStory">{team.story}</div>
                 {!!team.gallery.length && (
@@ -400,7 +458,7 @@ export default function TeamsPage() {
                         href={src}
                       >
                         <img
-                          alt={"Foto da equipe " + (i + 1)}
+                          alt={"Foto da comunidade " + (i + 1)}
                           loading="lazy"
                           src={src}
                         />
@@ -409,7 +467,23 @@ export default function TeamsPage() {
                   </div>
                 )}
                 {team.mine ? (
-                  <button onClick={() => editing(true)}>Editar perfil</button>
+                  <>
+                    <button onClick={() => editing(true)}>Editar perfil</button>
+                    {!team.owner && (
+                      <button
+                        onClick={() => {
+                          if (
+                            confirm(
+                              "Sair da comunidade e perder o acesso de administração?",
+                            )
+                          )
+                            act("Leave");
+                        }}
+                      >
+                        Sair da comunidade
+                      </button>
+                    )}
+                  </>
                 ) : !team.logged ? (
                   <a className="teamAdd" href={"/?equipe=" + id}>
                     Entrar para pedir participação
@@ -417,9 +491,10 @@ export default function TeamsPage() {
                 ) : team.approved === null ? (
                   <>
                     <p>
-                      Seu nome e seus check-ins serão visíveis ao responsável.
+                      Seu nome e seus check-ins serão visíveis aos
+                      administradores da comunidade.
                     </p>
-                    <button className="teamAdd" onClick={() => act("Join")}>
+                    <button className="teamAdd" onClick={() => act("Join", {shareManagement:true})}>
                       Pedir para entrar
                     </button>
                   </>
@@ -436,7 +511,7 @@ export default function TeamsPage() {
                         if (
                           confirm(
                             team.approved
-                              ? "Sair da equipe?"
+                              ? "Sair da comunidade?"
                               : "Cancelar pedido?",
                           )
                         )
@@ -459,12 +534,83 @@ export default function TeamsPage() {
                     <UsersRound size={16} /> Membros · {team.stats.members}
                   </button>
                 </div>
+                {!team.owner && <small>Os totais incluem registros antigos. Só o responsável vê os nomes desses registros.</small>}
+                {team.owner && (
+                  <small>
+                    Para dividir a gestão, abra Membros e selecione Tornar
+                    admin. Só você pode dar ou retirar essa função.
+                  </small>
+                )}
                 {roster("pending")}
                 {roster("members")}
+                <Impact key={version} team={team} today={now.slice(0, 10)} />
+                <details className="teamRun" key={"action" + version}>
+                  <summary>+ Criar ação ou campanha</summary>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const f = new FormData(e.currentTarget);
+                      const [day, time] = String(f.get("starts")).split("T");
+                      act(
+                        "Campaign",
+                        {
+                          day,
+                          time,
+                          campaign: f.get("campaign"),
+                          purpose: f.get("purpose"),
+                          place: f.get("place"),
+                        },
+                        e.currentTarget,
+                      );
+                    }}
+                  >
+                    <p>
+                      Encontro único nas próximas 12 semanas. A ação aparece na
+                      agenda pública da comunidade e aceita check-in dos
+                      membros.
+                    </p>
+                    <label>
+                      Nome da ação
+                      <input
+                        name="campaign"
+                        required
+                        minLength={2}
+                        maxLength={120}
+                      />
+                    </label>
+                    <label>
+                      Objetivo e como participar
+                      <textarea
+                        name="purpose"
+                        required
+                        minLength={3}
+                        maxLength={400}
+                      />
+                    </label>
+                    <DateField
+                      label="Data e horário"
+                      name="starts"
+                      time
+                      required
+                      min={now.slice(0, 10)}
+                      max={dateAdd(team.week, 90 - offset * 7)}
+                    />
+                    <label>
+                      Local
+                      <input
+                        name="place"
+                        required
+                        minLength={2}
+                        maxLength={120}
+                      />
+                    </label>
+                    <button className="teamAdd">Publicar ação</button>
+                  </form>
+                </details>
               </>
             )}
             <div className="teamRow">
-              <h2>Corres da semana</h2>
+              <h2>Agenda da semana</h2>
               <button
                 aria-label="Atualizar agenda e presenças"
                 onClick={() =>
@@ -495,7 +641,7 @@ export default function TeamsPage() {
                 <ChevronRight />
               </button>
             </div>
-            {!team.runs.length && <p>Sem corres nesta semana.</p>}
+            {!team.runs.length && <p>Sem encontros nesta semana.</p>}
             {team.runs.map((r) => {
               const [day, time] = r.starts.split("T"),
                 minutes =
@@ -510,9 +656,17 @@ export default function TeamsPage() {
                       ? "Cancelado"
                       : r.changed
                         ? "Remarcado"
-                        : days[r.weekday] + " • semanal"}
+                        : r.campaign
+                          ? "Ação da comunidade"
+                          : days[r.weekday] + " • semanal"}
                   </div>
                   <h3>
+                    {r.campaign && (
+                      <>
+                        {r.campaign}
+                        <br />
+                      </>
+                    )}
                     {fmt(day, {
                       weekday: "short",
                       day: "numeric",
@@ -523,6 +677,7 @@ export default function TeamsPage() {
                   <p>
                     <MapPin size={15} /> {r.place}
                   </p>
+                  {r.campaign && <p>{r.purpose}</p>}
                   {!r.cancelled &&
                     (team.mine || team.approved) &&
                     (r.attended ? (
@@ -553,7 +708,50 @@ export default function TeamsPage() {
                         Presenças · {r.total}
                       </button>
                       {roster("attendance", r.id)}
-                      {minutes <= 0 && !r.total && (
+                      {r.campaign && !r.cancelled && minutes >= 0 && (
+                        <details key={r.outcome || "initial"}>
+                          <summary>
+                            {r.outcome
+                              ? "Editar resultado"
+                              : "Registrar resultado"}
+                          </summary>
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              act(
+                                "Outcome",
+                                {
+                                  run: r.id,
+                                  outcome: new FormData(e.currentTarget).get(
+                                    "outcome",
+                                  ),
+                                },
+                                e.currentTarget,
+                              );
+                            }}
+                          >
+                            <label>
+                              Resultado para o relatório
+                              <textarea
+                                name="outcome"
+                                defaultValue={r.outcome}
+                                required
+                                minLength={3}
+                                maxLength={500}
+                                placeholder="Ex. 30 itens arrecadados e entregues à associação local"
+                              />
+                            </label>
+                            <small>
+                              Não inclua dados pessoais. Visível à gestão e em
+                              relatórios compartilhados.
+                            </small>
+                            <button className="teamAdd">
+                              Salvar resultado
+                            </button>
+                          </form>
+                        </details>
+                      )}
+                      {minutes <= 0 && !r.total && !r.outcome && (
                         <details>
                           <summary>
                             {r.cancelled

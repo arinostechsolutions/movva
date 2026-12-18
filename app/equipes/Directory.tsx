@@ -10,6 +10,9 @@ export type Team = {
   name: string;
   city: string;
   mine: boolean;
+  kind: string;
+  institution: string;
+  founding: boolean;
   approved: boolean | null;
   cover: string;
   photo: string;
@@ -60,18 +63,18 @@ export default function Directory() {
   return (
     <div className="teams">
       <div className="teamRow">
-        <h2>Equipes MOVVA</h2>
+        <h2>MOVVA Comunidades</h2>
         {data?.create && (
           <a className="teamAdd" href="/equipes?nova">
             <Plus size={17} />
-            Criar equipe
+            Criar comunidade
           </a>
         )}
       </div>
       <input
         type="search"
-        placeholder="Buscar por equipe ou cidade"
-        aria-label="Buscar equipe"
+        placeholder="Buscar comunidade, instituição ou cidade"
+        aria-label="Buscar comunidade"
         maxLength={80}
         value={search}
         onChange={(e) => {
@@ -94,15 +97,17 @@ export default function Directory() {
                     {t.mine
                       ? "Você administra"
                       : t.approved
-                        ? "Minha equipe"
+                        ? "Minha comunidade"
                         : t.approved === false
                           ? "Pedido enviado"
                           : t.city}
                   </div>
+                  {t.founding && <span className="foundingCommunity">Comunidade Fundadora</span>}
                   <div className="teamRow">
                     <h3>{t.name}</h3>
                     <ArrowUpRight />
                   </div>
+                  <small>{[t.kind,t.institution].filter(Boolean).join(" · ")}</small>
                   {(t.mine || t.approved !== null) && <p>{t.city}</p>}
                 </section>
               </a>
@@ -111,14 +116,14 @@ export default function Directory() {
           {!data.items.length && (
             <p>
               {search
-                ? "Nenhuma equipe encontrada."
-                : "Ainda não há equipes cadastradas por embaixadores."}
+                ? "Nenhuma comunidade encontrada."
+                : "Ainda não há comunidades cadastradas."}
             </p>
           )}
           <div className="teamRow">
             {page > 0 && <button onClick={() => go(page - 1)}>Anterior</button>}
             {data.more && (
-              <button onClick={() => go(page + 1)}>Mais equipes</button>
+              <button onClick={() => go(page + 1)}>Mais comunidades</button>
             )}
           </div>
         </>

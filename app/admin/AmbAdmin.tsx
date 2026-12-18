@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../lib/shared";
 import Applications from "./Applications";
 type Panel = {
+  communities: {id:string;name:string;city:string;founding:boolean;leader:string}[];
   members: {
     code: string;
     name: string;
@@ -156,6 +157,19 @@ export default function AmbAdmin() {
               </tbody>
             </table>
           </div>
+          <h3>MOVVA Comunidades</h3>
+          <p>Conceda o selo de Comunidade Fundadora apenas a projetos confirmados.</p>
+          {data.communities.map(c=><article key={c.id} className="panel">
+            <a href={"/equipes?id="+c.id}>{c.name} · {c.city}</a>
+            <span>Responsável · {c.leader}</span>
+            <button disabled={busy} onClick={async()=>{
+              if(!confirm((c.founding?"Retirar o selo de ":"Conceder o selo a ")+c.name+"?"))return;
+              wait(true);say("");
+              try{set(await api("ambFounding",{team:c.id,founding:!c.founding}));say("Selo atualizado.")}
+              catch(e){say((e as Error).message)}
+              finally{wait(false)}
+            }}>{c.founding?"Retirar selo":"Conceder selo"}</button>
+          </article>)}
           <h3>Ideias de campanhas</h3>
           {!data.ideas.length && (
             <p>As sugestões dos embaixadores aparecerão aqui.</p>

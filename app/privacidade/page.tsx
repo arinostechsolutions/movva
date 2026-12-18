@@ -39,11 +39,11 @@ export default function Privacy() {
           <b>Agenda e comunidade.</b> Salvamos em sua conta os eventos escolhidos e os dados públicos da prova no momento em que você a salvou, para avisar sobre mudanças. Remover o favorito apaga esse registro. Os treinos consideram seus vínculos com equipes. O calendário exportado fica no dispositivo. Ao criar conta com um link de amigo, registramos a indicação para contar cadastros e conceder selos. Quem convidou vê só o total.
         </li>
         <li>
-          <b>Equipes.</b> Nome, história, fotos, cidade e agenda da equipe são públicos.
-          Ao pedir entrada, seu nome fica visível ao embaixador responsável.
-          Registramos seu vínculo e, ao fazer check-in, o encontro e o horário.
-          Apenas o responsável consulta a lista de presenças, inclusive após a sua saída.
-          Não coletamos GPS para essa função.
+          <b>Equipes e comunidades.</b> Nome, instituição, história, fotos e agenda são públicos.
+          Ao pedir entrada, seu nome e seus check-ins ficam visíveis ao responsável e aos administradores indicados por ele.
+          Guardamos o encontro e o horário mesmo após sua saída, sem coletar GPS.
+          Nos vínculos anteriores ao aviso de gestão compartilhada, apenas o responsável vê a identificação.
+          Relatórios de impacto incluem totais de participação e resultados declarados pela organização, sem lista nominal.
         </li>
         <li>
           <b>Desafios.</b> Registramos a participação ao entrar no desafio. Não

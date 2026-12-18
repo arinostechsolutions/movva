@@ -55,8 +55,13 @@ export async function community(
     await remindAmbassador(code);
     return {};
   }
-  if (action === "ambAdmin" || action === "ambActivate") {
+  if (action === "ambAdmin" || action === "ambActivate" || action === "ambFounding") {
     check(admin, "Entre no painel.");
+    if (action === "ambFounding") {
+      const row=await one(sql`update teams set founding=${z.boolean().parse(b.founding)}
+        where id=${z.uuid().parse(b.team)} returning id`);
+      check(row,"Comunidade não encontrada.");
+    }
     if (action === "ambActivate") {
       const active = z.boolean().parse(b.active);
       const email = z.email().parse(String(b.email).trim().toLowerCase());
@@ -70,6 +75,8 @@ export async function community(
       check(row, "Confira o e-mail de uma conta cadastrada.");
     }
     return {
+      communities: await q(sql`select t.id,t.name,t.city,t.founding,a.name as leader
+        from teams t join athletes a on a.id=t.owner_id order by t.name,t.id`),
       members: await q(
         sql`select a.name,a.email,m.code,m.active,m.published,
           case when m.info='{}'::jsonb then 'Conta ativada'

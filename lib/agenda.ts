@@ -51,7 +51,7 @@ export async function myPlan(user: string, now = clockRJ()): Promise<Plan> {
       sql`select ${fields},s.baseline from saved_events s join radar_events e on e.id=s.event_id where s.athlete=${user} order by e.starts,e.id`,
     ),
     q(sql`with weeks as (select ${monday}::date+7*n as monday from generate_series(0,2) n),
- dates as (select t.id team,r.id,t.name title,t.city,coalesce(d.place,r.place) place,coalesce(d.starts,w.monday+r.weekday+r.at_time) as start_at,
+ dates as (select t.id team,r.id,coalesce(r.campaign,t.name) title,t.city,coalesce(d.place,r.place) place,coalesce(d.starts,w.monday+r.weekday+r.at_time) as start_at,
  coalesce(d.cancelled,false) cancelled, d.starts is not null and (d.starts<>w.monday+r.weekday+r.at_time or d.place<>r.place) changed
  from teams t join ambassadors a on t.owner_id=a.athlete and a.active join team_runs r on r.team=t.id
  cross join weeks w left join team_dates d on d.run=r.id and d.week=w.monday

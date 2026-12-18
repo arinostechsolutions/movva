@@ -208,10 +208,10 @@ export async function api(action: string, payload: object = {}) {
   if (!res.ok) throw Error(body.error || "Tente novamente");
   return body;
 }
-export async function upload(file: File, logo = false, merchant: boolean | "ambassador" = false) {
+export async function upload(file: File, logo = false, merchant: boolean | "ambassador" | {team:string} = false) {
   check(file.size <= 8 * 1024 * 1024, "Use uma imagem de até 8 MB.");
-  const { url, fields } = await api(merchant === "ambassador" ? "ambSign" : merchant ? "merchantSign" : "sign", {
-    logo,
+  const { url, fields } = await api(typeof merchant==="object" ? "teamSign" : merchant === "ambassador" ? "ambSign" : merchant ? "merchantSign" : "sign", {
+    logo, ...(typeof merchant==="object" ? {id:merchant.team} : {}),
   });
   const form = new FormData();
   for (const [key, value] of Object.entries(fields))
