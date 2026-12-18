@@ -63,6 +63,12 @@ export default function SponsorPage() {
               </div>
             </li>
           </ul>
+          <details className="panel">
+            <summary>Como funcionam as parcerias?</summary>
+            <p><b>Comunidade</b> · Um benefício gratuito no Clube, sem exclusividade. O QR Code leva o cliente até o Clube.</p>
+            <p><b>Fundadores</b> · Para parceiros aprovados, 30 dias de teste com divulgação conjunta e revisão mensal. Por acordo, até 90 dias no total.</p>
+            <p><b>Comercial</b> · Desafios patrocinados, métricas e destaque. Investimento e disponibilidade da categoria definidos com a equipe MOVVA.</p>
+          </details>
           <CampaignExample />
         </div>
         <section className="proposalCard" id="proposta">

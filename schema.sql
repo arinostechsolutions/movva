@@ -318,3 +318,17 @@ create table if not exists connect_receipts (
  recorded_at timestamptz not null default now(), settled_at timestamptz,
  unique(referral,period), unique(referral,installment)
 );
+
+-- Nonexclusive community offers remain independent of paid category slots.
+create table if not exists community_offers (
+ id uuid primary key default gen_random_uuid(), request_id uuid not null references contact_requests,
+ store text not null, city text not null, benefit text not null, until date not null,
+ active boolean not null default true
+);
+create unique index if not exists one_community_offer on community_offers(request_id) where active;
+create unique index if not exists community_store on community_offers(lower(store),lower(city)) where active;
+create table if not exists community_uses (
+ offer uuid references community_offers, athlete uuid references athletes, used timestamptz not null default now(),
+ primary key(offer,athlete)
+);
+create index if not exists community_use_time on community_uses(used);

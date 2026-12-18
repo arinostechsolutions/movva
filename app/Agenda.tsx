@@ -301,7 +301,7 @@ export function Schedule({ plan, browse }: { plan: Plan; browse: () => void }) {
   );
 }
 
-function Invite({ plan }: { plan: Plan }) {
+export function Invite({ plan }: { plan: Plan }) {
   const [code, set] = useState(plan.code),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);

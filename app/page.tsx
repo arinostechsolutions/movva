@@ -1,5 +1,7 @@
 "use client";
 import {Bell,CalendarCheck} from "lucide-react";
+import {CommunityOffers} from "./CommunityOffers";
+import Movva1000 from "./Movva1000";
 import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices} from "./Agenda";
 import {clockRJ} from "../lib/races";
 import CancelledBadge from "./CancelledBadge";
@@ -410,6 +412,7 @@ export default function Home() {
                   <button data-metric="quickChallenges" onClick={()=>go(1)}><Flag/>Desafios</button>
                   <button data-metric="quickClub" onClick={()=>go(2)}><Ticket/>Benefícios</button>
                 </div>
+                {data.movvers!=null&&<Movva1000 total={data.movvers} plan={data.plan} founder={data.founderEnrollment} join={()=>show("register")}/>}
                 <NextUp data={data} open={()=>viewPanel("agenda")}/>
                 <section>
                   <div className="spread agenda">
@@ -534,6 +537,7 @@ export default function Home() {
                 </button>
                 <button className="moreRadar" data-metric="discovery" onClick={()=>invite(true)}><SlidersHorizontal size={18}/> Personalizar Radar</button>
               </section>}
+              {tab===2&&<CommunityOffers data={data} refresh={load} login={()=>show("join")}/>}
               <Challenges
                 club={tab === 2}
                 data={data}

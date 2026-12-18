@@ -148,7 +148,7 @@ export default function SlotAdmin({
           </p>
           {s.begin && s.finish && (
             <p>
-              {s.trial ? "30 dias grátis" : "Período"} ·{" "}
+              {s.trial ? "Piloto gratuito" : "Período"} ·{" "}
               {s.begin.split("-").reverse().join("/")} até{" "}
               {s.finish.split("-").reverse().join("/")} · {s.issued}{" "}
               participações · {s.redeemed} resgates
