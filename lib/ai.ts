@@ -21,14 +21,20 @@ export const eventSchema = z.object({
   kind: z.enum(["Treino", "Prova"]),
   details: z.string(),
 });
+export type UsageMonitor = {
+  check(): void;
+  record(task:string, message:Pick<Anthropic.Message,"id"|"usage">):Promise<void>
+}
 export async function extract<T extends z.ZodType>(
   schema: T,
   content: Anthropic.ContentBlockParam[],
+  monitor?:UsageMonitor,
 ): Promise<z.infer<T>> {
   try {
+    monitor?.check();
     const response = await new Anthropic({
       timeout: 22000,
-      maxRetries: 1,
+      maxRetries: monitor ? 0 : 1,
     }).messages.parse({
       model: "claude-haiku-4-5",
       max_tokens: 420,
@@ -37,6 +43,7 @@ export async function extract<T extends z.ZodType>(
       messages: [{ role: "user", content }],
       output_config: { format: zodOutputFormat(schema) },
     });
+    await monitor?.record("insights",response);
     if (response.stop_reason !== "end_turn" || !response.parsed_output)
       throw Error();
     return schema.parse(response.parsed_output);

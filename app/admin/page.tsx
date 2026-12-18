@@ -303,6 +303,12 @@ export default function Admin() {
                 <FeedbackEditor data={data} reload={load} />
               </div>
               <div hidden={area !== "radar"}>
+                <details className="panel">
+                  <summary>Consumo do Radar · últimos 7 dias</summary>
+                  {!data.radarCosts?.length && <p>Aguardando a primeira execução com medição.</p>}
+                  {data.radarCosts?.map(r=><p key={r.day}><b>{r.day.split("-").reverse().join("/")} · US$ {(r.micro/1e6).toFixed(4).replace(".",",")}</b> · {r.searches} buscas · {r.tokens.toLocaleString("pt-BR")} tokens de entrada e saída · {r.calls} respostas</p>)}
+                  <p>Estimativa da Anthropic pelo consumo informado. Não inclui outras rotinas, impostos ou chamadas sem retorno de uso.</p>
+                </details>
                 <div className="deskFilters">
                   <input
                     type="search"
@@ -343,6 +349,7 @@ export default function Admin() {
                           {category} · {p.title}
                         </b>
                         <p>{p.note}</p>
+                        {p.whatsapp && <p>Inscrição por WhatsApp · confira o destino no <a href={p.whatsappSource||p.url} target="_blank" rel="noreferrer">anúncio público</a> antes de aprovar.</p>}
                         {p.positive && <p>Elogios · {p.positive}</p>}
                         {p.negative && <p>Pontos de atenção · {p.negative}</p>}
                         {category === "Relato a verificar" && (
@@ -413,6 +420,7 @@ export default function Admin() {
                               event({
                                 ...known,
                                 ...p.event,
+                                info:{...known?.info,...(p.whatsapp?{whatsapp:p.whatsapp}:{})},
                                 id: known?.id,
                                 draft: id,
                               });
@@ -673,6 +681,11 @@ export default function Admin() {
                       defaultValue={ev.website}
                     />
                   </label>
+                  <label>
+                    Inscrição por WhatsApp (opcional)
+                    <input type="text" name="registrationWhatsapp" placeholder="Link oficial ou número comercial com DDD" defaultValue={ev.info?.whatsapp||""}/>
+                  </label>
+                  <label><input type="checkbox" name="verifiedWhatsapp"/> Conferi o link de inscrição no anúncio da organização.</label>
                   <label>
                     Situação das inscrições
                     <select name="registration" defaultValue={ev.registration}>

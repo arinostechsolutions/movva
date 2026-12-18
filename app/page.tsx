@@ -3,7 +3,7 @@ import {Bell,CalendarCheck} from "lucide-react";
 import {CommunityOffers} from "./CommunityOffers";
 import Movva1000 from "./Movva1000";
 import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices} from "./Agenda";
-import {clockRJ} from "../lib/races";
+import {clockRJ,stage as raceStage} from "../lib/races";
 import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
 import { priority } from "../lib/event-priority";
@@ -679,6 +679,8 @@ export default function Home() {
                 <>
                   <Feedback event={modal} />
                   {modal.price != null && <b>{cost(modal.price)}</b>}
+                  {modal.info?.whatsapp && ["A confirmar","Inscrições abertas"].includes(raceStage(modal)) &&
+                    <a className="cta" data-metric="official" target="_blank" rel="noopener noreferrer" href={modal.info.whatsapp}>Inscrição pelo WhatsApp <ArrowUpRight/></a>}
                   {modal.website && (
                     <a
                       className="cta"

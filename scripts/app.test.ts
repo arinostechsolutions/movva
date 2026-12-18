@@ -435,6 +435,13 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
     details: "",
     starts: today() + "T15:30",
   };
+  const wa = "https://wa.me/5522999990000";
+  await call("event",{...base,registrationWhatsapp:wa},400);
+  await call("event",{...base,registrationWhatsapp:"https://wa.me.example.org/123",verifiedWhatsapp:"on"},400);
+  await call("event",{...base,registrationWhatsapp:wa,verifiedWhatsapp:"on"});
+  assert.equal((await call("load")).events[0].info.whatsapp,wa);
+  await call("event",{...base,registrationWhatsapp:""});
+  assert.equal((await call("load")).events[0].info.whatsapp,undefined);
   await call("event", {
     ...base,
     highlight: "Percurso   pela orla ao nascer do sol",

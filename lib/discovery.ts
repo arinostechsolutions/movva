@@ -1,3 +1,4 @@
+import { registrationLink, whatsappHost } from "./whatsapp";
 import { z } from "zod";
 import { linkKey, titleKey } from "./agent";
 import { sports, dateAdd } from "./shared";
@@ -27,9 +28,11 @@ export const finding = z.object({
   registration: z.enum(stages),
   details: z.string().max(1000),
   website: z.url({ protocol: /^https$/ }),
+  whatsapp: z.string().max(1000).optional(),
   change: z.string().max(250).optional(),
 });
 export type Known = {
+  whatsapp?: string | null;
   title: string;
   starts: string;
   website: string;
@@ -56,11 +59,16 @@ export function matchRace(
   return r.find((k) => {
     if (
       k.website &&
+      !whatsappHost(k.website) &&
+      k.city === e.city &&
       linkKey(k.website) === linkKey(e.website) &&
-      k.starts.slice(0, 4) === e.starts.slice(0, 4)
+      k.starts.slice(0, 4) === e.starts.slice(0, 4) &&
+      (k.starts.slice(0, 10) === e.starts.slice(0, 10) ||
+        titleKey(k.title, "") === titleKey(e.title, ""))
     )
       return true;
-    if (k.starts.slice(0, 10) !== e.starts.slice(0, 10)) return false;
+    if (k.city !== e.city || k.starts.slice(0, 10) !== e.starts.slice(0, 10))
+      return false;
     if (titleKey(k.title, k.starts) === titleKey(e.title, e.starts))
       return true;
     const b = words(k.title);
@@ -84,9 +92,10 @@ export function candidate(
     date = e.starts.slice(0, 10);
   if (
     !url ||
+    whatsappHost(url) ||
     !z.iso.date().safeParse(date).success ||
     date < day ||
-    date > dateAdd(day, e.kind === "Treino" ? 6 : 365)
+    date > dateAdd(day, e.kind === "Treino" ? 45 : 365)
   )
     return;
   if (
@@ -95,8 +104,14 @@ export function candidate(
   )
     return;
   const existing = matchRace(known, e);
-  if (existing && !e.change) return;
-  const { change, price, starts, ...fields } = e;
+  if (
+    existing &&
+    !e.change &&
+    (!registrationLink(e.whatsapp) ||
+      registrationLink(e.whatsapp) === existing.whatsapp)
+  )
+    return;
+  const { change, price, starts, whatsapp, ...fields } = e;
   const event = existing
     ? { id: existing.id }
     : {
@@ -107,13 +122,17 @@ export function candidate(
       };
   return {
     title: e.title,
+    whatsapp: registrationLink(whatsapp) || undefined,
     url,
     target: existing?.id,
     event,
     note: [
       e.city,
       starts,
-      change || e.details,
+      change ||
+        (existing && whatsapp ? "Conferir inscrição por WhatsApp" : e.details),
+      existing ? e.registration : "",
+      existing && price ? "Preço informado R$ " + price : "",
       starts.length === 10 ? "Horário a confirmar" : "",
     ]
       .filter(Boolean)

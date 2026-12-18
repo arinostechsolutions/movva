@@ -11,6 +11,7 @@ export type Stage = (typeof stages)[number] | "Realizado" | "Em andamento";
 export type RaceFields = {
   info?: {
     unknown?: boolean;
+    whatsapp?: string;
     cancellation?: { notice: string; url: string };
     /** Diferencial da prova, até 160 caracteres. */
     highlight?: string;
