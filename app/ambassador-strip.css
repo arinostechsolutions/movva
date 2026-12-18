@@ -12,3 +12,6 @@
 .ambInvite span {margin-top:4px}
 .ambStrip strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;margin-top:6px}
 .ambStrip a:hover strong {color:var(--lime)}
+.ambStrip > div a[aria-hidden] {display:none}
+.ambStrip > div.ambLoop {scroll-snap-type:none;scrollbar-width:none}
+.ambStrip > div.ambLoop a[aria-hidden] {display:block}
