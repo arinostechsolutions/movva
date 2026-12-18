@@ -31,6 +31,7 @@ export type Plan = {
   runs: Run[];
   visits: number;
   days: number;
+  connector?: boolean;
   friends: number;
   code: string | null;
 };

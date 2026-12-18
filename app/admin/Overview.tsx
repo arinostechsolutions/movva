@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
+  Handshake,
   Activity,
   MousePointer2,
   Users,
@@ -34,6 +35,7 @@ export const areas = [
   ["avaliacoes", "Avaliações", MessageSquare],
   ["campanhas", "Campanhas", Trophy],
   ["embaixadores", "Embaixadores", Users],
+  ["connect", "MOVVA Connect", Handshake],
   ["parceiros", "Parceiros", Store],
   ["atendimento", "Atendimento", Inbox],
 ] as const;

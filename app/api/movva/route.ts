@@ -30,6 +30,7 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
 import { personal } from "../../../lib/personal";
+import {connectAction,contactWithReferral} from "../../../lib/connect";
 import { sql } from "drizzle-orm";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -148,7 +149,7 @@ async function handle(b: any) {
     await quota("contact:" + hash(form.email), 8);
     await quota("contact-total", 300);
     const ticket = await one(
-      sql`insert into contact_requests(email,subject,message,whatsapp,details) values(${form.email},${form.subject},${form.message},${phone},${details ? JSON.stringify(details) : null}::jsonb) returning id`,
+      contactWithReferral(sql`insert into contact_requests(email,subject,message,whatsapp,details) values(${form.email},${form.subject},${form.message},${phone},${details ? JSON.stringify(details) : null}::jsonb) returning id`, b.indicacao, details, form.email),
     );
     // The AI price is usually ready when the team opens the request; it can be redone from the panel.
     if (details)
@@ -171,6 +172,7 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action.startsWith("connect")) return connectAction(action,b,a?.email?a.id:undefined,admin,quota);
   if (action === "regionalFeed") return {items:await regionalFeed()};
   if (action === "saveEvent" || action === "friendCode") {
     check(a?.email, "Entre na sua conta.");

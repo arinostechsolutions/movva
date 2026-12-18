@@ -5,6 +5,7 @@ import { MonthField, DateField } from "../Calendar";
 import Loader from "../Loader";
 import { stages, stage, clockRJ } from "../../lib/races";
 import {Convert, Founders, TrialAlerts} from "./Founders";
+import ConnectAdmin from "./ConnectAdmin";
 import AmbAdmin from "./AmbAdmin";
 import SlotAdmin from "./SlotAdmin";
 import FeedbackEditor from "./FeedbackEditor";
@@ -236,6 +237,7 @@ export default function Admin() {
                   ))}
                 </details>
               </div>
+              {area === "connect" && <ConnectAdmin />}
               {area === "embaixadores" && <AmbAdmin />}
               <div hidden={area !== "campanhas"}>
                 <SlotAdmin data={data} reload={load} />

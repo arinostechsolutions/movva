@@ -525,6 +525,7 @@ export default function Home() {
                   <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
                   <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos · {alerts.length}</button>
                  </div>
+                 {data.plan.connector&&<a className="discoverPath" href="/connect"><span><strong>MOVVA Connect</strong>Indicações, comissões e repasses</span><ArrowRight/></a>}
                  <Progress plan={data.plan}/>
                 </>}
                 {data.profile && needsDetails(data.profile) && <button className="moreRadar" onClick={()=>setComplete(true)}>Completar perfil <ArrowRight size={18}/></button>}

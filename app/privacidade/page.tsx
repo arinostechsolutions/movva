@@ -11,6 +11,8 @@ export default function Privacy() {
         MOVVA, é a controladora dos dados pessoais tratados pela plataforma.
         Nosso <a href="/contato">canal de privacidade</a> funciona sem login.
       </p>
+      <h2>MOVVA Connect</h2>
+      <p>Registramos o vínculo de indicação para acompanhar parcerias e calcular comissões. Após aprovação, quem indicou pode consultar nome comercial, cidade, etapa do plano, mensalidades registradas e repasses da indicação. E-mail e telefone do estabelecimento ficam restritos à equipe. Você pode remover a indicação antes de enviar a proposta.</p>
       <h2>O que coletamos e para quê</h2>
       <ul>
         <li>

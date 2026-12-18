@@ -59,7 +59,7 @@ export async function myPlan(user: string, now = clockRJ()): Promise<Plan> {
  and w.monday>=r.first_week and (r.last_week is null or w.monday<=r.last_week))
  select team,id,title,city,place,to_char(start_at,'YYYY-MM-DD"T"HH24:MI') starts,cancelled,changed from dates
  where start_at>=${now}::timestamp and start_at<${day}::date+14 order by start_at,id`),
-    one(sql`select friend_code as code,(select count(*)::int from athletes where invited_by=${user}) friends,
+    one(sql`select friend_code as code,exists(select 1 from connect_members where athlete=${user}) as connector,(select count(*)::int from athletes where invited_by=${user}) friends,
  (select count(*)::int from team_checkins where athlete=${user}) visits,
  (select count(distinct d)::int from personal_challenges p cross join lateral unnest(p.days) d where p.athlete=${user}) days
  from athletes where id=${user}`),
