@@ -7,6 +7,7 @@ import { api } from "../../lib/shared";
 export default function Contact({
   partnership = false,
 }: { partnership?: boolean } = {}) {
+  const [code, refer] = useState("");
   const [ready, enable] = useState(false);
   const [busy, wait] = useState(false),
     [error, say] = useState(""),
@@ -16,7 +17,10 @@ export default function Contact({
   // /contato?assunto=destaque&prova=Nome comes from the event page.
   useEffect(() => {
     enable(true);
-    if (partnership) return;
+    if (partnership) {
+      refer(new URLSearchParams(location.search).get("indicacao") || "");
+      return;
+    }
     const q = new URLSearchParams(location.search);
     if (q.get("assunto") === "destaque") {
       choose(promoteSubject);
@@ -73,6 +77,9 @@ export default function Contact({
             }
           }}
         >
+          {code && <p>Indicação MOVVA Connect. Após aprovação, quem indicou verá o nome comercial, cidade, situação e mensalidades que geram comissão. Seus contatos ficam privados.
+            <input type="hidden" name="indicacao" value={code} />
+            <button type="button" onClick={()=>refer("")}>Remover indicação</button></p>}
           {partnership ? (
             <input type="hidden" name="subject" value={sponsorSubject} />
           ) : (

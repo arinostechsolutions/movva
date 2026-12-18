@@ -296,3 +296,25 @@ create table if not exists growth_jobs (
   synced_at timestamptz,
   primary key(day,kind)
 );
+
+-- MOVVA Connect. Monetary values in cents, rates in basis points.
+create table if not exists connect_members (
+ athlete uuid primary key references athletes(id), code uuid unique not null default gen_random_uuid(),
+ active boolean not null default true, rate int not null check(rate between 1 and 10000),
+ months int not null check(months between 1 and 120)
+);
+create table if not exists connect_referrals (
+ id uuid primary key default gen_random_uuid(), athlete uuid not null references connect_members,
+ company text not null, city text not null, manual boolean not null default false, request_id uuid unique references contact_requests,
+ sponsor_id uuid unique references sponsors, rejected boolean not null default false,
+ rate int not null check(rate between 1 and 10000), months int not null check(months between 1 and 120),
+ created_at timestamptz not null default now(), check(not rejected or sponsor_id is null)
+);
+create unique index if not exists connect_business on connect_referrals(athlete,lower(company),lower(city)) where not rejected;
+create table if not exists connect_receipts (
+ id uuid primary key default gen_random_uuid(), referral uuid not null references connect_referrals,
+ period date not null check(extract(day from period)=1), installment int not null check(installment>0),
+ amount int not null check(amount>0), commission int not null check(commission>0 and commission<=amount),
+ recorded_at timestamptz not null default now(), settled_at timestamptz,
+ unique(referral,period), unique(referral,installment)
+);
