@@ -3,7 +3,9 @@ import { z } from "zod";
 import { q, one } from "./db";
 import { check, dateAdd } from "./shared";
 import { clockRJ } from "./races";
-import { verify, logoUrl } from "./media";
+import { communityKinds } from "./community-types";
+import { impactReport } from "./impact";
+import { sign, verify, logoUrl } from "./media";
 
 const uuid = z.uuid();
 const place = z.string().trim().min(2).max(120);
@@ -25,9 +27,9 @@ export async function teams(
   if (action === "teamList") {
     const search = z.string().trim().max(80).default("").parse(b.search);
     const rows =
-      await q(sql`select t.id,t.name,t.city,t.photo,t.cover,t.owner_id=${me} as mine,u.approved
+      await q(sql`select t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved
  ${visible} left join team_members u on u.team=t.id and u.athlete=${me}
- where position(lower(${search}) in lower(t.name||' '||t.city))>0
+ where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind))>0
  order by mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
     return {
       create:
@@ -44,9 +46,10 @@ export async function teams(
   if (action === "teamSave") {
     check(
       me &&
-        (await one(
-          sql`select 1 from ambassadors where active and athlete=${me}`,
-        )),
+        (b.id ||
+          (await one(
+            sql`select 1 from ambassadors where active and athlete=${me}`,
+          ))),
       "Exclusivo para embaixadores ativos.",
     );
     const { name, city, story } = z
@@ -58,10 +61,19 @@ export async function teams(
       .parse(b);
     const old = b.id
       ? await one(
-          sql`select * from teams where id=${uuid.parse(b.id)} and owner_id=${me}`,
+          sql`select t.* ${visible} where t.id=${uuid.parse(b.id)} and (t.owner_id=${me} or exists(
+            select 1 from team_members where team=t.id and athlete=${me} and approved and manager))`,
         )
       : null;
     check(!b.id || old, "Equipe indisponível.");
+    const kind = z
+      .enum(communityKinds)
+      .parse(b.kind ?? old?.kind ?? communityKinds[0]);
+    const institution = z
+      .string()
+      .trim()
+      .max(100)
+      .parse(b.institution ?? old?.institution ?? "");
     const asset = async (id: unknown) =>
       verify(z.string().parse(id), "amb-" + me, true);
     const media = async (key: string) =>
@@ -83,30 +95,31 @@ export async function teams(
       cover = await media("cover");
     const saved = old
       ? await one(
-          sql`update teams set name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and owner_id=${me} returning id`,
+          sql`update teams set kind=${kind},institution=${institution},name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and (owner_id=${me} or exists(select 1 from team_members where team=${old.id} and athlete=${me} and approved and manager)) returning id`,
         )
       : await one(
-          sql`insert into teams(owner_id,name,city,story,photo,cover,gallery) values(${me},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
+          sql`insert into teams(owner_id,kind,institution,name,city,story,photo,cover,gallery) values(${me},${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
         );
     check(saved, "Não foi possível salvar.");
     return saved;
   }
   const id = uuid.parse(b.id);
   const t = await one(
-    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,a.name as leader,u.approved ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
+    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,a.name as leader,u.approved,u.manager ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
   );
   check(t, "Equipe indisponível.");
-  const mine = t.owner_id === me;
+  const owner = t.owner_id === me;
+  const mine = owner || !!t.manager;
   if (action === "teamDetail") {
     const delta = z.number().int().min(-520).max(12).default(0).parse(b.offset);
     const week = dateAdd(current, 7 * delta);
     const runs =
-      await q(sql`with days as (select r.id,r.weekday,to_char(r.at_time,'HH24:MI') as time,r.place as usual,
+      await q(sql`with days as (select r.id,r.campaign,r.purpose,${mine ? sql`r.outcome,` : sql.empty()}r.weekday,to_char(r.at_time,'HH24:MI') as time,r.place as usual,
  coalesce(d.starts,${week}::date+r.weekday+r.at_time) as start_at,coalesce(d.place,r.place) as place,d.cancelled,
  d.starts is not null and (d.starts<>${week}::date+r.weekday+r.at_time or d.place<>r.place) as changed,r.last_week is not null as ending
  from team_runs r left join team_dates d on d.run=r.id and d.week=${week}
  where r.team=${id} and r.first_week<=${week} and (r.last_week is null or r.last_week>=${week}))
- select days.id,weekday,time,usual,place,cancelled,changed,ending,to_char(start_at,'YYYY-MM-DD"T"HH24:MI') as starts,
+ select days.id,campaign,purpose,${mine ? sql`outcome,` : sql.empty()}weekday,time,usual,place,cancelled,changed,ending,to_char(start_at,'YYYY-MM-DD"T"HH24:MI') as starts,
  exists(select 1 from team_checkins k where k.run=days.id and k.week=${week} and k.athlete=${me}) as attended
  ${mine ? sql`,(select count(*)::int from team_checkins k where k.run=days.id and k.week=${week}) as total` : sql.empty()}
  from days order by start_at,id`);
@@ -118,6 +131,7 @@ export async function teams(
     const { owner_id, ...info } = t;
     return {
       ...info,
+      owner,
       mine,
       logged: !!me,
       photo: image(t.photo),
@@ -130,10 +144,13 @@ export async function teams(
   }
   check(me, "Entre na sua conta.");
   if (action === "teamJoin" || action === "teamLeave") {
-    check(!mine, "Você já administra esta equipe.");
+    check(
+      !owner && (!mine || action === "teamLeave"),
+      "Você já administra esta comunidade.",
+    );
     if (action === "teamJoin")
       await q(
-        sql`insert into team_members(team,athlete) values(${id},${me}) on conflict do nothing`,
+        sql`insert into team_members(team,athlete,shared_with_managers) values(${id},${me},${b.shareManagement===true}) on conflict do nothing`,
       );
     else
       await q(sql`delete from team_members where team=${id} and athlete=${me}`);
@@ -162,22 +179,61 @@ export async function teams(
       where not team_dates.cancelled and team_dates.starts=excluded.starts and team_dates.place=excluded.place
       returning run,week
     )
-    insert into team_checkins(run,week,athlete)
-    select run,week,${me} from (select run,week from locked union all select run,week from eligible_run where frozen) valid
+    insert into team_checkins(run,week,athlete,shared_with_managers)
+    select run,week,${me},exists(select 1 from team_members where team=${id} and athlete=${me} and approved and shared_with_managers) from (select run,week from locked union all select run,week from eligible_run where frozen) valid
     on conflict do nothing returning run`);
     check(hit, "Check-in já feito, cancelado ou fora do horário.");
     return {};
   }
-  check(mine, "Somente o responsável pela equipe.");
+  check(mine, "Apenas administradores desta comunidade.");
+  if (action === "teamSign") return sign("amb-" + me, true);
+  if (action === "teamImpact") return impactReport(id, b, now);
+  if (action === "teamRole") {
+    check(owner, "Apenas o responsável pode alterar administradores.");
+    const row =
+      await one(sql`update team_members set manager=${z.boolean().parse(b.manager)}
+      where team=${id} and athlete=${uuid.parse(b.athlete)} and approved returning team`);
+    check(row, "Selecione um membro aprovado.");
+    return {};
+  }
+  if (action === "teamCampaign") {
+    const day = z.iso.date().parse(b.day),
+      first = monday(day),
+      hour = time.parse(b.time);
+    check(
+      day + "T" + hour >= now && first <= dateAdd(current, 84),
+      "Escolha um horário futuro nas próximas 12 semanas.",
+    );
+    const weekday = (new Date(day).getUTCDay() + 6) % 7;
+    await q(sql`insert into team_runs(team,weekday,at_time,place,first_week,last_week,campaign,purpose)
+      values(${id},${weekday},${hour},${place.parse(b.place)},${first},${first},
+        ${place.parse(b.campaign)},${z.string().trim().min(3).max(400).parse(b.purpose)})`);
+    return { first };
+  }
+  if (action === "teamOutcome") {
+    const run = uuid.parse(b.run);
+    const outcome = z.string().trim().min(3).max(500).parse(b.outcome);
+    const saved = await one(sql`with actual as (
+      insert into team_dates(run,week,starts,place)
+      select r.id,r.first_week,coalesce(d.starts,r.first_week+r.weekday+r.at_time),coalesce(d.place,r.place)
+      from team_runs r left join team_dates d on d.run=r.id and d.week=r.first_week
+      where r.team=${id} and r.id=${run} and r.campaign is not null and not coalesce(d.cancelled,false)
+        and coalesce(d.starts,r.first_week+r.weekday+r.at_time)<=${now}::timestamp
+      on conflict(run,week) do update set place=team_dates.place where not team_dates.cancelled
+        and team_dates.starts<=${now}::timestamp returning run)
+      update team_runs set outcome=${outcome} where id in(select run from actual) returning id`);
+    check(saved, "Ação indisponível, cancelada ou ainda não iniciada.");
+    return {};
+  }
   if (action === "teamPeople") {
     const kind = z.enum(["members", "pending", "attendance"]).parse(b.kind);
     const rows =
       kind === "attendance"
         ? await q(
-            sql`select a.name,left(md5(r.team::text||a.id::text),6) as tag,to_char(k.arrived at time zone 'America/Sao_Paulo','HH24:MI') as arrival from team_checkins k join team_runs r on r.id=k.run join athletes a on a.id=k.athlete where r.team=${id} and k.run=${uuid.parse(b.run)} and k.week=${z.iso.date().parse(b.week)} order by k.arrived,k.athlete limit 26 offset ${limit * page}`,
+            sql`select a.name,left(md5(r.team::text||a.id::text),6) as tag,to_char(k.arrived at time zone 'America/Sao_Paulo','HH24:MI') as arrival from team_checkins k join team_runs r on r.id=k.run join athletes a on a.id=k.athlete where r.team=${id} and (${owner} or k.shared_with_managers) and k.run=${uuid.parse(b.run)} and k.week=${z.iso.date().parse(b.week)} order by k.arrived,k.athlete limit 26 offset ${limit * page}`,
           )
         : await q(
-            sql`select a.name,left(md5(u.team::text||a.id::text),6) as tag,u.athlete from team_members u join athletes a on a.id=u.athlete where u.team=${id} and u.approved=${kind === "members"} order by u.requested,u.athlete limit 26 offset ${limit * page}`,
+            sql`select a.name,left(md5(u.team::text||a.id::text),6) as tag,u.manager,u.athlete from team_members u join athletes a on a.id=u.athlete where u.team=${id} and (${owner} or u.shared_with_managers) and u.approved=${kind === "members"} order by u.requested,u.athlete limit 26 offset ${limit * page}`,
           );
     return { items: rows.slice(0, limit), more: rows.length > limit };
   }
@@ -185,10 +241,10 @@ export async function teams(
     const athlete = uuid.parse(b.athlete);
     const result = z.boolean().parse(b.accept)
       ? await one(
-          sql`update team_members set approved=true where athlete=${athlete} and team=${id} and not approved returning team`,
+          sql`update team_members set approved=true where athlete=${athlete} and team=${id} and not approved and (${owner} or shared_with_managers) returning team`,
         )
       : await one(
-          sql`delete from team_members where athlete=${athlete} and team=${id} and approved=${z.boolean().parse(b.member)} returning team`,
+          sql`delete from team_members where athlete=${athlete} and team=${id} and approved=${z.boolean().parse(b.member)} and not manager and (${owner} or shared_with_managers) returning team`,
         );
     check(result, stale);
     return {};

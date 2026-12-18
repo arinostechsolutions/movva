@@ -198,3 +198,35 @@
 .teams button:disabled {
   opacity: 0.55;
 }
+
+.foundingCommunity {
+  display:inline-flex;
+  padding:5px 10px;
+  margin:6px 0;
+  border:1px solid #e3ff0070;
+  background:#e3ff0012;
+  color:var(--lime);
+  border-radius:20px;
+  font-size:12px;
+  font-weight:800;
+}
+.teams .teamRoster .teamRow {flex-wrap:wrap}
+.impactSheet {overflow-wrap:anywhere;margin-top:20px}
+.impactSheet dl {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.impactSheet dl div {display:flex;flex-direction:column-reverse;padding:14px;border-radius:14px;background:var(--raised);border:1px solid var(--line)}
+.impactSheet dt {font-size:13px}
+.impactSheet dd {font:34px Anton;color:var(--lime);margin:0}
+.impactSheet section {break-inside:avoid;border-top:1px solid var(--line);padding:12px 0}
+.impactSheet small {font-size:12px}
+.impactPrint {display:none}
+@media print {
+  body:has(> .impactPrint) > :not(.impactPrint) {display:none!important}
+  body:has(> .impactPrint), .impactPrint, .impactPrint * {
+    color:#111!important;background:white!important;border-color:#ccc!important;
+    box-shadow:none!important;text-shadow:none!important;
+  }
+  .impactPrint {display:block;font:11pt/1.4 Arial,sans-serif}
+  .impactPrint h2,.impactPrint h3 {font:700 18pt Arial,sans-serif;margin:10px 0;break-after:avoid}
+  .impactPrint p {margin:6px 0}
+  .impactPrint .impactSheet dl {grid-template-columns:repeat(4,1fr);break-inside:avoid}
+}

@@ -250,7 +250,7 @@ function Setup({m}: {m: Mine}) {
     <p role="status">{error}</p>
     <a href={"https://wa.me/?text="+encodeURIComponent("Vem para a MOVVA comigo! "+url)}>Compartilhar no WhatsApp ↗</a>
     <a href={"/embaixadores?perfil="+m.code+"&origem=perfil"}>Ver meu perfil público →</a>
-    <a href="/equipes?nova">Criar minha equipe →</a>
+    <a href="/equipes?nova">Criar minha comunidade →</a>
     <a href="/embaixadores">Meu espaço e QR Code →</a>
   </section>;
   return <section className="ambSingle ambBox ambSetup">
@@ -639,7 +639,7 @@ export default function Ambassadors() {
             </h1>
             <p>Gente da Região dos Lagos que aproxima pessoas pelo esporte.</p>
           </header>
-          {state.mine && <><a className="cta" href="/equipes">Minhas equipes e corres →</a><Space m={state.mine} reload={reload} /></>}
+          {state.mine && <><a className="cta" href="/equipes">Minhas comunidades e corres →</a><Space m={state.mine} reload={reload} /></>}
           {state.people.length > 0 && <Gallery people={state.people} />}
           <section className="ambBox">
             <div className="over">Programa de embaixadores</div>
