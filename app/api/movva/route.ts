@@ -31,6 +31,8 @@ import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
 import { personal } from "../../../lib/personal";
 import {connectAction,contactWithReferral} from "../../../lib/connect";
+import {offers,offerAction} from "../../../lib/community-offers";
+import {phase} from "../../../lib/movvers";
 import { sql } from "drizzle-orm";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -172,6 +174,7 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action.startsWith("offer")) return offerAction(action,b,admin,a?.email?a.id:undefined);
   if (action.startsWith("connect")) return connectAction(action,b,a?.email?a.id:undefined,admin,quota);
   if (action === "regionalFeed") return {items:await regionalFeed()};
   if (action === "saveEvent" || action === "friendCode") {
@@ -260,13 +263,18 @@ async function handle(b: any) {
         where m.code=${code} and m.active and m.published`);
       return person ?? (direct ? null : undefined);
     }
-    const [data,plan,invitation]=await Promise.all([
+    const campaign=phase(day)
+    const [data,plan,invitation,benefits,counter]=await Promise.all([
       summary(day,c,a,panel,reportMonth),
       a?.email&&!panel ? myPlan(a.id) : undefined,
       inviter(),
+      offers(panel,a?.id),
+      !panel && campaign && campaign.n<=90 ? one(sql`select count(*)::int as members from athletes where email is not null`) : undefined,
     ]);
     return {
       ...data,
+      offers:benefits,
+      movvers:counter?.members,
       inviter: invitation,
       plan,
       personal:

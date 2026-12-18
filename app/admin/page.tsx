@@ -5,6 +5,7 @@ import { MonthField, DateField } from "../Calendar";
 import Loader from "../Loader";
 import { stages, stage, clockRJ } from "../../lib/races";
 import {Convert, Founders, TrialAlerts} from "./Founders";
+import {OfferAdmin} from "../CommunityOffers";
 import ConnectAdmin from "./ConnectAdmin";
 import AmbAdmin from "./AmbAdmin";
 import SlotAdmin from "./SlotAdmin";
@@ -226,7 +227,8 @@ export default function Admin() {
                           {r.whatsapp.slice(2)}
                         </a>
                       )}
-                      <Convert ticket={r} reload={load} open={openBrand}/>
+                      {r.details&&!r.sponsor&&<OfferAdmin id={r.id} data={data} refresh={load}/>}
+                      {!data.offers?.some(o=>o.request_id===r.id)&&<Convert ticket={r} reload={load} open={openBrand}/>}
                       <form onSubmit={e=>{
                         if(!archive && r.details && !r.sponsor && !confirm("Arquivar sem ativar a parceria? O pedido continuará em Parcerias atendidas.")){e.preventDefault();return}
                         return submit(archive?"reopenRequest":"resolveRequest",{id:r.id})(e)
@@ -721,10 +723,11 @@ export default function Admin() {
                 <Founders data={data} selected={selected} key={selected} open={openBrand} reload={load}/>
                 {[...(data.requests??[]),...(data.attended??[])].filter(r=>r.details&&!r.sponsor).map(r=>(
                   <details key={r.id} className="panel">
-                    <summary>{r.details?.store} · {data.attended?.some(a=>a.id===r.id)?"Atendido sem ativação":"Aguardando ativação"}</summary>
+                    <summary>{r.details?.store} · {data.offers?.some(o=>o.request_id===r.id)?"Comunidade":data.attended?.some(a=>a.id===r.id)?"Atendido sem ativação":"Aguardando ativação"}</summary>
                     <p>{r.received} · {r.details?.city} · {r.details?.link}</p>
                     <p style={{whiteSpace:"pre-wrap"}}>{r.message}</p>
-                    <Convert ticket={r} reload={load} open={openBrand}/>
+                    <OfferAdmin id={r.id} data={data} refresh={load}/>
+                    {!data.offers?.some(o=>o.request_id===r.id)&&<Convert ticket={r} reload={load} open={openBrand}/>}
                   </details>
                 ))}
                 <h2>Campanhas com vigência no mês</h2>

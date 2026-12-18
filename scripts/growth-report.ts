@@ -1,3 +1,4 @@
+import {campaignReport} from "./movva-1000";
 import type { growth } from "../lib/growth";
 export type Snapshot = Awaited<ReturnType<typeof growth>>;
 export function formatReport(report: Snapshot) {
@@ -5,6 +6,7 @@ export function formatReport(report: Snapshot) {
   return [
     "MOVVA | Crescimento na Região dos Lagos",
     "",
+    ...campaignReport(report),
     ...windows.map((w) =>
       [
         w.start + " a " + w.finish,

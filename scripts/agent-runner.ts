@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
+import {editorial} from "./movva-1000";
 import { growth } from "../lib/growth";
 import { dateAdd } from "../lib/shared";
 import { formatReport } from "./growth-report";
@@ -37,7 +38,9 @@ export async function brief(
   const open = entries.filter(
     (v) => !["Concluído", "Encerrado"].includes(v.stage || ""),
   );
-  const deadlines = open.filter((v) => v.review && v.review <= day);
+  const deadlines = open.filter((v) => v.review && v.review <= day)
+    .sort((a,b)=>a.review!.localeCompare(b.review!));
+  const agenda = open.filter(v=>v.title.startsWith("1000 ·") && v.review === day);
   const queue = offline
     ? "Notion pendente. Conferir prazos no painel."
     : open.length +
@@ -104,6 +107,8 @@ export async function brief(
                       : ""),
               )
           : []),
+        ...agenda.map(v=>"Hoje · "+v.title),
+        editorial(day),
         "Story para aprovação · " + story,
         "Embaixadores · mostrar a escolha na tela e usar o convite individual. Validar datas e condições antes de publicar. Inscrição no canal da organização.",
       ].join("\n\n"),
@@ -117,7 +122,8 @@ export async function brief(
     ? "Revisar solicitações de patrocínio em aberto."
     : s.current.applications
       ? "Avaliar candidaturas sem enviar convites automaticamente."
-      : experiment(s);
+      : s.current.pilots ? "Revisar pilotos próximos do vencimento com os parceiros."
+      : s.current.cold ? "Verificar campanhas sem resgates nos últimos 14 dias." : experiment(s);
   if (kind === "Resultados") {
     const research = await one(
       sql`select payload from growth_jobs where day=${day} and kind='Pesquisa'`,
@@ -163,6 +169,7 @@ export async function brief(
   return {
     partial: partial || !r.previous,
     priority: test,
+    numbers: indicators(s),
     body: [
       "Retorno semanal: " + rate + ". " + queue,
       "Semana anterior → recente. Cadastros " +

@@ -143,6 +143,8 @@ test("Campanha diária, indicadores e revisão semanal sem chamadas externas", a
   assert.match(item.body, /Story/);
   const report = await brief(day, "Resultados", 1);
   assert.equal(report.numbers?.Cadastros, 0);
+  assert.match(report.body,/MOVVA 1000/);
+  assert.equal(report.numbers?.Movvers,0);
   const weekly = await brief(day, "Revisão semanal", 1);
   assert.match(weekly.body, /Experimento/);
 });

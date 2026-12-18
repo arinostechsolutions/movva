@@ -180,7 +180,7 @@ export default function Portal() {
             <p>
               {free
                 ? slot?.finish
-                  ? "Parceiros Fundadores · 30 dias grátis, sem renovação automática."
+                  ? "Parceiros Fundadores · piloto gratuito, sem renovação automática. Extensões por acordo até 90 dias no total."
                   : "Parceiros Fundadores · Você cria o desafio e a MOVVA revisa. Seus 30 dias grátis começam na aprovação."
                 : "Uma campanha por mês para sua categoria. A MOVVA revisa antes da publicação."}
             </p>

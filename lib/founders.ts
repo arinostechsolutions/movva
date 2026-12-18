@@ -22,7 +22,7 @@ export async function founderAction(
   const day = today();
   if (action === "founderConvert") {
     const row = await one(sql`with lead as (
-    select id from contact_requests where id=${id} and details is not null and subject=${sponsorSubject} and sponsor_id is null for update
+    select id from contact_requests where id=${id} and details is not null and subject=${sponsorSubject} and sponsor_id is null and not exists (select 1 from community_offers where request_id=${id} and active) for update
    ), brand as (
     insert into sponsors(name,category,logo,fee) select ${label.parse(b.name)},${label.parse(b.category)},'',0 from lead returning id
    ), coupon as (
@@ -76,12 +76,32 @@ export async function founderAction(
     update contact_requests set invited_at=now() from access where sponsor_id=access.sponsor`);
     return {};
   }
+  if (action === "founderExtend") {
+    check(b.agreed === true, "Confirme o aceite do parceiro.");
+    const until = z.iso.date().parse(b.until);
+    const row = await one(sql`with lead as (
+      select sponsor_id from contact_requests where sponsor_id=${id} and paid_from is null for update
+    ) update challenge_slots t set ends_on=t.ends_on+30
+    from coupons c join lead on lead.sponsor_id=c.sponsor
+    where t.coupon=c.id and c.active and t.trial and t.status='approved'
+    and t.ends_on=${until}::date and t.ends_on-t.starts_on in (29,59)
+    and ${day}::date between t.ends_on-5 and t.ends_on+7
+    and not exists (select 1 from challenge_slots x join challenges h on h.id=x.challenge
+      where x.coupon=c.id and x.id<>t.id and x.status in ('approved','pending')
+      and coalesce(x.starts_on,h.month)<=t.ends_on+30
+      and coalesce(x.ends_on,(h.month+interval '1 month - 1 day')::date)>t.ends_on)
+    returning t.ends_on::text as finish`);
+    check(row,"Confira o prazo, o limite de 90 dias e se existe outra campanha no período.");
+    return row;
+  }
   if (action === "founderPaid") {
     const cents = z.number().int().positive().max(99999999).parse(b.cents);
     check(b.agreed === true, "Confirme o aceite do parceiro.");
-    const row = await one(sql`with changed as (
-     update contact_requests r set paid_from=greatest(${day}::date,t.ends_on+1,(date_trunc('month',t.starts_on)+interval '1 month')::date) from coupons c join challenge_slots t on t.coupon=c.id and t.trial and t.ends_on is not null
-     where r.sponsor_id=${id} and c.sponsor=r.sponsor_id and r.paid_from is null returning r.sponsor_id
+    const row = await one(sql`with lead as (select sponsor_id from contact_requests where sponsor_id=${id} and paid_from is null for update),
+     locked as (select t.ends_on,t.starts_on,c.sponsor from coupons c join challenge_slots t on t.coupon=c.id join lead on c.sponsor=lead.sponsor_id where c.sponsor=${id} and t.trial and t.ends_on is not null for update of t),
+     changed as (
+     update contact_requests r set paid_from=greatest(${day}::date,t.ends_on+1,(date_trunc('month',t.starts_on)+interval '1 month')::date) from locked t
+     where r.sponsor_id=${id} and t.sponsor=r.sponsor_id and r.paid_from is null returning r.sponsor_id
     ) update sponsors set fee=${cents} from changed where id=changed.sponsor_id returning id`);
     check(row, "Já convertido ou sem campanha gratuita.");
     return {};

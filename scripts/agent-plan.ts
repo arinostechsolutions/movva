@@ -1,3 +1,5 @@
+import {phase} from "../lib/movvers";
+import {score} from "./movva-1000";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -114,7 +116,7 @@ export function leadText(l: Lead) {
 }
 export async function scout(day: string, old: Entry[]) {
   const ai = new Anthropic({ timeout: 90000, maxRetries: 0 });
-  const region = new Date(day).getUTCDate() % 2 ? "Araruama" : "Saquarema";
+  const region = phase(day)?.stage === 0 || new Date(day).getUTCDate() % 2 ? "Araruama" : "Saquarema";
   const topics = [
     "cafés e padarias",
     "lojas de corrida",
@@ -199,6 +201,7 @@ export async function scout(day: string, old: Entry[]) {
 export function indicators(s: Snapshot) {
   const [d] = s.windows;
   return {
+    ...score(s),
     Cadastros: d.accounts,
     Indicações: d.referred,
     Participações: d.participations,

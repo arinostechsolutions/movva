@@ -140,6 +140,7 @@ export function Founders({
   const min = lead?.paid && lead.paid > data.day ? lead.paid : data.day;
   const [start, setStart] = useState("");
   const until = start ? dateAdd(start, 29) : "";
+  const duration = trial?.finish && trial.begin ? remaining(trial.finish,trial.begin) : 30;
   const days = trial?.finish ? remaining(trial.finish, data.day) : 0;
   async function run(action: string, fields: object, message: string) {
     wait(true);
@@ -285,12 +286,18 @@ export function Founders({
                       </strong>
                       <progress
                         aria-label="Dias decorridos"
-                        max={30}
-                        value={Math.max(0, Math.min(30, 30 - days))}
+                        max={duration}
+                        value={Math.max(0, Math.min(duration, duration - days))}
                       />
                       <p>
-                        {trial.issued} participações · {trial.redeemed} resgates
+                        {trial.issued} participações · {trial.redeemed} resgates · {duration} dias de piloto
                       </p>
+                      {free && duration < 90 && trial.status==="approved" && <>
+                        <p>Revisão mensal · prorrogue com aceite de 5 dias antes a 7 dias após o fim, até 90 dias no total. A data do sorteio não muda.</p>
+                        {days<=6 && days>=-6 && <button type="button" disabled={busy} onClick={()=>{
+                          if(confirm("O parceiro aceitou prorrogar até "+short(dateAdd(trial.finish!,30))+" sem cobrança?")) void run("founderExtend",{agreed:true,until:trial.finish},"Piloto prorrogado por 30 dias.")
+                        }}>Prorrogar por 30 dias</button>}
+                      </>}
                     </>
                   ) : (
                     <p>
@@ -331,7 +338,7 @@ export function Founders({
                 }}
               >
                 <p>
-                  A nova cota vale após os 30 dias gratuitos. A cobrança é feita
+                  A nova cota vale após o período gratuito. A cobrança é feita
                   fora da MOVVA.
                 </p>
                 <label>

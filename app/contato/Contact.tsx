@@ -60,13 +60,14 @@ export default function Contact({
                 fields.set(
                   "message",
                   [
-                    "Interesse em patrocínio · " + fields.get("benefit"),
+                    String(fields.get("plan"))+" · " + fields.get("benefit"),
                     draft.trim(),
                   ]
                     .filter(Boolean)
                     .join("\n"),
                 );
                 fields.delete("benefit");
+                fields.delete("plan");
               }
               const result = await api("contact", Object.fromEntries(fields));
               set(result.id);
@@ -176,6 +177,16 @@ export default function Contact({
                   ))}
                 </select>
               </label>
+              {partnership ? (
+                <label style={{ gridColumn: "1/-1" }}>
+                  Modalidade de parceria
+                  <select name="plan">
+                    <option>Interesse em patrocínio</option>
+                    <option>Comunidade gratuita</option>
+                    <option>Piloto fundador</option>
+                  </select>
+                </label>
+              ) : null}
               {partnership ? (
                 <label style={{ gridColumn: "1/-1" }}>
                   Qual benefício você quer oferecer?

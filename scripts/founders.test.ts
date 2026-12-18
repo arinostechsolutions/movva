@@ -106,6 +106,19 @@ test("parceria • conversão única, convite, virada de ano, vencimento e plano
   assert.equal((await view()).partners.find((p) => p.id === id)?.founder, true);
   const first = await act("participate");
   assert.equal((await view()).slots[0].finish, "2027-01-14");
+  const extend = (until:string, agreed=true)=>exec("founderExtend",{id,until,agreed});
+  await assert.rejects(extend("2027-01-14"),/prazo/);
+  await pg.exec("begin");
+  try {
+    t.mock.timers.setTime(Date.parse("2027-01-12T16:00:00Z"));
+    await assert.rejects(extend("2027-01-14",false),/aceite/);
+    assert.equal((await extend("2027-01-14")).finish,"2027-02-13");
+    await assert.rejects(extend("2027-01-14"),/prazo/);
+    t.mock.timers.setTime(Date.parse("2027-02-13T16:00:00Z"));
+    assert.equal((await extend("2027-02-13")).finish,"2027-03-15");
+    t.mock.timers.setTime(Date.parse("2027-03-15T16:00:00Z"));
+    await assert.rejects(extend("2027-03-15"),/prazo/);
+  } finally { await pg.exec("rollback"); }
   t.mock.timers.setTime(Date.parse("2027-01-02T16:00:00Z"));
   assert.equal((await act("participate")).code, first.code);
   assert.equal((await view()).pastDraws.length, 0);
