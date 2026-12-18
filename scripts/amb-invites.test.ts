@@ -1,3 +1,4 @@
+import { community } from "../lib/community";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
@@ -112,4 +113,29 @@ test("Convite • cadastro, renovação, expiração, recusa e vínculo por e-ma
     ).rows[0].published,
     false,
   );
+
+  const member = await signedIn("existing");
+  assert.equal(member.ambassador.published, false);
+  const call = (op:string,b={},admin=false) => community(op,b,member,admin,quota);
+  const { mine } = await call("ambDirectory") as any;
+  assert.equal(mine.city,data.city);
+  assert.equal(mine.instagram,"ana");
+  assert.ok(!mine.phone);
+  const target={code:mine.code};
+  await assert.rejects(call("ambRemind",target));
+  await call("ambRemind",target,true);
+  assert.equal(recipient,email);
+  assert.match(sent,/embaixadores\?configurar=1/);
+  const draft={setup:true,badge:"ambassador",published:false,city:"Saquarema",instagram:""};
+  await call("ambSave",draft);
+  await assert.rejects(call("ambSave",{...draft,published:true}));
+  const saved=(await call("ambDirectory") as any).mine;
+  assert.equal(saved.city,draft.city);
+  assert.equal(saved.instagram,"");
+  assert.equal((await call("ambDirectory",target) as any).people.length,0);
+  await call("ambSave",{...draft,sport:"Corrida",published:true});
+  assert.equal((await signedIn("existing")).ambassador.published,true);
+  assert.equal((await call("ambDirectory",target) as any).people.length,1);
+  await assert.rejects(call("ambSave",draft));
+  await assert.rejects(call("ambRemind",target,true));
 });

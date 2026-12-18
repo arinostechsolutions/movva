@@ -228,6 +228,11 @@ export default function Home() {
   useEffect(() => {
     if (!data || checked.current) return;
     checked.current = true;
+    if (new URLSearchParams(location.search).has("ativarPerfil")) {
+      if (data.profile) location.replace("/embaixadores?configurar=1");
+      else show("join");
+      return;
+    }
     if (data.profile || data.name || tab !== 0 || modal) return;
     if(new URLSearchParams(location.search).has("equipe")) {show("join");return}
     if(new URLSearchParams(location.search).has("amigo") || new URLSearchParams(location.search).has("convite")) {show("register");return}
@@ -401,6 +406,14 @@ export default function Home() {
                     </button>
                   )}
                 </div>
+                {data.profile?.ambassadorPublished === false && (
+                  <a className="ambResume" href="/embaixadores?configurar=1">
+                    <img src="/embaixador.svg" alt="Embaixador MOVVA" width="134" />
+                    <strong>Seu perfil ainda está privado</strong>
+                    <span>Apareça na comunidade e libere seu link de convite.</span>
+                    <b>Finalizar meu perfil <ArrowRight size={17}/></b>
+                  </a>
+                )}
                 {!prefs && !data.name && <p className="radarExplain">Encontre eventos, participe de desafios e ganhe benefícios na Região dos Lagos.</p>}
                 {data.plan&&<div className="agendaTools">
                   <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
@@ -594,6 +607,10 @@ export default function Home() {
               profile={data?.profile}
               training={() => go(1)}
               done={async (message) => {
+                if (new URLSearchParams(location.search).has("ativarPerfil")) {
+                  location.replace("/embaixadores?configurar=1");
+                  return;
+                }
                 const team = new URLSearchParams(location.search).get("equipe");
                 if(team && /^[a-f0-9-]{36}$/.test(team)){location.assign("/equipes?id="+team); return}
                 if(saveAfterLogin && returnRace){

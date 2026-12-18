@@ -8,6 +8,7 @@ type Panel = {
     email: string;
     published: boolean;
     active: boolean;
+    stage: string;
     visits: number;
     registrations: number;
     entries: number;
@@ -19,6 +20,18 @@ export default function AmbAdmin() {
   const [data, set] = useState<Panel>(),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
+  async function remind(code: string, name: string) {
+    if (!confirm("Enviar por e-mail um lembrete para " + name + " finalizar o perfil?")) return;
+    wait(true);
+    try {
+      await api("ambRemind", { code });
+      say("Lembrete enviado para " + name + ".");
+    } catch (error) {
+      say((error as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
   async function run(email?: string, active = true) {
     wait(true);
     say("");
@@ -111,15 +124,15 @@ export default function AmbAdmin() {
                     </td>
                     <td>
                       {m.published ? (
-                        <a href={"/embaixadores?perfil=" + m.code + "&origem=admin"}>Público</a>
+                        <a href={"/embaixadores?perfil=" + m.code + "&origem=admin"}>Perfil publicado</a>
                       ) : m.active ? (
-                        "Privado"
+                        <>{m.stage}<br/><button disabled={busy} onClick={() => remind(m.code,m.name)}>Enviar lembrete</button></>
                       ) : (
                         "Suspenso"
                       )}
                     </td>
                     <td>{m.visits}</td>
-                    <td>{m.registrations}</td>
+                    <td>{m.registrations}{m.registrations > 0 && <small> · Primeira indicação feita</small>}</td>
                     <td>{m.entries}</td>
                     <td>{m.redemptions}</td>
                     <td>

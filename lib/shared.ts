@@ -146,6 +146,7 @@ export function needsDetails(p?: {
 }
 export type Profile = {
   photo?:string;cover?:string;
+  ambassadorPublished?: boolean;
   ambassadorBadge?: "ambassador" | "founder";
   foundingMember?: boolean;
   full_name: string | null;
