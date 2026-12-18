@@ -168,6 +168,7 @@ export type Data = {
   profile?: Profile;
   day: string;
   events: EventItem[];
+  radarCosts?: {day:string;searches:number;tokens:number;micro:number;calls:number}[];
   drafts?: {
     id: string;
     category: string;
@@ -179,6 +180,8 @@ export type Data = {
       positive?: string;
       negative?: string;
       target?: string;
+      whatsapp?: string;
+      whatsappSource?: string;
       event?: Partial<EventItem>;
       urls?: string[];
     };

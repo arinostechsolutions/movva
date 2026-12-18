@@ -332,3 +332,11 @@ create table if not exists community_uses (
  primary key(offer,athlete)
 );
 create index if not exists community_use_time on community_uses(used);
+
+-- Anthropic usage per Radar response. No prompt, content or contact data.
+create table if not exists radar_usage (
+ response_id text primary key, day date not null, task text not null,
+ input_tokens int not null, output_tokens int not null, searches int not null,
+ cache_write int not null, cache_read int not null, micro_usd bigint not null
+);
+create index if not exists radar_usage_day on radar_usage(day);

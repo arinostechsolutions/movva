@@ -31,6 +31,7 @@ import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
 import { personal } from "../../../lib/personal";
 import {connectAction,contactWithReferral} from "../../../lib/connect";
+import {registrationLink} from "../../../lib/whatsapp";
 import {offers,offerAction} from "../../../lib/community-offers";
 import {phase} from "../../../lib/movvers";
 import { sql } from "drizzle-orm";
@@ -283,9 +284,10 @@ async function handle(b: any) {
               sql`select slug,cardinality(days)::int as count,${day}::date=any(days) as marked from personal_challenges where athlete=${a.id}`,
             )
           : [],
+      radarCosts:panel?await q(sql`select day::text as day,sum(searches)::int searches,sum(input_tokens+output_tokens)::int tokens,sum(micro_usd)::int micro,count(*)::int calls from radar_usage where day between ${day}::date-6 and ${day}::date group by day order by day desc`):undefined,
       drafts: panel
         ? await q(
-            sql`select id,category,payload from radar_drafts where not dismissed order by created desc limit 100`,
+            sql`select id,category,payload from radar_drafts where not dismissed order by (category='Alerta de prova') desc,created desc limit 200`,
           )
         : undefined,
       founderEnrollment: !panel && !a && founderEnrollmentOpen(),
@@ -404,6 +406,11 @@ async function handle(b: any) {
     return readEvent(z.string().min(10).max(4000).parse(b.text), day);
   if (action === "event") {
     const e = eventInput.parse(b);
+    const wa=registrationLink(b.registrationWhatsapp);
+    if(b.registrationWhatsapp){
+      check(wa,"Use o link oficial de inscrição do WhatsApp, com DDI e DDD ou convite válido.");
+      check(b.verifiedWhatsapp==="on","Confirme o link na divulgação oficial.");
+    }
     const cancellation = e.registration === "Cancelado" && typeof b.cancelNotice === "string"
       ? { notice: z.string().trim().max(450).parse(b.cancelNotice), url: raceSchema.website.parse(b.cancelUrl) }
       : null;
@@ -423,6 +430,9 @@ async function handle(b: any) {
     const saved = await one(
       sql`insert into radar_events(id,title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked) values(coalesce(${id.optional().parse(b.id) ?? null}::uuid,gen_random_uuid()),${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day}) on conflict(id) do update set title=excluded.title,city=excluded.city,sport=excluded.sport,place=excluded.place,starts=excluded.starts,kind=excluded.kind,details=excluded.details,organizer=excluded.organizer,price=excluded.price,registration=excluded.registration,website=excluded.website,opens=excluded.opens,closes=excluded.closes,ends=excluded.ends,checked=excluded.checked returning id`,
     );
+    if(typeof b.registrationWhatsapp==="string"){
+      await q(sql`update radar_events set info=case when ${wa}::text='' then info-'whatsapp' else info||jsonb_build_object('whatsapp',${wa}::text) end where id=${saved.id}`)
+    }
     if (cancellation?.notice || cancellation?.url) {
       await q(sql`update radar_events set info=info||jsonb_build_object('cancellation',${JSON.stringify(cancellation)}::jsonb) where id=${saved.id}`);
     } else if (b.id && (e.registration !== "Cancelado" || cancellation)) {

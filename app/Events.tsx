@@ -543,6 +543,8 @@ export function RaceDetails({
           {fmt(until, { dateStyle: "short" })} às {until.slice(11)}
         </p>
       )}
+      {e.info?.whatsapp && (status==="Inscrições abertas"||status==="A confirmar") &&
+        <a className="cta official" data-metric="official" target="_blank" rel="noopener noreferrer" href={e.info.whatsapp}>Inscrição pelo WhatsApp <ArrowUpRight/></a>}
       {e.website && (
         <a
           data-metric="official" className="cta official"

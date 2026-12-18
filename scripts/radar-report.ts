@@ -116,6 +116,7 @@ export async function report(
   day: string,
   failures: number,
   sources: number,
+  usage = "",
 ) {
   if (!process.env.RADAR_REPORT_TO) return;
   await db`create table if not exists radar_daily_mail(day date primary key, snapshot jsonb not null, subject text not null, body text not null, receipt text, sent_at timestamptz)`;
@@ -152,6 +153,9 @@ export async function report(
     return [
       clean(d.category) + " · " + clean(p.title || p.edition || p.event?.title),
       clean(p.note),
+      p.whatsapp
+        ? "WhatsApp · confirmar o canal oficial antes de publicar"
+        : "",
       clean(p.url || p.event?.website || p.urls?.[0]),
     ]
       .filter(Boolean)
@@ -164,18 +168,31 @@ export async function report(
     fresh.length +
     " novidades" +
     (failures ? " · execução parcial" : "");
-  const ending=await db`select s.name,to_char(t.ends_on,'DD/MM/YYYY') as finish from challenge_slots t join coupons c on c.id=t.coupon join sponsors s on s.id=c.sponsor join contact_requests r on r.sponsor_id=s.id where t.trial and r.paid_from is null and t.ends_on between ${day}::date and ${day}::date+4 order by t.ends_on`
+  const ending =
+    await db`select s.name,to_char(t.ends_on,'DD/MM/YYYY') as finish from challenge_slots t join coupons c on c.id=t.coupon join sponsors s on s.id=c.sponsor join contact_requests r on r.sponsor_id=s.id where t.trial and r.paid_from is null and t.ends_on between ${day}::date and ${day}::date+4 order by t.ends_on`;
   const body = [
     subject,
-    ...ending.map(r=>"Fim do período gratuito · "+clean(r.name)+" · "+r.finish+" · Confira em Parceiros"),
+    usage,
+    ...ending.map(
+      (r) =>
+        "Fim do período gratuito · " +
+        clean(r.name) +
+        " · " +
+        r.finish +
+        " · Confira em Parceiros",
+    ),
     failures
       ? "Atenção · " +
         failures +
         " falha(s) na pesquisa. Verificar os logs do Railway."
       : "Pesquisa concluída sem falhas registradas.",
-    next.filter(e=>e.highlight).length+" provas futuras com diferencial e "+next.filter(e=>e.circuit).length+" ligadas a circuitos.",
-    (sources ? sources + " URLs distintas consultadas nesta execução." :
-      "Nenhuma nova URL nesta execução. As tarefas já concluídas no dia não são repetidas.") +
+    next.filter((e) => e.highlight).length +
+      " provas futuras com diferencial e " +
+      next.filter((e) => e.circuit).length +
+      " ligadas a circuitos.",
+    (sources
+      ? sources + " URLs distintas consultadas nesta execução."
+      : "Nenhuma nova URL nesta execução. As tarefas já concluídas no dia não são repetidas.") +
       " A busca externa é seletiva. A comparação cobre toda a agenda cadastrada.",
     section(
       "ALTERAÇÕES PUBLICADAS" + (last ? " DESDE " + last.date : ""),
