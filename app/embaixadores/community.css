@@ -272,3 +272,20 @@
 }
 .galleryActions a:first-child::after { content: ""; position: absolute; inset: 0 }
 .galleryActions a + a { position: relative }
+
+.ambSetup [hidden] {display:none}
+.ambSetup h1,.ambDone h1 {font:clamp(32px,8vw,50px)/1.12 Anton; margin:20px 0 12px}
+.ambSteps {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--lime);font-size:12px;font-weight:800}
+.ambSteps progress {width:24%;height:8px;accent-color:var(--lime)}
+.ambSetup label {display:grid;gap:7px;margin:16px 0}
+.ambSetup label:has(input[type=checkbox]) {display:flex;align-items:center}
+.ambSetup input,.ambSetup select,.ambSetup textarea {min-width:0;max-width:100%}
+.ambSetup small {display:block;margin-top:12px;color:var(--muted)}
+.ambSetup .ambLinks {justify-content:space-between;flex-wrap:wrap}
+.ambSetup .ambLinks button {padding:12px 0}
+.ambSetup [role=alert] {color:#ffa893}
+.ambDone {text-align:center}
+.ambDone a {justify-content:center;padding:10px}
+.ambDone > img {animation:ambArrival .55s cubic-bezier(.2,.9,.35,1.25)}
+@keyframes ambArrival {from {opacity:0;transform:translateY(16px) scale(.72) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce) {.ambDone > img {animation:none}}

@@ -4,6 +4,7 @@ import { one, q } from "./db";
 import { check, today } from "./shared";
 import { clockRJ } from "./races";
 import { publicPicks } from "./recommendations";
+import { remindAmbassador } from "./amb-invites";
 import { sign, verify, logoUrl } from "./media";
 
 const stats = sql`m.visits,
@@ -47,6 +48,13 @@ export async function community(
   admin: boolean,
   quota: (key: string, n: number) => Promise<void>,
 ) {
+  if (action === "ambRemind") {
+    check(admin, "Entre no painel.");
+    const code = z.uuid().parse(b.code);
+    await quota("ambReminder:" + code, 1);
+    await remindAmbassador(code);
+    return {};
+  }
   if (action === "ambAdmin" || action === "ambActivate") {
     check(admin, "Entre no painel.");
     if (action === "ambActivate") {
@@ -63,7 +71,10 @@ export async function community(
     }
     return {
       members: await q(
-        sql`select a.name,a.email,m.code,m.active,m.published,${stats} from ambassadors m join athletes a on a.id=m.athlete order by m.created_at desc`,
+        sql`select a.name,a.email,m.code,m.active,m.published,
+          case when m.info='{}'::jsonb then 'Conta ativada'
+               when coalesce(m.info->>'city','')='' or coalesce(m.info->>'sport','')='' then 'Perfil incompleto'
+               else 'Perfil privado' end as stage,${stats} from ambassadors m join athletes a on a.id=m.athlete order by m.created_at desc`,
       ),
       ideas: await q(
         sql`select a.name,i.message,i.created_at from ambassador_ideas i join athletes a on a.id=i.athlete order by i.created_at desc limit 100`,
@@ -107,6 +118,13 @@ export async function community(
       (await one(
         sql`select ${fields},m.published,a.founding_member_at is not null as founder,${stats} from ambassadors m join athletes a on a.id=m.athlete where m.active and m.athlete=${a.id}`,
       ));
+    if (mine && !mine.published) {
+      const application = await one(sql`select city, instagram from ambassador_applications
+        where email=${a.email} and accepted_at is not null order by accepted_at desc limit 1`);
+      if (application) {
+        mine.info = {city: application.city, instagram: application.instagram.replace(/^@/, ""), ...mine.info};
+      }
+    }
     if (mine)
       mine.offers =
         await q(sql`select t.id,t.title,s.name as brand,t.extras->>'ambassador' as extra
@@ -159,9 +177,9 @@ export async function community(
   }
   check(
     await one(
-      sql`update ambassadors set info=${JSON.stringify(info)}::jsonb,published=${published},badge=${badge} where athlete=${a.id} and active returning code`,
+      sql`update ambassadors set info=${JSON.stringify(info)}::jsonb,published=${published},badge=${badge} where athlete=${a.id} and active and (not ${b.setup === true} or not published) returning code`,
     ),
-    "Acesso encerrado.",
+    "Acesso ou publicação mudou. Atualize a página.",
   );
   return {};
 }

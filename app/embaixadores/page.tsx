@@ -193,6 +193,109 @@ function Picture({
     </div>
   );
 }
+function Setup({m}: {m: Mine}) {
+  const [step, move] = useState(1);
+  const [preview, setPreview] = useState<Person>(m);
+  const [busy, wait] = useState(false);
+  const [error, say] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const url = ambassadorUrl(m.code);
+  useEffect(() => {
+    window.scrollTo(0,0);
+    title.current?.focus({preventScroll:true});
+  },[step]);
+  useEffect(() => () => {
+    for (const src of [preview.photo,preview.cover]) if(src?.startsWith("blob:")) URL.revokeObjectURL(src);
+  },[preview]);
+  function next() {
+    if (!form.current || busy || step>2) return;
+    const f = new FormData(form.current);
+    if (!String(f.get("city")).trim() || !String(f.get("sport")).trim()) {
+      say("Preencha a cidade e a modalidade."); move(1); return;
+    }
+    if(!/^@?[a-zA-Z0-9._]{0,30}$/.test(String(f.get("instagram")).trim())){
+      say("Informe apenas o @ do Instagram, sem o link.");move(1);return;
+    }
+    if(!/^(?:[1-9]\d{9,10})?$/.test(String(f.get("phone")).trim())){
+      say("Use DDD e número, só dígitos.");move(2);return;
+    }
+    say("");
+    if(step===2){
+      const image = (key:"photo"|"cover")=>{
+        const file=f.get(key) as File;
+        return file.size ? URL.createObjectURL(file) : f.has("remove"+key) ? "" : m[key];
+      };
+      const values = Object.fromEntries(Array.from(f.entries()).filter(([,v]) => typeof v==="string").map(([k,v])=>[k,String(v).trim()]));
+      setPreview({...m,...values,instagram:values.instagram.replace(/^@/,""),photo:image("photo"),cover:image("cover")});
+    }
+    move(step+1);
+  }
+  async function save(publish: boolean) {
+    if (!form.current || busy || (publish && step!==3)) return;
+    wait(true);say("");
+    try {
+      await saveProfile(new FormData(form.current),publish,true);
+      if (!publish) { location.assign("/embaixadores?rascunho=1"); return; }
+      move(4);
+    } catch (e) { say((e as Error).message); }
+    finally { wait(false); }
+  }
+  if (step===4) return <section className="ambSingle ambBox ambDone">
+    <img width="195" src="/embaixador.svg" alt="Embaixador MOVVA"/>
+    <h1 ref={title} tabIndex={-1}>Você está no ar!</h1>
+    <p>Seu perfil já aparece na comunidade. Convide alguém para dar o próximo passo.</p>
+    <input readOnly aria-label="Link de convite" value={url} onFocus={e=>e.target.select()}/>
+    <button className="cta" onClick={async()=>{try{await navigator.clipboard.writeText(url);say("Link copiado.")}catch{say("Selecione o link acima e copie.")}}}>Copiar meu convite <Copy size={18}/></button>
+    <p role="status">{error}</p>
+    <a href={"https://wa.me/?text="+encodeURIComponent("Vem para a MOVVA comigo! "+url)}>Compartilhar no WhatsApp ↗</a>
+    <a href={"/embaixadores?perfil="+m.code+"&origem=perfil"}>Ver meu perfil público →</a>
+    <a href="/equipes?nova">Criar minha equipe →</a>
+    <a href="/embaixadores">Meu espaço e QR Code →</a>
+  </section>;
+  return <section className="ambSingle ambBox ambSetup">
+    <div className="ambSteps">EMBAIXADORES · {step} DE 3 <progress value={step} max={3}/></div>
+    <h1 ref={title} tabIndex={-1}>{["Sua identidade","Sua história","Veja como ficou"][step-1]}</h1>
+    <form ref={form} noValidate onSubmit={e=>{e.preventDefault();next()}}>
+      <div hidden={step!==1}>
+        <p>Olá, {m.name}! Só cidade e modalidade são obrigatórias para publicar.</p>
+        <label>Cidade<input name="city" maxLength={70} defaultValue={m.city} required placeholder="Ex. Araruama"/></label>
+        <label>Modalidade<input name="sport" maxLength={70} defaultValue={m.sport} required placeholder="Ex. Corrida"/></label>
+        <label>Instagram público (opcional)<input name="instagram" defaultValue={m.instagram} maxLength={31} placeholder="@seuperfil"/></label>
+        <Picture name="photo" label="Foto opcional · 600 × 600 px" src={m.photo}/>
+        {m.founder ? <label>Selo em destaque<select name="badge" defaultValue={m.badge}>
+          <option value="ambassador">Embaixador MOVVA</option><option value="founder">Membro Fundador</option>
+        </select></label> : <input type="hidden" name="badge" value="ambassador"/>}
+      </div>
+      <div hidden={step!==2}>
+        <p>Tudo aqui é opcional. Você pode completar depois.</p>
+        <Picture name="cover" label="Capa · 1200 × 460 px" src={m.cover}/>
+        <label>Minha história<textarea name="bio" maxLength={360} defaultValue={m.bio} placeholder="Como o esporte entrou na sua vida?"/></label>
+        <label>Equipe ou assessoria<input name="team" maxLength={70} defaultValue={m.team}/></label>
+        <label>WhatsApp público com DDD (só números)<input name="phone" inputMode="numeric" maxLength={11} defaultValue={m.phone}/></label>
+        <label>Próximo treino aberto<input name="training" maxLength={160} defaultValue={m.training}/></label>
+      </div>
+      {step<3 ? <small>Imagens em JPG, PNG ou WebP até 8 MB. Mesmo em rascunho, ficam acessíveis pelo link do arquivo.</small> :
+        <><Profile p={preview}/><p>Ao publicar, qualquer visitante poderá ver seu apelido, selo, imagens e os dados acima, inclusive os contatos que você incluiu.</p></>}
+      {error && <p role="alert">{error}</p>}
+      {step<3 ? <button key="advance" type="submit" disabled={busy} className="cta">{step===1?"Continuar":"Ver prévia"} →</button> :
+        <button key="publish" type="button" disabled={busy} className="cta" onClick={()=>save(true)}>Publicar meu perfil</button>}
+      <div className="ambLinks">
+        {step>1 && <button type="button" disabled={busy} onClick={()=>{say("");move(step-1)}}>Voltar</button>}
+        <button type="button" disabled={busy} onClick={()=>save(false)}>Salvar e finalizar depois</button>
+      </div>
+    </form>
+  </section>;
+}
+async function saveProfile(d: FormData,published:boolean,setup=false) {
+  for (const k of ["photo","cover"]) {
+    const file=d.get(k) as File;
+    d.delete(k);
+    if(file.size) d.set(k,await upload(file,true,"ambassador"));
+  }
+  await api("ambSave",{...Object.fromEntries(d),published,setup});
+}
+
 function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
   const url = ambassadorUrl(m.code);
   const [busy, wait] = useState(false),
@@ -209,15 +312,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
         form.reset();
         say("Ideia enviada à equipe MOVVA.");
       } else {
-        for (const k of ["photo", "cover"]) {
-          const f = d.get(k) as File;
-          d.delete(k);
-          if (f.size) d.set(k, await upload(f, true, "ambassador"));
-        }
-        await api("ambSave", {
-          ...Object.fromEntries(d),
-          published: d.has("published"),
-        });
+        await saveProfile(d,d.has("published"));
         await reload();
         say(d.has("published") ? "Perfil publicado." : "Perfil privado.");
       }
@@ -319,7 +414,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
             </p>
           </div>
         </div>
-        <form
+        {m.published ? <form
           className="ambBox"
           key={JSON.stringify(m)}
           onSubmit={(e) => submit(e)}
@@ -391,7 +486,7 @@ function Space({ m, reload }: { m: Mine; reload: () => Promise<void> }) {
           <button className="cta" disabled={busy}>
             Salvar perfil
           </button>
-        </form>
+        </form> : <div><a className="cta" href="/embaixadores?configurar=1">Revisar e publicar perfil →</a></div>}
       </div>
       <div className="ambLayout">
         <div className="ambBox">
@@ -507,7 +602,13 @@ export default function Ambassadors() {
           {code ? "Embaixadores" : "Perfil"}
         </a>
       </div>
-      {code ? (
+      {!code && new URLSearchParams(location.search).has("configurar") && !state.mine?.published ? (
+        state.mine ? <Setup m={state.mine}/> : <section className="ambSingle ambBox">
+          <h2>Entre com a conta do convite</h2>
+          <p>Use o mesmo e-mail da ativação. Se ainda não aceitou o convite, abra o link recebido por e-mail.</p>
+          <a className="cta" href="/?ativarPerfil=1">Entrar na MOVVA</a>
+        </section>
+      ) : code ? (
         <div className="ambSingle">
           {person ? (
             <>
@@ -524,6 +625,12 @@ export default function Ambassadors() {
         </div>
       ) : (
         <>
+          {state.mine && !state.mine.published && <section className="ambBox">
+            <h2>Seu perfil está privado</h2>
+            {new URLSearchParams(location.search).has("rascunho") && <p role="status">Rascunho salvo. Só você vê esta prévia.</p>}
+            <p>Revise seus dados e publique para liberar seu link e QR Code.</p>
+            <a className="cta" href="/embaixadores?configurar=1">Finalizar meu perfil →</a>
+          </section>}
           <header className="ambHero">
             <img src="/embaixador.svg" width="170" alt="Embaixador MOVVA" />
             <h1>

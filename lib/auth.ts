@@ -97,7 +97,7 @@ export const founderEnrollmentOpen = () => process.env.FOUNDER_ENROLLMENT_OPEN !
 export async function signedIn(token?: string) {
   if (!token) return;
   const key = digest(token);
-  return one(sql`select a.id,a.founding_member_at,(select jsonb_build_object('badge',badge,'photo',info->>'photo','cover',info->>'cover') from ambassadors where athlete=a.id and active) as ambassador,a.name,a.full_name,a.email,to_char(a.birth_date,'YYYY-MM-DD') birth_date,a.gender,a.activities,a.whatsapp
+  return one(sql`select a.id,a.founding_member_at,(select jsonb_build_object('badge',badge,'published',published,'photo',info->>'photo','cover',info->>'cover') from ambassadors where athlete=a.id and active) as ambassador,a.name,a.full_name,a.email,to_char(a.birth_date,'YYYY-MM-DD') birth_date,a.gender,a.activities,a.whatsapp
  from athletes a where (a.email is null and a.session_hash=${key}) or a.id=(select athlete from athlete_sessions where token_hash=${key} and expires>now())`);
 }
 export async function endSession(token: string) {

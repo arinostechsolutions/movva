@@ -747,3 +747,12 @@ span.cancelBadge {
   line-height: 1.5;
 }
 .cancellation a {display: inline-flex; align-items: center; gap: 6px; font-weight: 800}
+
+.ambResume {
+  display:grid; gap:7px; padding:18px; margin:12px 0 18px;
+  border-radius:20px; border:1px solid #e3ff0040;
+  background:linear-gradient(120deg,#22251b,#101110); color:white;
+}
+.ambResume strong {font-size:19px}
+.ambResume span {font-size:14px;color:#d7d8d3}
+.ambResume b {display:flex;align-items:center;gap:8px;color:var(--lime);margin-top:5px}

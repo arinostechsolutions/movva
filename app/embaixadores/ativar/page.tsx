@@ -96,29 +96,12 @@ export default function Activation() {
             </p>
           </div>
           <div className="ambBox">
-            <h3>01 · Monte seu perfil</h3>
-            <p>
-              Inclua sua foto, cidade e modalidade. Publique o perfil para
-              liberar seu link e QR Code.
-            </p>
-            <a className="cta" href="/embaixadores">
-              Configurar meu perfil <ArrowRight size={18} />
+            <h3>Vamos apresentar você à comunidade?</h3>
+            <p>Confirme sua cidade e modalidade. Você verá uma prévia antes de publicar e liberar seu link de convite.</p>
+            <a className="cta" href="/embaixadores?configurar=1">
+              Começar meu perfil <ArrowRight size={18} />
             </a>
-          </div>
-          <div className="ambBox">
-            <h3>02 · Reúna sua turma</h3>
-            <p>
-              Crie uma equipe, organize corres semanais e acompanhe os
-              check-ins.
-            </p>
-            <a href="/equipes?nova">Criar equipe →</a>
-          </div>
-          <div className="ambBox">
-            <h3>03 · Indique provas</h3>
-            <p>
-              Com seu perfil público, recomende os eventos que você conhece.
-            </p>
-            <a href="/?agenda=1">Explorar eventos →</a>
+            <a href="/">Finalizar depois</a>
           </div>
         </section>
       ) : !info ? (

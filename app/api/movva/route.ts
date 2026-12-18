@@ -297,6 +297,7 @@ async function handle(b: any) {
               name: a.name,
               email: a.email,
               ambassadorBadge: a.ambassador?.badge,
+              ambassadorPublished: a.ambassador?.published,
               photo: a.ambassador?.photo && media(a.ambassador.photo,true),
               cover: a.ambassador?.cover && media(a.ambassador.cover,true),
               foundingMember: !!a.founding_member_at,

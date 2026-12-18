@@ -95,3 +95,33 @@ export async function useInvite(
   check(result, invalid);
   return { active: true };
 }
+
+export async function remindAmbassador(code: string) {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const from = emailSchema.safeParse(process.env.RESEND_FROM_EMAIL);
+  check(key && from.success, "Configure o envio de e-mails no Resend.");
+  const member = await one(sql`select a.name,a.email from athletes a join ambassadors m on m.athlete=a.id
+    where m.code=${code} and m.active and not m.published and a.email is not null`);
+  check(member, "Perfil já publicado ou acesso indisponível.");
+  const url = "https://movvaaplicativo.com.br/embaixadores?configurar=1";
+  const title = "Vamos apresentar você à comunidade?";
+  const body = "Seu perfil de embaixador ainda está privado. Entre com este e-mail e confirme sua cidade e modalidade. Você escolhe se quer publicar depois de ver a prévia. Ao publicar, seu convite e QR Code ficam disponíveis.";
+  const name = String(member.name).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json",
+        "Idempotency-Key": "movva-profile-" + code + "-" + new Date().toISOString().slice(0,10) },
+      body: JSON.stringify({
+        from: "MOVVA <" + from.data + ">", to: [member.email], subject: title,
+        text: `Olá, ${member.name}!\n\n${body}\n\nFinalizar meu perfil: ${url}`,
+        html: `<div lang="pt-BR" style="max-width:520px;margin:auto;padding:28px;background:#101110;color:white;border-radius:20px;font:16px/1.6 Arial,sans-serif">
+          <b style="color:#e3ff00">MOVVA / EMBAIXADORES</b><h2>Olá, ${name}!</h2><p>${body}</p>
+          <a style="display:inline-block;background:#e3ff00;color:#111;padding:14px;border-radius:12px;font-weight:bold" href="${url}">Finalizar meu perfil →</a></div>`,
+      }),
+    });
+    if (!res.ok || !(await res.json()).id) throw Error();
+  } catch {
+    throw new Notice("Não foi possível confirmar o envio do lembrete.");
+  }
+}
