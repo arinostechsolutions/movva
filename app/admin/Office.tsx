@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import dynamic from "next/dynamic";
+const City = dynamic(() => import("./City"), { ssr: false });
 const MapOffice = dynamic(() => import("./MapOffice"), { ssr: false });
 import { api } from "../../lib/shared";
 import type { Policy, Plan } from "../../lib/office";
@@ -44,7 +45,7 @@ const stamp = (d: string) =>
     timeStyle: "short",
   });
 export default function Office() {
-  const [map, view] = useState(false);
+  const [map, view] = useState<"city" | "map" | false>("city");
   const [data, set] = useState<Data>(),
     [selected, pick] = useState(0),
     [busy, wait] = useState(false),
@@ -84,12 +85,18 @@ export default function Office() {
         <button aria-pressed={!map} onClick={() => view(false)}>
           Escritório
         </button>
-        <button aria-pressed={map} onClick={() => view(true)}>
+        <button aria-pressed={map === "city"} onClick={() => view("city")}>
+          Araruama 3D
+        </button>
+        <button aria-pressed={map === "map"} onClick={() => view("map")}>
           Mapa de Araruama
         </button>
       </div>
-      {map && <MapOffice back={() => view(false)} />}
-      <div hidden={map}>
+      {map === "city" && (
+        <City openMap={() => view("map")} paused={config.paused} />
+      )}
+      {map === "map" && <MapOffice back={() => view(false)} />}
+      <div hidden={!!map}>
         <header>
           <b>
             {config.paused
@@ -137,7 +144,7 @@ export default function Office() {
                 selected={selected}
                 pick={pick}
                 plan={a}
-                stop={map || freeze || !active}
+                stop={!!map || freeze || !active}
               />
               <div className="minutes">
                 <small>

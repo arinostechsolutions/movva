@@ -427,3 +427,9 @@ create table if not exists territory_points(
 
 alter table office_policy add column if not exists atlas_check timestamptz;
 create table if not exists territory_tiles(cell text primary key,points jsonb not null,checked timestamptz not null default now());
+
+alter table office_policy add column if not exists visit_check timestamptz;
+create table if not exists territory_visits(
+ id text primary key, report jsonb not null, visited timestamptz not null default now(),
+ attempted timestamptz not null default now()
+);

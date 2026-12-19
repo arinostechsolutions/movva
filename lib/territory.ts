@@ -80,6 +80,16 @@ export function joinResearch(
   });
   return { places, unmapped: local.filter((l) => !used.has(l)) };
 }
+export type Visit = {
+  at: string;
+  attempted: string;
+  phone?: string;
+  profile?: string;
+  network?: boolean;
+  source?: string;
+  detail?: string;
+  proposal: string;
+};
 export async function territory(input?: unknown) {
   const tiles = await q(
     sql`select points,checked::date::text as day from territory_tiles order by checked desc`,
@@ -143,20 +153,30 @@ export async function territory(input?: unknown) {
     ),
     one(sql`select headquarters,paused from office_policy where id=1`),
   ]);
+  const visits = new Map<string, Visit>(
+    (
+      await q(sql`select id,report,visited,attempted from territory_visits`)
+    ).map((v) => [
+      v.id,
+      { ...v.report, at: v.visited, attempted: v.attempted },
+    ]),
+  );
+  const results = joinResearch(
+    [
+      ...dataset.places,
+      ...points.filter((p) => p.point).map((p) => ({ ...p.point, id: p.id })),
+    ],
+    history.flatMap((r) => r.leads || []),
+    brands.map((b) => b.name),
+    Object.fromEntries(points.map((p) => [p.id, p.stage])),
+  );
   return {
     headquarters: policy.headquarters as { lat: number; lng: number },
     paused: Boolean(policy.paused),
     coverage: tiles.length,
     date: dataset.date,
-    ...joinResearch(
-      [
-        ...dataset.places,
-        ...points.filter((p) => p.point).map((p) => ({ ...p.point, id: p.id })),
-      ],
-      history.flatMap((r) => r.leads || []),
-      brands.map((b) => b.name),
-      Object.fromEntries(points.map((p) => [p.id, p.stage])),
-    ),
+    unmapped: results.unmapped,
+    places: results.places.map((p) => ({ ...p, visit: visits.get(p.id) })),
   };
 }
 export type Territory = Awaited<ReturnType<typeof territory>>;

@@ -1,0 +1,125 @@
+.cityGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 328px;
+  gap: 14px;
+}
+.cityTools,
+.cityTools button,
+.cityTools span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.cityTools {
+  margin: 16px 0;
+  gap: 10px;
+}
+.cityTools span {
+  margin-right: auto;
+  font-weight: 800;
+}
+.cityTools input {
+  width: auto;
+}
+.model {
+  height: clamp(470px, 67vh, 820px);
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px 20px 0 0;
+  background: #cfe6ec;
+  overflow: hidden;
+}
+.model canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.office button.cityTag {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  transition: none;
+  font-size: 12px;
+  border: 1px solid #ffffff80;
+  border-radius: 8px;
+  background: #112436ed;
+  padding: 6px 10px;
+  box-shadow: 0 4px 10px #192f423b;
+}
+.office .model .level3,
+.office .city .copy,
+.office .candidates button[aria-pressed="true"] {
+  background: #dfff13;
+  color: #131a20;
+  font-weight: 850;
+  z-index: 2;
+}
+.office .model .level2 {
+  background: #17464a;
+  color: #efff65;
+}
+.cityStatus {
+  background: #203042;
+  padding: 14px 18px;
+  border-radius: 0 0 18px 18px;
+  color: #fff;
+}
+.city .file {
+  padding: 18px;
+  background: #16191c;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.city .file a {
+  display: block;
+  margin: 8px 0;
+}
+.city a {
+  color: #dcff24;
+}
+.city hr {
+  border: 0;
+  border-top: 1px solid #393d42;
+  margin: 16px 0;
+}
+.candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  max-height: 290px;
+  overflow: auto;
+  gap: 8px;
+}
+.candidates button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.candidates span {
+  display: block;
+  font-size: 12px;
+  opacity: 0.78;
+}
+@media (max-width: 1080px) {
+  .cityGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cityTools input {
+    max-width: 100%;
+  }
+  .model {
+    height: 440px;
+  }
+}
+
+.office .cityTools button[aria-pressed="true"] {
+  color: #dfff13;
+  border-color: #dfff13;
+}
