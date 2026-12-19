@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import type { Plan } from "../lib/office";
 import { produce } from "./producer";
+import { orlaBrief } from "../lib/orla";
 const youtube = "https://www.youtube.com/feeds/videos.xml?channel_id=";
 export const feeds = {
   Runna: youtube + "UCIvSfdLy4M2v3EUHcw0_xaw",
@@ -229,13 +230,15 @@ export async function discovery() {
     prior?.report,
   );
   const ready = failed.length < Object.keys(feeds).length;
+  const brief = orlaBrief(report.topic, row.plan.focus === "partners", report.action, row.day);
+  report.messages.push([4, 0, "Roteiro de corrida para revisão · " + brief.place]);
   const assets = await produce(
     report.topic,
     row.plan.focus === "partners",
   ).catch(() => null);
   const done = !!assets && ready;
   await q(sql`insert into market_reports(day,revision,report,ready,image,video)
- select ${row.day},revision,${JSON.stringify({ ...report, failed })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
+ select ${row.day},revision,${JSON.stringify({ ...report, failed, brief })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
  on conflict(day,revision) do update set report=excluded.report,ready=excluded.ready,image=excluded.image,video=excluded.video,created=now(),attempts=market_reports.attempts+1 where not market_reports.ready`);
   await q(
     sql`delete from market_reports where created<now()-interval '14 days'`,
