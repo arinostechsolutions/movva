@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import dynamic from "next/dynamic";
+const MapOffice = dynamic(() => import("./MapOffice"), { ssr: false });
 import { api } from "../../lib/shared";
 import type { Policy, Plan } from "../../lib/office";
 import "./office.css";
@@ -42,6 +44,7 @@ const stamp = (d: string) =>
     timeStyle: "short",
   });
 export default function Office() {
+  const [map, view] = useState(false);
   const [data, set] = useState<Data>(),
     [selected, pick] = useState(0),
     [busy, wait] = useState(false),
@@ -77,110 +80,121 @@ export default function Office() {
   const active = !config.paused && r?.revision === config.revision;
   return (
     <section className="office">
-      <header>
-        <b>
-          {config.paused
-            ? "Pausado"
-            : active
-              ? Date.now() - Date.parse(r.created_at) > 75 * 60000
-                ? "Ciclo atrasado"
-                : "Ciclo horário"
-              : "Aguardando ciclo"}
-        </b>
-        <select
-          aria-label="Estratégia"
-          disabled={busy}
-          value={config.focus}
-          onChange={(e) =>
-            load({ ...config, focus: e.target.value as Policy["focus"] })
-          }
-        >
-          {Object.entries(focus).map(([v, n]) => (
-            <option key={v} value={v}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <button
-          disabled={busy}
-          onClick={() => load({ ...config, paused: !config.paused })}
-        >
-          {config.paused ? "Retomar decisões" : "Pausar decisões"}
+      <div className="viewModes">
+        <button aria-pressed={!map} onClick={() => view(false)}>
+          Escritório
         </button>
-        <button onClick={() => stop(!freeze)}>
-          {freeze ? "Animar mapa" : "Congelar mapa"}
+        <button aria-pressed={map} onClick={() => view(true)}>
+          Mapa de Araruama
         </button>
-      </header>
-      <p role="status">{msg}</p>
-      {a && (
-        <>
-          <div className="floor">
-            <Studio
-              report={
-                data.reports?.[0]?.revision === config.revision
-                  ? data.reports[0]
-                  : undefined
-              }
-              selected={selected}
-              pick={pick}
-              plan={a}
-              stop={freeze || !active}
-            />
-            <div className="minutes">
-              <small>
-                {active ? "Decisão" : "Última decisão"} · {stamp(r.created_at)}{" "}
-                RJ
-              </small>
-              <h2>{a.title}</h2>
-              <p>{a.reason}</p>
-              <strong>{a.missing} para a meta</strong>
-              <div className="voices">
-                {[...new Set([selected || 1, a.owner, 4])].map((i) => (
-                  <div key={i}>
-                    <b style={{ color: colors[i] }}>{names[i]}</b>
-                    <p>{a.team[i][1]}</p>
-                  </div>
-                ))}
+      </div>
+      {map && <MapOffice back={() => view(false)} />}
+      <div hidden={map}>
+        <header>
+          <b>
+            {config.paused
+              ? "Pausado"
+              : active
+                ? Date.now() - Date.parse(r.created_at) > 75 * 60000
+                  ? "Ciclo atrasado"
+                  : "Ciclo horário"
+                : "Aguardando ciclo"}
+          </b>
+          <select
+            aria-label="Estratégia"
+            disabled={busy}
+            value={config.focus}
+            onChange={(e) =>
+              load({ ...config, focus: e.target.value as Policy["focus"] })
+            }
+          >
+            {Object.entries(focus).map(([v, n]) => (
+              <option key={v} value={v}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <button
+            disabled={busy}
+            onClick={() => load({ ...config, paused: !config.paused })}
+          >
+            {config.paused ? "Retomar decisões" : "Pausar decisões"}
+          </button>
+          <button onClick={() => stop(!freeze)}>
+            {freeze ? "Animar mapa" : "Congelar mapa"}
+          </button>
+        </header>
+        <p role="status">{msg}</p>
+        {a && (
+          <>
+            <div className="floor">
+              <Studio
+                report={
+                  data.reports?.[0]?.revision === config.revision
+                    ? data.reports[0]
+                    : undefined
+                }
+                selected={selected}
+                pick={pick}
+                plan={a}
+                stop={map || freeze || !active}
+              />
+              <div className="minutes">
+                <small>
+                  {active ? "Decisão" : "Última decisão"} ·{" "}
+                  {stamp(r.created_at)} RJ
+                </small>
+                <h2>{a.title}</h2>
+                <p>{a.reason}</p>
+                <strong>{a.missing} para a meta</strong>
+                <div className="voices">
+                  {[...new Set([selected || 1, a.owner, 4])].map((i) => (
+                    <div key={i}>
+                      <b style={{ color: colors[i] }}>{names[i]}</b>
+                      <p>{a.team[i][1]}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-          <p>
-            Selecione um personagem para ver sua análise. O mapa ilustra as
-            reuniões. As decisões usam regras e dados agregados da MOVVA.
-          </p>
-          <Discovery reports={data.reports || []} config={config} />
-          <article>
-            <small>Campanha · Rascunho interno</small>
-            <h3>{a.draft}</h3>
-            <p>{a.measure}</p>
-            <button
-              onClick={() =>
-                navigator.clipboard.writeText(a.draft).then(
-                  () => say("Texto copiado."),
-                  () => say("Selecione o texto para copiar."),
-                )
-              }
-            >
-              Copiar texto
-            </button>
-          </article>
-          <details>
-            <summary>Histórico de reuniões</summary>
-            {rounds.map((row) => (
-              <p key={row.created_at}>
-                {stamp(row.created_at)} · {focus[row.plan.focus]} ·{" "}
-                {row.plan.title} · {row.plan.s.accounts} cadastros ·{" "}
-                {row.plan.s.participations} participações em 7 dias
-              </p>
-            ))}
-          </details>
-        </>
-      )}
-      <p>
-        Alterações entram em vigor ao selecionar. A pausa interrompe novas
-        decisões do escritório. Radar e relatórios habituais continuam. Sem
-        compras, publicações ou envio de campanhas.
-      </p>
+            <p>
+              Selecione um personagem para ver sua análise. O mapa ilustra as
+              reuniões. As decisões usam regras e dados agregados da MOVVA.
+            </p>
+            <Discovery reports={data.reports || []} config={config} />
+            <article>
+              <small>Campanha · Rascunho interno</small>
+              <h3>{a.draft}</h3>
+              <p>{a.measure}</p>
+              <button
+                onClick={() =>
+                  navigator.clipboard.writeText(a.draft).then(
+                    () => say("Texto copiado."),
+                    () => say("Selecione o texto para copiar."),
+                  )
+                }
+              >
+                Copiar texto
+              </button>
+            </article>
+            <details>
+              <summary>Histórico de reuniões</summary>
+              {rounds.map((row) => (
+                <p key={row.created_at}>
+                  {stamp(row.created_at)} · {focus[row.plan.focus]} ·{" "}
+                  {row.plan.title} · {row.plan.s.accounts} cadastros ·{" "}
+                  {row.plan.s.participations} participações em 7 dias
+                </p>
+              ))}
+            </details>
+          </>
+        )}
+        <p>
+          Alterações entram em vigor ao selecionar. A pausa interrompe novas
+          decisões do escritório. Radar e relatórios habituais continuam. Sem
+          compras, publicações ou envio de campanhas.
+        </p>
+      </div>
     </section>
   );
 }

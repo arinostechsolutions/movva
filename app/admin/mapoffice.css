@@ -1,0 +1,79 @@
+.atlasGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 16px;
+}
+.cityMap {
+  height: 595px;
+  border-radius: 18px;
+  isolation: isolate;
+  z-index: 0;
+  background: #cddce2;
+}
+.territory a {
+  color: #deff28;
+}
+.cityMap a {
+  color: #172b46;
+}
+.cityMap .leaflet-container img,
+.cityMap img.leaflet-tile {
+  max-width: none !important;
+}
+.movvaPin {
+  font: italic 900 21px/32px sans-serif;
+  text-align: center;
+  border: 2px solid white;
+  background: #14191b;
+  color: #e3ff00;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px #0006;
+}
+.leads {
+  padding: 16px;
+  border-radius: 16px;
+  background: #16191c;
+  overflow-wrap: anywhere;
+}
+.territory input,
+.leads select {
+  min-width: 0;
+  padding: 10px;
+  font: inherit;
+  color: white;
+  background: #25272c;
+  border-radius: 10px;
+  border: 1px solid #363942;
+}
+.leads input {
+  width: 100%;
+  margin: 12px 0;
+}
+.leads .atlasTools select {
+  flex: 1;
+  font-size: 13px;
+}
+.places {
+  max-height: 460px;
+  overflow: auto;
+}
+.office .places button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 5px 0;
+  border: none;
+}
+.places span {
+  display: block;
+  font-size: 12px;
+  color: #bbc4cc;
+}
+@media (max-width: 980px) {
+  .atlasGrid {
+    grid-template-columns: 1fr;
+  }
+  .cityMap {
+    height: 420px;
+  }
+}

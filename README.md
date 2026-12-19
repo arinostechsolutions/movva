@@ -199,3 +199,11 @@ O serviço agentes consulta oito feeds públicos no primeiro ciclo do dia de Bra
 scripts/market.ts classifica títulos recentes por palavras-chave. Cada fonte vale quatro pontos mais até três pontos de novidade por tema. Se a base não cresceu e há alternativa nova com duas fontes, pode variar o tema. Não mede alcance nem atribui crescimento à campanha. scripts/producer.ts renderiza modelos locais com Anton, Sharp e FFmpeg. Nenhum texto externo vira comando ou conteúdo publicado. Os materiais ficam restritos ao admin. O mapa reproduz mensagens da rodada.
 
 Somente o convite no Radar para visitantes sem login pode variar. Requer foco em cadastro, cobertura de sete dias, pelo menos 50 visitas e menos de uma abertura por cinco visitas, com duas fontes no tema escolhido. O texto vem de opções locais por até 24 horas e não se repete em dias consecutivos com teste. Pausar desativa o convite experimental na próxima carga. Não há postagem em redes sociais nem alteração autônoma de código.
+
+### Mapa comercial de Araruama
+
+Em /admin#escritorio, abra Mapa de Araruama. A sede é virtual. Clique em Mover sede ou Mapear negócio, marque o ponto e confirme. Para recuperar um negócio retirado da fila, filtre por Arquivado e mude a etapa.
+
+O limite em lib/araruama.json vem da malha IBGE do município 3300209 (qualidade máxima, geometria aproximada). A camada de fundo usa os mapas do OpenStreetMap. Os pontos vêm de OpenFreeMap / OpenMapTiles / © colaboradores do OpenStreetMap sob ODbL (https://www.openstreetmap.org/copyright). São locais a verificar. Cinco setores por ciclo de seis horas, começando pelo centro, com renovação após 14 dias. O escritório pausado não inicia novas coletas. Para preservar os dados, falhas mantêm o último setor válido.
+
+O serviço agentes prioriza até três nomes nas pesquisas já programadas de Araruama. Apenas correspondências únicas de nome normalizado são vinculadas às fontes das últimas 90 pesquisas. Sem garantia de confirmação. Sem contato automático ou chamadas adicionais ao Claude. A etapa comercial e os pontos manuais ficam no PostgreSQL do admin. Não cadastre endereços pessoais.

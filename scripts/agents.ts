@@ -1,3 +1,4 @@
+import {atlas} from "./atlas";
 import { runOffice } from "../lib/office";
 import { discovery } from "./market";
 import postgres from "postgres";
@@ -49,6 +50,7 @@ async function main() {
           if (lock.acquired) {
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
             await tick(local);
+            await atlas().catch(()=>console.error("Mapa indisponível."));
             await discovery().catch(()=>console.error("Discovery indisponível."));
           }
         });

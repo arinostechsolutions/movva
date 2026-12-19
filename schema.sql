@@ -419,3 +419,11 @@ create table if not exists market_reports(
  attempts int not null default 1,image text,video text,
  primary key(day,revision)
 );
+
+alter table office_policy add column if not exists headquarters jsonb not null default '{"lat":-22.87,"lng":-42.34}';
+create table if not exists territory_points(
+ id text primary key, point jsonb unique,stage text not null default 'Identificado'
+);
+
+alter table office_policy add column if not exists atlas_check timestamptz;
+create table if not exists territory_tiles(cell text primary key,points jsonb not null,checked timestamptz not null default now());
