@@ -1,3 +1,4 @@
+import {visits} from "./visits";
 import {atlas} from "./atlas";
 import { runOffice } from "../lib/office";
 import { discovery } from "./market";
@@ -51,6 +52,7 @@ async function main() {
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
             await tick(local);
             await atlas().catch(()=>console.error("Mapa indisponível."));
+            await visits().catch(()=>console.error("Visitas indisponíveis."));
             await discovery().catch(()=>console.error("Discovery indisponível."));
           }
         });

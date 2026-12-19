@@ -207,3 +207,11 @@ Em /admin#escritorio, abra Mapa de Araruama. A sede é virtual. Clique em Mover 
 O limite em lib/araruama.json vem da malha IBGE do município 3300209 (qualidade máxima, geometria aproximada). A camada de fundo usa os mapas do OpenStreetMap. Os pontos vêm de OpenFreeMap / OpenMapTiles / © colaboradores do OpenStreetMap sob ODbL (https://www.openstreetmap.org/copyright). São locais a verificar. Cinco setores por ciclo de seis horas, começando pelo centro, com renovação após 14 dias. O escritório pausado não inicia novas coletas. Para preservar os dados, falhas mantêm o último setor válido.
 
 O serviço agentes prioriza até três nomes nas pesquisas já programadas de Araruama. Apenas correspondências únicas de nome normalizado são vinculadas às fontes das últimas 90 pesquisas. Sem garantia de confirmação. Sem contato automático ou chamadas adicionais ao Claude. A etapa comercial e os pontos manuais ficam no PostgreSQL do admin. Não cadastre endereços pessoais.
+
+### Araruama 3D e visitas digitais
+
+O admin abre em Escritório → Araruama 3D. Escolha uma oportunidade pela lista ou pelos nomes flutuantes. Acompanhar visita segue dois personagens, Circuito automático alterna as fichas analisadas. A câmera usa o setor vetorial da loja. Ruas e água vêm do OpenFreeMap, edifícios e avatares são ilustrativos. O trajeto simulado pode ter trechos diretos. Não serve para navegação física.
+
+O worker verifica até três negócios por hora. Prioriza Validar e volta a avaliar após sete dias. Ignora nomes de patrocinadores e negócios arquivados, em proposta ou em conversa. Respeita a pausa global. A pausa de cena é apenas visual. Busca dados comerciais públicos de pontos OSM elegíveis via Overpass e lê a página oficial da unidade Rei do Mate de Araruama. A pesquisa já programada pode associar o Instagram de uma empresa quando a URL está nos resultados. Não há chamadas adicionais ao Claude.
+
+Telefone comercial com DDD 22, perfil e origem ficam em territory_visits no painel interno. Se faltarem dados, a ficha oferece busca manual. Confira a unidade e se o canal é comercial antes de abordar. A proposta usa nome e segmento, sem preço ou promessa de comissão. O app não segue contas, não envia mensagem e não faz ligações automaticamente.
