@@ -4,6 +4,7 @@ import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
+import { office } from "../../../lib/office";
 import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
@@ -93,6 +94,11 @@ async function handle(b: any) {
     await quota("metrics-total", 30000)
     await recordMetrics(events)
     return {}
+  }
+  if (action === "office" || action === "officePolicy") {
+    check(admin, "Entre no painel.");
+    if (action === "officePolicy") await quota("office-policy", 60);
+    return office(action === "officePolicy" ? b : undefined);
   }
   if (action === "growth") {
     check(admin, "Entre no painel.");

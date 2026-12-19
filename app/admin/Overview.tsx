@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  Handshake,
+  Building2, Handshake,
   Activity,
   MousePointer2,
   Users,
@@ -29,6 +29,7 @@ import {
 import "./console.css";
 export const areas = [
   ["inicio", "Visão geral", ChartNoAxesCombined],
+  ["escritorio", "Escritório", Building2],
   ["metricas", "Acessos e cliques", Activity],
   ["agenda", "Agenda", CalendarDays],
   ["radar", "Radar e IA", ScanSearch],

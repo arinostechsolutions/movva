@@ -401,3 +401,14 @@ create or replace trigger first_sponsored after insert on coupon_claims
  for each row when (new.issued is not null) execute function movva_first_step('challenge');
 create or replace trigger first_membership after insert or update of approved on team_members
  for each row execute function movva_first_step('community');
+
+create table if not exists office_policy(
+ id int primary key check(id=1), revision int not null default 1,
+ focus text not null default 'accounts' check(focus in ('accounts','activation','partners')),
+ paused boolean not null default false
+);
+insert into office_policy(id) values(1) on conflict do nothing;
+create table if not exists office_rounds(
+ slot bigint not null, revision int not null, created_at timestamptz not null default now(),
+ plan jsonb not null, primary key(slot,revision)
+);

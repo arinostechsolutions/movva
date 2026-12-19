@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
+import { officeBrief } from "../lib/office";
 import {editorial} from "./movva-1000";
 import { growth } from "../lib/growth";
 import { dateAdd } from "../lib/shared";
@@ -118,12 +119,12 @@ export async function brief(
     [y, w, p] = s.windows;
   const partial =
     offline || !s.current.metrics_since || s.current.metrics_since > p.start;
-  const priority = s.current.leads
+  const priority = (kind === "Resultados" && await officeBrief().catch(() => "")) || (s.current.leads
     ? "Revisar solicitações de patrocínio em aberto."
     : s.current.applications
       ? "Avaliar candidaturas sem enviar convites automaticamente."
       : s.current.pilots ? "Revisar pilotos próximos do vencimento com os parceiros."
-      : s.current.cold ? "Verificar campanhas sem resgates nos últimos 14 dias." : experiment(s);
+      : s.current.cold ? "Verificar campanhas sem resgates nos últimos 14 dias." : experiment(s));
   if (kind === "Resultados") {
     const research = await one(
       sql`select payload from growth_jobs where day=${day} and kind='Pesquisa'`,
