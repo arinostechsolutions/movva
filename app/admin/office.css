@@ -158,3 +158,18 @@
     font-size: 12px;
   }
 }
+
+.viewModes,
+.atlasTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.office .viewModes button[aria-pressed="true"],
+.office .atlasTools button[aria-pressed="true"] {
+  background: #dcff24;
+  color: #0d1215;
+  font-weight: 800;
+}

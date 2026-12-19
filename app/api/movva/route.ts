@@ -4,6 +4,7 @@ import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
+import {territory} from "../../../lib/territory";
 import { office } from "../../../lib/office";
 import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
@@ -94,6 +95,11 @@ async function handle(b: any) {
     await quota("metrics-total", 30000)
     await recordMetrics(events)
     return {}
+  }
+  if(action==="territory" || action==="territoryEdit"){
+    check(admin,"Entre no painel.")
+    if(action==="territoryEdit") await quota("territory-edit",180)
+    return territory(action==="territoryEdit"?b:undefined)
   }
   if(action==="officeMedia"){
     check(admin,"Entre no painel.")
