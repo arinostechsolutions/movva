@@ -447,7 +447,7 @@ export default function Home() {
                 )}
                 {!data.name && !data.profile && (
                   <div className="radarExplain">
-                    <span>Salve suas provas e participe de desafios.</span>
+                    <span>{data.radarCopy || "Salve suas provas e participe de desafios."}</span>
                     <button data-metric="radarRegister" onClick={()=>show("register")}>Criar conta grátis <ArrowRight size={15}/></button>
                   </div>
                 )}

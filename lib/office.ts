@@ -196,6 +196,7 @@ export async function officeBrief() {
   const r = await one(
     sql`select plan from office_rounds join office_policy using(revision) where not paused and slot=${slot}`,
   );
+  const market=await one(sql`select report from market_reports join office_policy using(revision) where ready and not paused and created>now()-interval '24 hours' order by created desc limit 1`)
   const a: Plan = r?.plan;
   return a
     ? a.title +
@@ -204,7 +205,7 @@ export async function officeBrief() {
         " Rascunho interno: " +
         a.draft +
         " " +
-        a.measure
+        a.measure + (market?" Discovery · "+market.report.action+" Materiais no Escritório.":"")
     : "";
 }
 export async function office(input?: unknown) {
@@ -220,5 +221,6 @@ export async function office(input?: unknown) {
   const rounds = await q(
     sql`select revision,created_at,plan from office_rounds order by slot desc, revision desc limit 8`,
   );
-  return { config, rounds };
+  const reports=await q(sql`select report,created,day::text as day,ready,revision,image is not null as media from market_reports order by day desc,revision desc limit 7`)
+  return { config, rounds,reports:reports.map(({report,...meta})=>({...report,...meta,delta:(rounds[0]?.plan?.s.accounts??report.baseline)-report.baseline})) };
 }

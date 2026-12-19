@@ -87,27 +87,53 @@
 .office summary {
   cursor: pointer;
 }
+
+.studio {
+  align-content: center;
+}
+.office .radio {
+  background: #101923;
+  padding: 15px 18px;
+  color: white;
+  min-height: 70px;
+  font-size: 15px;
+}
+.radio b {
+  display: block;
+}
+.office .market {
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.office .market a {
+  color: #cff383;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .studio[data-stop="false"] .walker {
-    animation: meet 23s ease-in-out infinite;
+  .studio[data-stop="false"] .agent {
+    transition: transform 1.45s cubic-bezier(0.5, 0, 0.3, 1);
   }
   .studio[data-stop="false"] .sprite {
-    animation: stride 1.1s ease-in-out infinite alternate;
+    animation: breathe 2s infinite alternate;
+  }
+  .studio[data-stop="false"] .linkage {
+    animation: transmit 5.4s linear both;
   }
 }
-@keyframes meet {
+@keyframes transmit {
   0%,
-  19%,
-  86%,
-  100% {
-    transform: translate(0);
+  27% {
+    opacity: 0;
   }
-  36%,
-  69% {
-    transform: translate(var(--x), var(--y));
+  32%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -180;
   }
 }
-@keyframes stride {
+@keyframes breathe {
   to {
     transform: translateY(-3px);
   }
@@ -117,7 +143,12 @@
     overflow-x: auto;
   }
   .studio svg {
-    min-width: 660px;
+    min-width: 680px;
+  }
+  .radio {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 45px);
   }
   .office header {
     gap: 6px;
@@ -125,28 +156,5 @@
   .office button,
   .office select {
     font-size: 12px;
-  }
-}
-
-.speech {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .studio[data-stop="false"] .speech {
-    animation-name: speak;
-    animation-duration: 23s;
-    animation-iteration-count: infinite;
-  }
-}
-@keyframes speak {
-  0%,
-  34%,
-  45%,
-  100% {
-    opacity: 0;
-  }
-  36%,
-  43% {
-    opacity: 1;
   }
 }

@@ -1,4 +1,5 @@
 import { runOffice } from "../lib/office";
+import { discovery } from "./market";
 import postgres from "postgres";
 import { setTimeout as wait } from "node:timers/promises";
 import { clockRJ } from "../lib/races";
@@ -48,6 +49,7 @@ async function main() {
           if (lock.acquired) {
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
             await tick(local);
+            await discovery().catch(()=>console.error("Discovery indisponível."));
           }
         });
       }
