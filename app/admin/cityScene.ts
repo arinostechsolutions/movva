@@ -394,7 +394,8 @@ export function buildCity(
     });
   function draw(now: number) {
     if (stopped) return;
-    const dt = Math.min(0.08, (now - last) / 1000);
+    // A first RAF timestamp can precede construction during a scene change.
+    const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.08);
     last = now;
     if (!paused && trail) {
       time += dt;
