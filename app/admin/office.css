@@ -1,0 +1,152 @@
+.office {
+  --lime: #dcff24;
+}
+.office header,
+.office .floor {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  position: static;
+  background: none;
+  padding: 0;
+  height: auto;
+}
+.office header b,
+.office small,
+.office strong {
+  color: var(--lime);
+}
+.office button,
+.office select {
+  width: auto;
+  padding: 10px 14px;
+  background: #22272c;
+  color: white;
+  border: 1px solid #454a50;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.office button:hover,
+.office select:hover {
+  border-color: var(--lime);
+}
+.office .floor {
+  align-items: stretch;
+}
+.studio {
+  flex: 3 1 620px;
+  min-width: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #172333;
+  display: grid;
+  align-items: center;
+}
+.studio svg {
+  width: 100%;
+  height: auto;
+}
+.studio [role="button"] {
+  cursor: pointer;
+}
+.studio [role="button"]:is(:focus, :hover) .plate {
+  stroke: white;
+}
+.office .minutes,
+.office article,
+.office details {
+  flex: 1 1 252px;
+  padding: 20px;
+  border: 1px solid #343940;
+  background: #14171a;
+  border-radius: 18px;
+}
+.office h2,
+.office h3 {
+  margin: 12px 0;
+  font-size: 23px;
+  line-height: 1.22;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.office .voices {
+  margin-top: 18px;
+  border-top: 1px solid #404449;
+  padding-top: 15px;
+}
+.office p {
+  margin: 8px 0 15px;
+  line-height: 1.5;
+  color: #bdc5ca;
+}
+.office details {
+  margin: 16px 0;
+}
+.office summary {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio[data-stop="false"] .walker {
+    animation: meet 23s ease-in-out infinite;
+  }
+  .studio[data-stop="false"] .sprite {
+    animation: stride 1.1s ease-in-out infinite alternate;
+  }
+}
+@keyframes meet {
+  0%,
+  19%,
+  86%,
+  100% {
+    transform: translate(0);
+  }
+  36%,
+  69% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+@keyframes stride {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 720px) {
+  .studio {
+    overflow-x: auto;
+  }
+  .studio svg {
+    min-width: 660px;
+  }
+  .office header {
+    gap: 6px;
+  }
+  .office button,
+  .office select {
+    font-size: 12px;
+  }
+}
+
+.speech {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio[data-stop="false"] .speech {
+    animation-name: speak;
+    animation-duration: 23s;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes speak {
+  0%,
+  34%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  36%,
+  43% {
+    opacity: 1;
+  }
+}

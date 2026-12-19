@@ -1,4 +1,5 @@
 "use client";
+import Office from "./Office";
 import { areas, Rail, Overview, useArea } from "./Overview";
 import { LogOut } from "lucide-react";
 import { MonthField, DateField } from "../Calendar";
@@ -133,6 +134,7 @@ export default function Admin() {
               <span>{data.day.split("-").reverse().join("/")}</span>
             </div>
             {(area==="inicio"||area==="parceiros")&&<TrialAlerts data={data} open={openBrand}/>}
+            {area === "escritorio" && <Office />}
             {(area === "inicio" || area === "metricas") && (
               <Overview data={data} full={area === "metricas"} />
             )}

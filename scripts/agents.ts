@@ -1,3 +1,4 @@
+import { runOffice } from "../lib/office";
 import postgres from "postgres";
 import { setTimeout as wait } from "node:timers/promises";
 import { clockRJ } from "../lib/races";
@@ -44,7 +45,10 @@ async function main() {
         await db.begin(async (tx) => {
           const [lock] =
             await tx`select pg_try_advisory_xact_lock(467763185) acquired`;
-          if (lock.acquired) await tick(local);
+          if (lock.acquired) {
+            await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
+            await tick(local);
+          }
         });
       }
       errors = 0;
