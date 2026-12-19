@@ -270,7 +270,21 @@
     border-color: var(--lime);
   }
 }
+.radarExplain button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 0;
+  color: var(--lime);
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+}
 .radarExplain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
   color: var(--muted);
   font-size: 14px;
   margin: 0 0 14px;

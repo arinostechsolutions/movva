@@ -21,7 +21,7 @@ import { api, type Data } from "../../lib/shared";
 import {
   devices,
   sources,
-  labels,
+  stages, blockers, labels,
   pages,
   type Metric,
   type Metrics,
@@ -145,10 +145,14 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
     }))
     .sort((a, b) => b.hits - a.hits);
   const returns: Metric[] = ["firstDevice","return7","return30"];
+  const count=(key:Metric)=>groups.find(g=>g.k===key)?.hits||0;
+  const steps=Object.keys(stages) as Metric[];
+  const visits=count("funnelVisit");
+  const rate=(value:number,base:number)=>base?(100*value/base).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"—";
   const by = (screen: boolean) =>
     groups.filter(
       (r) =>
-        !returns.includes(r.k) && !devices.includes(r.k) &&
+        !r.k.startsWith("funnel") && !returns.includes(r.k) && !devices.includes(r.k) &&
         !sources.includes(r.k) &&
         pages.includes(r.k) === screen,
     );
@@ -166,7 +170,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
         .filter(
           (r) =>
             r.day === day &&
-            !returns.includes(r.metric) && !devices.includes(r.metric) &&
+            !r.metric.startsWith("funnel") && !returns.includes(r.metric) && !devices.includes(r.metric) &&
             !sources.includes(r.metric) &&
             pages.includes(r.metric) === screen,
         )
@@ -181,6 +185,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
   const queue: Record<string, number> = pending(data);
   const stats = metrics?.stats;
   const cards = [
+    ["Acessos ao site e app", devices.reduce((sum,key)=>sum+count(key),0), Activity, "Inclui recargas e retornos"],
     ["Aberturas de telas", total(true), Activity, "Inclui retornos"],
     ["Interações", total(false), MousePointer2, "Cliques, filtros e buscas"],
     [
@@ -233,6 +238,22 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
                 <p>{note}</p>
               </div>
             ))}
+          </div>
+          <div className="deskGrid">
+            {bars("Cadastro · "+rate(count("funnelDone"),visits)+" de conversão",steps.map((k,i)=>[
+              labels[k]+(i?" · "+rate(count(k),count(steps[i-1]))+" da etapa anterior":""),count(k)
+            ]))}
+            <div className="deskBox">
+              <h3>Onde as visitas param</h3>
+              {visits?steps.slice(1).map((k,i)=><p key={k}><b>{Math.max(0,count(steps[i])-count(k))}</b> sem avançar de “{labels[steps[i]]}” para “{labels[k]}”</p>):<p>Aguardando visitas sem login.</p>}
+              <p>Uma visita por aba na página principal, renovada após 30 min sem atividade medida no funil ou na virada do dia. Pode incluir quem já tem conta. Visitas em andamento ainda podem avançar.</p>
+            </div>
+            {bars("Dificuldades e trocas para login",(Object.keys(blockers) as Metric[]).map(k=>[labels[k],count(k)]))}
+            <div className="deskBox">
+              <h3>Como ler o cadastro</h3>
+              <p>Contamos cada etapa e cada tipo de erro uma vez por visita, sem guardar o conteúdo dos campos. A mesma visita pode ter erros e terminar em sucesso.</p>
+              <p>O funil começa na publicação da medição e não inclui perfis antigos em atualização. As novas contas vêm do banco e podem incluir cadastros sem medição.</p>
+            </div>
           </div>
           <div className="deskGrid">
             <div className="deskBox">

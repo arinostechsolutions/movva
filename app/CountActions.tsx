@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {today} from "../lib/shared";
-import { originGroup, screens, labels, type Metric } from "../lib/metrics";
+import { stages,blockers,originGroup, screens, labels, type Metric } from "../lib/metrics";
 let queue: Metric[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 function flush() {
@@ -36,6 +36,24 @@ function returns(){
       track(days===7?"return7":"return30");
     }
   }catch{/* Não medir retornos quando o armazenamento está bloqueado. */}
+}
+// Keep the visit in this tab only. The server receives counters, never a session ID.
+let visit:{day:string;at:number;seen:Metric[]}|undefined;
+export function step(key:keyof typeof stages|keyof typeof blockers){
+  if(optedOut()) return;
+  const now=Date.now(),day=today();
+  if(!visit){
+    try{visit=JSON.parse(sessionStorage.getItem("movva:steps")||"null")}catch{}
+  }
+  if(!visit || visit.day!==day || now-visit.at>=1800000 || !Array.isArray(visit.seen)) visit={day,at:now,seen:[]};
+  visit.at=now;
+  const order=Object.keys(stages) as Metric[];
+  const through=order.indexOf(key);
+  // A restored/autofilled form may submit without firing input.
+  for(const metric of through<0?[key]:order.slice(0,through+1)){
+    if(!visit.seen.includes(metric)){visit.seen.push(metric);track(metric)}
+  }
+  try{sessionStorage.setItem("movva:steps",JSON.stringify(visit))}catch{}
 }
 export function track(metric: Metric) {
   if(optedOut())return;
