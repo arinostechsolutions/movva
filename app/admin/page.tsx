@@ -79,6 +79,7 @@ export default function Admin() {
         if (action === "partner") partner({});
         reset((r) => r + 1);
         say(
+          action==="retryRadar" ? result.completed ? `Consulta concluída · ${result.sources} fontes · ${result.count} novas sugestões.` : result.reason || "Consulta em andamento ou indisponível." :
           action === "login" || action === "logout" ? "" : "Alteração salva.",
         );
       } catch (err: any) {
@@ -303,6 +304,18 @@ export default function Admin() {
                 <FeedbackEditor data={data} reload={load} />
               </div>
               <div hidden={area !== "radar"}>
+                {data.radarHealth && <section className="panel" aria-live="polite">
+                  <h3>Radar hoje · {data.radarHealth.state}</h3>
+                  <p>{data.radarHealth.done} de {data.radarHealth.total} tarefas concluídas</p>
+                  {data.radarHealth.issues.map(r=><div key={r.task}>
+                    <b>{r.label}</b>
+                    <p>{r.status==="ok"?"Recuperada":r.status==="running"?"Em andamento":r.status==="critical"?"Falha crítica":"Pendente"} · {r.reason || (r.status==="running"?"Aguarde a conclusão":"Sem registro de conclusão")}</p>
+                    {r.retry && <form onSubmit={submit("retryRadar",{task:r.task})}>
+                      <button disabled={busy}>{busy?"Aguarde…":"Reprocessar só esta consulta"}</button>
+                    </form>}
+                  </div>)}
+                  {data.radarHealth.issues.some(r=>r.retry)&&<small>A consulta usa o orçamento diário. Nenhum evento será publicado automaticamente.</small>}
+                </section>}
                 <details className="panel">
                   <summary>Consumo do Radar · últimos 7 dias</summary>
                   {!data.radarCosts?.length && <p>Aguardando a primeira execução com medição.</p>}

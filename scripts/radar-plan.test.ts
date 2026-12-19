@@ -1,3 +1,5 @@
+import { drizzle } from "drizzle-orm/pglite";
+import { radarHealth, mergeDrafts } from "../lib/radar-health";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -102,7 +104,7 @@ test("Banco · complemento sem duplicar rascunho, custo por resposta, reinício 
       const query = parts.reduce((s, p, i) => s + (i ? "$" + i : "") + p, "");
       return (await pg.query(query, args)).rows;
     },
-    { json: JSON.stringify },
+    { json: JSON.stringify, begin: async (work: Function) => work(db) },
   ) as unknown as postgres.Sql;
   const item = { event: race, url: race.website };
   assert.equal(await saveFinding(db, "one", "Novo evento", item), 1);
@@ -122,6 +124,54 @@ test("Banco · complemento sem duplicar rascunho, custo por resposta, reinício 
   assert.equal(rows.length, 1);
   assert.equal(rows[0].payload.whatsappSource, "https://example.org/club");
   assert.equal(rows[0].payload.url, race.website);
+  const alt = {
+    ...item,
+    event: {
+      ...race,
+      title: race.title.toUpperCase(),
+      starts: undefined,
+      website: race.website + "#top",
+    },
+    note: "outra origem",
+  };
+  assert.equal(await saveFinding(db, "second", "Novo evento", alt), 0);
+  const [kept] = await db`select payload from radar_drafts`;
+  assert.equal(kept.payload.event.starts, race.starts);
+  assert.equal(kept.payload.whatsapp, link);
+  assert.match(kept.payload.note, /outra origem/);
+  assert.equal(
+    await saveFinding(db, "third", "Novo evento", {
+      ...item,
+      event: { ...race, starts: "2028-01-01T07:00" },
+    }),
+    1,
+  );
+  const local = drizzle(pg);
+  const state = globalThis as any;
+  state.movvaDb = Promise.resolve(
+    async (query: any) => (await local.execute(query)).rows,
+  );
+  t.after(() => {
+    delete state.movvaDb;
+  });
+  const [duplicate] =
+    await db`insert into radar_drafts(fingerprint,category,payload) values('fourth','Novo evento',${JSON.stringify(alt)}::jsonb) returning id`;
+  const [original] =
+    await db`select id from radar_drafts where fingerprint='one'`;
+  await mergeDrafts(original.id, duplicate.id);
+  await assert.rejects(mergeDrafts(original.id, duplicate.id));
+  await db`insert into radar_events(title,city,sport,place,starts,kind) values('Teste','Saquarema','Corrida','Orla','2026-12-19','Prova')`;
+  await db`insert into radar_daily_mail(day,snapshot,subject,body) values(${day},'{}','Teste','Teste')`;
+  const partial = await radarHealth(day);
+  assert.equal(partial.state, "Cobertura parcial");
+  const issue = partial.issues[0];
+  assert.ok(issue.retry && issue.label === "Teste");
+  await db`insert into radar_log(day,task,status,reason) values(${day},${issue.task},'retry','timeout')`;
+  await db`insert into radar_tasks(task,done,started) values(${issue.task},true,${day}::date+interval '12 hours')`;
+  const done = await radarHealth(day);
+  assert.equal(done.state, "Concluído");
+  assert.equal(done.issues[0].reason, "timeout");
+  assert.ok(!done.issues[0].retry);
   const u = {
     id: "m",
     usage: {
@@ -142,4 +192,49 @@ test("Banco · complemento sem duplicar rascunho, custo por resposta, reinício 
   assert.throws(resume.check);
   assert.match(await resume.summary(), /0,0220 hoje · 1 respostas · 2 buscas/);
   assert.doesNotThrow((await meter(db, "2026-12-19")).check);
+});
+
+import { retrySearch, SearchError, diagnose } from "./radar-run";
+test("Radar · uma nova tentativa, sem repetir erros fatais e sem expor a resposta", async () => {
+  let n = 0;
+  const reasons: string[] = [];
+  const log = async (s: string) => {
+    reasons.push(s);
+  };
+  assert.equal(
+    await retrySearch(
+      async () => {
+        if (!n++) throw new SyntaxError("privado");
+        return 42;
+      },
+      log,
+      0,
+    ),
+    42,
+  );
+  assert.deepEqual(reasons, ["JSON incompleto"]);
+  n = 0;
+  await assert.rejects(
+    retrySearch(
+      async () => {
+        n++;
+        throw new SearchError("sem fonte");
+      },
+      log,
+      0,
+    ),
+  );
+  assert.equal(n, 2);
+  await assert.rejects(
+    retrySearch(
+      async () => {
+        n++;
+        throw Error("privado");
+      },
+      log,
+      0,
+    ),
+  );
+  assert.equal(n, 3);
+  assert.equal(diagnose(Error("privado")), "Error");
 });

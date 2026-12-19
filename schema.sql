@@ -95,6 +95,11 @@ create table if not exists radar_drafts (
 create table if not exists radar_tasks (
  task text primary key, started timestamptz default now(), done boolean default false
 );
+create table if not exists radar_log (
+ id bigserial primary key, day date not null, task text not null,
+ status text not null, reason text not null default '', recorded timestamptz not null default now()
+);
+create index if not exists radar_log_daily on radar_log(day, task, id desc);
 create table if not exists radar_sources (
  id uuid primary key default gen_random_uuid(),url text unique not null,
  title text not null,found date not null, dismissed boolean not null default false
