@@ -169,6 +169,7 @@ export type Data = {
   profile?: Profile;
   day: string;
   events: EventItem[];
+  radarHealth?: {day:string;state:string;done:number;total:number;issues:{task:string;label:string;reason:string|null;status:string;retry:boolean}[]};
   radarCosts?: {day:string;searches:number;tokens:number;micro:number;calls:number}[];
   drafts?: {
     id: string;

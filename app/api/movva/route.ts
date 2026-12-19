@@ -1,3 +1,4 @@
+import {radarHealth,mergeDrafts} from "../../../lib/radar-health";
 import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
@@ -284,6 +285,7 @@ async function handle(b: any) {
               sql`select slug,cardinality(days)::int as count,${day}::date=any(days) as marked from personal_challenges where athlete=${a.id}`,
             )
           : [],
+      radarHealth:panel?await radarHealth(day):undefined,
       radarCosts:panel?await q(sql`select day::text as day,sum(searches)::int searches,sum(input_tokens+output_tokens)::int tokens,sum(micro_usd)::int micro,count(*)::int calls from radar_usage where day between ${day}::date-6 and ${day}::date group by day order by day desc`):undefined,
       drafts: panel
         ? await q(
@@ -345,6 +347,14 @@ async function handle(b: any) {
     return participate(action, b.id, a.id, c.id);
   }
   check(admin, "Entre no painel.");
+  if(action==="mergeRadar") return mergeDrafts(id.parse(b.keep),id.parse(b.archive));
+  if(action==="retryRadar"){
+    const task=z.string().max(180).parse(b.task);
+    check((await radarHealth(day)).issues.some(r=>r.retry && r.task===task),"Consulta indisponível ou já concluída.");
+    await quota("retryRadar",8);
+    const {run}=await import("../../../scripts/radar-run");
+    return run(task);
+  }
   if(action.startsWith("founder")) return founderAction(action,b,quota);
   if (action === "saveClubSource") {
     const note = z.string().trim().min(6).max(320).parse(b.note);
