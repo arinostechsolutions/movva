@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import type { Plan, Policy } from "../../lib/office";
 import type { Report as Market } from "../../scripts/market";
 import { api } from "../../lib/shared";
-export type Report = Market & { revision: number; media: boolean };
+import { orlaBrief } from "../../lib/orla";
+export type Report = Market & { revision: number; media: boolean; brief?: ReturnType<typeof orlaBrief> };
 const names = [
   "Direção",
   "Crescimento",
@@ -308,6 +309,7 @@ export function Discovery({
         </select>
       )}
       <h3>{r.action}</h3>
+      <Orla report={r} />
       <p>
         {r.rationale} {r.measure} Desde a produção, variação de {r.delta}{" "}
         cadastros na base. Sem atribuição de causa.
@@ -374,5 +376,20 @@ export function Discovery({
         ))}
       </details>
     </article>
+  );
+}
+
+function Orla({ report }: { report: Report }) {
+  const b = report.brief ?? orlaBrief(report.topic, report.action.startsWith("Patrocine"), report.action, report.day);
+  return (
+    <details>
+      <summary>Roteiro de Reel · {b.place} · 12 s</summary>
+      <p>Pré-produção · Separado do vídeo tipográfico. <a href={b.source} target="_blank" rel="noreferrer">Referência da Prefeitura</a></p>
+      {b.shots.map(shot => <p key={shot}>{shot}</p>)}
+      <label>Prompt da cena externa
+        <textarea readOnly rows={6} style={{ width: "100%" }} value={b.prompt} onFocus={e => e.currentTarget.select()} />
+      </label>
+      <p>Antes de produzir, confirme o trecho com duas vistas atuais e a autorização de uso. Confira a passada, as sombras e a margem quadro a quadro. Identifique cenas geradas por IA.</p>
+    </details>
   );
 }

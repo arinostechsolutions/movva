@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import { extract, rank, formulate } from "./market";
 import { decide } from "../lib/office";
 import { produce } from "./producer";
+import { orlaBrief } from "../lib/orla";
+test("Roteiros locais alternam locação e câmera sem misturar público e patrocinador", () => {
+  const scenes = [19,20,21,22].map(day => orlaBrief("comunidade", false, "Conheça", "2026-12-" + day));
+  assert.equal(new Set(scenes.map(s => s.prompt)).size, 4);
+  assert.equal(new Set(scenes.map(s => s.place)).size, 2);
+  assert.ok(scenes.every(s => s.shots[2].includes("comunidade") && s.shots[3].endsWith("Conheça")));
+  const commercial = orlaBrief("comunidade", true, "Patrocine", "2026-12-19");
+  assert.match(commercial.shots[2], /patrocinar/);
+  assert.ok(!commercial.prompt.includes("Patrocine"));
+});
 test("Discovery exclui links inseguros, datas vencidas e repetições", () => {
   const now = Date.parse("2026-12-19");
   const rss = extract(
