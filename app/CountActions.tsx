@@ -17,7 +17,7 @@ function flush() {
     keepalive: true,
   }).catch(() => {});
 }
-function optedOut(){
+export function optedOut(){
   return (
     navigator.doNotTrack === "1" ||
     (navigator as Navigator & { globalPrivacyControl?: boolean })

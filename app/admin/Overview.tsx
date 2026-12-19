@@ -21,7 +21,7 @@ import { api, type Data } from "../../lib/shared";
 import {
   devices,
   sources,
-  stages, blockers, labels,
+  firstPaths, stages, blockers, labels,
   pages,
   type Metric,
   type Metrics,
@@ -239,6 +239,21 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
               </div>
             ))}
           </div>
+          {metrics.activation && <section className="deskBox firstReport">
+            <h3>Primeira ação após o cadastro</h3>
+            <p>{metrics.activation.shown} viram as opções · {metrics.activation.skipped} pularam · {metrics.activation.undecided} sem resposta</p>
+            <div className="firstPaths">
+              {metrics.activation.paths.map(r=><article key={r.choice}>
+                <h4>{firstPaths[r.choice]}</h4>
+                <strong>{rate(r.completed,r.chosen)}</strong>
+                <p>{r.completed} de {r.chosen} escolhas concluídas</p>
+                <progress value={r.completed} max={r.chosen||1} aria-label={firstPaths[r.choice]}/>
+                {r.choice==="community"&&<p>{r.requested} pedidos enviados · {r.completed} entradas aprovadas</p>}
+                <p>{r.chosen-(r.choice==="community"?r.requested:r.completed)-r.expired} no prazo sem agir · {r.expired} sem ação em 7 dias</p>
+              </article>)}
+            </div>
+            <p>Contas criadas no período. Cada escolha conta uma vez. A pessoa tem 7 dias para salvar uma prova, entrar em um desafio ou pedir entrada no grupo. A aprovação pode ocorrer depois.</p>
+          </section>}
           <div className="deskGrid">
             {bars("Cadastro · "+rate(count("funnelDone"),visits)+" de conversão",steps.map((k,i)=>[
               labels[k]+(i?" · "+rate(count(k),count(steps[i-1]))+" da etapa anterior":""),count(k)

@@ -97,7 +97,17 @@ export const pages: Metric[] = [
   "contact",
   "shared",
 ];
+export const firstPaths = {
+  race: "Salvar minha primeira corrida",
+  challenge: "Participar de um desafio",
+  community: "Encontrar uma comunidade",
+};
+export type FirstChoice = keyof typeof firstPaths | "skip";
 export type Metrics = {
+  activation?: {
+    shown:number; skipped:number; undecided:number;
+    paths:{choice:keyof typeof firstPaths;chosen:number;completed:number;requested:number;expired:number}[];
+  };
   activity: { day: string; metric: Metric; hits: number }[];
   top: { title: string; city: string; date: string; views: number }[];
   stats: {

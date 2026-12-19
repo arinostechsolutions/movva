@@ -95,12 +95,13 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Events({
-  open, preferredCity, interests = [], plan,
+  open, preferredCity, interests = [], plan, firstRace=false,
 }: {
-  plan?:Plan; preferredCity?: string; interests?: string[];
+  firstRace?:boolean; plan?:Plan; preferredCity?: string; interests?: string[];
   open: (e: Race) => void;
 }) {
   const [km,distance]=useState(""),[weekend,week]=useState(false),[saved,favorites]=useState(false);
+  const [runningOnly,filterRunning]=useState(firstRace);
   const [byDate, chronological] = useState(false);
   const [upcoming, set] = useState<Race[]>([]),
     [past, setPast] = useState<{ items: Race[]; next: string | null }>(),
@@ -221,6 +222,7 @@ export function Events({
   const relevance = (e: EventItem) => useSaved ? Number(similar.has(e.city+"|"+e.sport)) : priority(e,preferredCity,interests);
   const results = inPeriod.filter(
     (e) => (!weekend||period==="Histórico"||thisWeekend(e.starts,now.slice(0,10))) &&
+      (!runningOnly||(e.kind==="Prova"&&e.sport==="Corrida"&&e.registration!=="Cancelado")) &&
       (!saved||!plan||savedIds.has(e.id)) &&
       (!km||hasKm(e.info,Number(km))) && priceMatch(price, e.price) && (!special || !!e.info?.highlight) && (!series || !!e.info?.circuit),
   );
@@ -350,12 +352,16 @@ export function Events({
               taxas no site de inscrição.
             </p>
           )}
+          {runningOnly && <div className="radarExplain">
+            <span>Abra uma corrida e toque em Salvar para guardar na agenda.</span>
+            <button onClick={()=>filterRunning(false)}>Mostrar todos os eventos</button>
+          </div>}
           <div className="periods">
             {["Próximas", "Inscrições abertas", "Histórico"].map((s) => (
               <button
                 aria-pressed={period === s}
                 key={s}
-                data-metric={s==="Histórico"?"past":s==="Inscrições abertas"?"open":undefined} onClick={() => choose(s)}
+                data-metric={s==="Histórico"?"past":s==="Inscrições abertas"?"open":undefined} onClick={() => {if(s==="Histórico") filterRunning(false);choose(s)}}
               >
                 {s}
               </button>
@@ -367,7 +373,7 @@ export function Events({
             <p role="status">{msg}</p>
           ) : !results.length ? (
             <div className="panel">Nenhum evento encontrado nesta seleção.
-            <button className="moreRadar" onClick={()=>{week(false);favorites(false);distance("");pick("");locate("");filterSeries(false);highlight(false);search("");choose("Próximas")}}>Limpar filtros</button></div>
+            <button className="moreRadar" onClick={()=>{filterRunning(false);week(false);favorites(false);distance("");pick("");locate("");filterSeries(false);highlight(false);search("");choose("Próximas")}}>Limpar filtros</button></div>
           ) : (
             <div className="raceGrid">
               {results.slice(0, shown).map((e) => {

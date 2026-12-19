@@ -360,3 +360,44 @@ create index if not exists community_dates on team_dates(run,starts) where not c
 -- Prior memberships and check-ins remain visible by name only to the owner.
 alter table team_members add column if not exists shared_with_managers boolean not null default false;
 alter table team_checkins add column if not exists shared_with_managers boolean not null default false;
+
+-- One decision per new account. No event, prize or team details are copied.
+create table if not exists first_steps (
+ athlete uuid primary key references athletes on delete cascade,
+ registered_at timestamptz not null default now(),
+ shown_at timestamptz,
+ choice text check(choice in ('race','challenge','community','skip')),
+ chosen_at timestamptz,
+ requested_at timestamptz,
+ completed_at timestamptz
+);
+create index if not exists first_steps_period on first_steps(registered_at);
+
+create or replace function movva_first_step() returns trigger language plpgsql as $$
+begin
+ if tg_table_name='saved_events' then
+   if not exists(select 1 from radar_events where id=new.event_id and kind='Prova' and sport='Corrida') then
+     return new;
+   end if;
+ end if;
+ if tg_table_name='team_members' then
+   -- A request within the window can be approved later. Ignore older requests.
+   update first_steps set requested_at=coalesce(requested_at,new.requested),
+     completed_at=case when new.approved then now() end
+   where athlete=new.athlete and choice='community' and completed_at is null
+     and new.requested>=chosen_at and new.requested<chosen_at+interval '7 days';
+ else
+   update first_steps set completed_at=now()
+   where athlete=new.athlete and choice=tg_argv[0] and completed_at is null
+     and now()>=chosen_at and now()<chosen_at+interval '7 days';
+ end if;
+ return new;
+end $$;
+create or replace trigger first_saved after insert on saved_events
+ for each row execute function movva_first_step('race');
+create or replace trigger first_personal after insert on personal_challenges
+ for each row execute function movva_first_step('challenge');
+create or replace trigger first_sponsored after insert on coupon_claims
+ for each row when (new.issued is not null) execute function movva_first_step('challenge');
+create or replace trigger first_membership after insert or update of approved on team_members
+ for each row execute function movva_first_step('community');
