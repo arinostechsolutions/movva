@@ -18,7 +18,8 @@ import Recommended from "./Recommended";
 import Loader from "./Loader";
 import PullRefresh, { onPullRefresh } from "./PullRefresh";
 import UpdateCheck from "./UpdateCheck";
-import {useScreen, track, step} from "./CountActions";
+import {firstPaths,type FirstChoice} from "../lib/metrics";
+import {useScreen, track, step, optedOut} from "./CountActions";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -223,6 +224,27 @@ export default function Home() {
   const [complete, setComplete] = useState(false);
   const [expanded, expand] = useState(false);
   const [prefs, personalize] = useState<Preferences>();
+  const [first,begin]=useState<string|null>(null);
+  const [picking,pick]=useState(false);
+  const [destination,prioritize]=useState<FirstChoice>();
+  useEffect(()=>{
+    if(first!==null && !optedOut()) void api("firstStep",{choice:"shown"}).catch(()=>{});
+  },[first]);
+  async function startPath(choice:FirstChoice){
+    if(picking)return;
+    pick(true);
+    if(!optedOut()){
+      // A delayed metrics request must not trap the user in the dialog.
+      await Promise.race([api("firstStep",{choice}).catch(()=>{}),new Promise(r=>setTimeout(r,2000))]);
+    }
+    begin(null);
+    pick(false);
+    if(choice==="skip"){show(returnRace);remember(null);return}
+    remember(null);
+    const tab=choice==="race"?3:choice==="challenge"?1:4;
+    go(tab);
+    prioritize(choice);
+  }
   const [welcome, invite] = useState(false);
   const checked = useRef(false);
   useEffect(() => {
@@ -293,6 +315,7 @@ export default function Home() {
     return ()=>document.removeEventListener("visibilitychange",visit);
   },[data,tab]);
   function go(i: number) {
+    prioritize(undefined);
     const url = new URL(location.href);
     for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite","amigo"]) url.searchParams.delete(key);
     const dest = ["", "desafios", "clube", "agenda", "equipes"][i];
@@ -384,13 +407,14 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
+              <Events key={destination} firstRace={destination==="race"} plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
             ) : tab === 4 ? (
               <section className="catalog">
                 <h1 className="intro">Comunidade</h1>
+                {destination==="community" && <Directory />}
                 <AmbassadorStrip />
                 <Regional plan={data.plan}/>
-                <Directory />
+                {destination!=="community" && <Directory />}
               </section>
             ) : tab === 0 ? (
               <>
@@ -584,6 +608,23 @@ export default function Home() {
         {panel==="agenda"?<Schedule plan={data.plan} browse={()=>{viewPanel(null);go(3)}}/>:<Inbox items={alerts}/>}
       </Modal>}
       {install.guide && <Modal close={install.close}>{install.guide}</Modal>}
+      {first!==null && <Modal key="first" label="Por onde você quer começar?" close={()=>void startPath("skip")}>
+        <div className="discovery" aria-busy={picking}>
+          <span className="over">Conta criada</span>
+          <h2>Por onde você quer começar?</h2>
+          {first && <p role="status">{first}</p>}
+          {([
+            ["race",CalendarDays,"Guarde a prova na sua agenda para acompanhar os detalhes."],
+            ["challenge",Flag,"Escolha uma meta e toque em Participar."],
+            ["community",UsersRound,"Encontre um grupo da região e peça para entrar."],
+          ] as const).map(([key,Icon,copy])=>(
+            <button className="discoverPath" key={key} disabled={picking} onClick={()=>void startPath(key)}>
+              <Icon/><span><strong>{firstPaths[key]}</strong>{copy}</span><ArrowRight size={18}/>
+            </button>
+          ))}
+          <button className="discoverSkip" disabled={picking} onClick={()=>void startPath("skip")}>Agora não</button>
+        </div>
+      </Modal>}
       {welcome && data && !modal && !install.guide && !complete && (
         <Modal label="Personalizar Radar" close={()=>invite(false)}>
           <Discovery initial={{city,activities:interests}} save={value=>{savePreferences(value);track("preferences")}}
@@ -618,7 +659,7 @@ export default function Home() {
               inviter={data?.inviter}
               profile={data?.profile}
               training={() => go(1)}
-              done={async (message) => {
+              done={async (message,signup) => {
                 if (new URLSearchParams(location.search).has("ativarPerfil")) {
                   location.replace("/embaixadores?configurar=1");
                   return;
@@ -650,6 +691,11 @@ export default function Home() {
                 }
                 await load();
                 choose("Modalidades");
+                if(signup){
+                  show(null);
+                  begin(pendingSlot||saveAfterLogin?message:"");
+                  return;
+                }
                 show(returnRace);
                 remember(null);
                 notify(message);

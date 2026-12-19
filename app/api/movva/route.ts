@@ -3,7 +3,7 @@ import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
-import {batch,recordMetrics,readMetrics} from "../../../lib/metric-store";
+import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
 import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
@@ -178,6 +178,11 @@ async function handle(b: any) {
   const a = await signedIn(session);
   if (action.startsWith("offer")) return offerAction(action,b,admin,a?.email?a.id:undefined);
   if (action.startsWith("connect")) return connectAction(action,b,a?.email?a.id:undefined,admin,quota);
+  if(action==="firstStep"){
+    check(a?.email,"Entre na sua conta.");
+    await quota("firstStep:"+a.id,12);
+    return firstStep(a.id,b.choice);
+  }
   if (action === "regionalFeed") return {items:await regionalFeed()};
   if (action === "saveEvent" || action === "friendCode") {
     check(a?.email, "Entre na sua conta.");

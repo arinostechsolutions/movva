@@ -233,7 +233,7 @@ export default function Account({
   registerFirst?: boolean;
   inviter?: import("../lib/shared").Data["inviter"];
   profile?: Profile;
-  done: (message: string) => Promise<void>;
+  done: (message: string, signup?:boolean) => Promise<void>;
   training: () => void;
 }) {
   const legacy = !!p && !p.email;
@@ -303,7 +303,7 @@ export default function Account({
       });
       if (action==="register") track("registeredOk");
       if(signup) step("funnelDone");
-      await done(message);
+      await done(message,signup);
     } catch (e: any) {
       say(e.message || "Tente novamente.");
     } finally {
