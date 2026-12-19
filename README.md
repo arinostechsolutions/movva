@@ -191,3 +191,11 @@ Em /admin#escritorio, a estratégia vale para toda a operação do escritório. 
 A direção usa regras em lib/office.ts. A meta inicial conta atletas com e-mail. Ao atingir mil, prioriza participação. Antes disso, testa cadastro direto se houver sete dias de cobertura, ao menos 30 aberturas e menos de uma conclusão por quatro aberturas. Esses eventos são agregados e não medem pessoas únicas. Com perfis publicados e indicações ou ritmo estável, prepara convites. Nos demais casos, prepara divulgação da agenda. Parcerias e participação podem ser priorizadas manualmente.
 
 Os personagens ilustram funções. A rodada não chama modelos, não compra mídia, não publica e não aborda contatos. Usa agregados do growth e produz uma prioridade e um rascunho para o relatório interno de Resultados. A pesquisa já agendada continua usando Claude. Verifique a hora da última rodada no painel e os logs de agentes em caso de atraso.
+
+### Discovery e produção interna
+
+O serviço agentes consulta oito feeds públicos no primeiro ciclo do dia de Brasília e a cada nova revisão ativa. As decisões horárias continuam. Em caso de falha total das fontes ou da produção, repete até três vezes com intervalo de uma hora. O admin exibe as últimas sete produções. O worker remove registros com mais de 14 dias ao produzir.
+
+scripts/market.ts classifica títulos recentes por palavras-chave. Cada fonte vale quatro pontos mais até três pontos de novidade por tema. Se a base não cresceu e há alternativa nova com duas fontes, pode variar o tema. Não mede alcance nem atribui crescimento à campanha. scripts/producer.ts renderiza modelos locais com Anton, Sharp e FFmpeg. Nenhum texto externo vira comando ou conteúdo publicado. Os materiais ficam restritos ao admin. O mapa reproduz mensagens da rodada.
+
+Somente o convite no Radar para visitantes sem login pode variar. Requer foco em cadastro, cobertura de sete dias, pelo menos 50 visitas e menos de uma abertura por cinco visitas, com duas fontes no tema escolhido. O texto vem de opções locais por até 24 horas e não se repete em dias consecutivos com teste. Pausar desativa o convite experimental na próxima carga. Não há postagem em redes sociais nem alteração autônoma de código.

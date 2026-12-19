@@ -84,6 +84,7 @@ export async function summary(
   return {
     day,
     admin,
+    radarCopy: !admin && !a ? (await one(sql`select report->>'copy' as copy from market_reports join office_policy using(revision) where not paused and ready and created>now()-interval '24 hours' order by created desc limit 1`))?.copy : undefined,
     weatherCalls: admin
       ? (
           await one(

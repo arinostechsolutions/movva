@@ -95,6 +95,14 @@ async function handle(b: any) {
     await recordMetrics(events)
     return {}
   }
+  if(action==="officeMedia"){
+    check(admin,"Entre no painel.")
+    await quota("office-media",60)
+    const column=b.kind==="video"?sql`video`:sql`image`
+    const file=await one(sql`select ${column} as content from market_reports where day=${z.iso.date().parse(b.day)} and revision=${z.number().int().parse(b.revision)}`)
+    check(file?.content,"Arquivo indisponível.")
+    return file
+  }
   if (action === "office" || action === "officePolicy") {
     check(admin, "Entre no painel.");
     if (action === "officePolicy") await quota("office-policy", 60);

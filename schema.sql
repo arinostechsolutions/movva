@@ -412,3 +412,10 @@ create table if not exists office_rounds(
  slot bigint not null, revision int not null, created_at timestamptz not null default now(),
  plan jsonb not null, primary key(slot,revision)
 );
+
+create table if not exists market_reports(
+ day date not null,revision int not null,report jsonb not null,
+ created timestamptz not null default now(),ready boolean not null,
+ attempts int not null default 1,image text,video text,
+ primary key(day,revision)
+);
