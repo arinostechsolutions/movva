@@ -1,5 +1,22 @@
 export const screens = ["radar", "challenges", "club", "events", "community"] as const;
+export const stages = {
+  funnelVisit:"Visita sem login",
+  funnelOpen:"Abriu o cadastro",
+  funnelStart:"Iniciou o preenchimento",
+  funnelSend:"Enviou o formulário",
+  funnelDone:"Criou a conta",
+};
+export const blockers = {
+  funnelName:"Nome inválido",
+  funnelEmail:"E-mail inválido",
+  funnelConfirm:"Confirmação do e-mail",
+  funnelPassword:"Senha inválida",
+  funnelTerms:"Aceite dos termos",
+  funnelError:"Erro após envio",
+  funnelLogin:"Optou por entrar",
+};
 export const labels = {
+  ...stages,...blockers,
   instagram: "Instagram",
   whatsapp: "WhatsApp",
   google: "Google",
@@ -64,6 +81,7 @@ export const labels = {
   sponsor: "Quero patrocinar",
   install: "Instruções de instalação",
   account: "Abrir conta ou perfil",
+  radarRegister: "Criar conta pelo Radar",
   welcomeRegister: "Boas-vindas · Criar conta",
   welcomeLogin: "Boas-vindas · Entrar",
   welcomeSkip: "Boas-vindas · Continuar sem conta",

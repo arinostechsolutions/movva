@@ -18,7 +18,7 @@ import Recommended from "./Recommended";
 import Loader from "./Loader";
 import PullRefresh, { onPullRefresh } from "./PullRefresh";
 import UpdateCheck from "./UpdateCheck";
-import {useScreen, track} from "./CountActions";
+import {useScreen, track, step} from "./CountActions";
 import NavIcon from "./NavIcon";
 import { useInstall } from "./Install";
 import { Events, RaceDetails } from "./Events";
@@ -285,6 +285,13 @@ export default function Home() {
     };
   }, []);
   useScreen(tab);
+  useEffect(()=>{
+    if(!data || data.profile || data.name) return;
+    function visit(){if(!document.hidden) step("funnelVisit")}
+    visit();
+    document.addEventListener("visibilitychange",visit);
+    return ()=>document.removeEventListener("visibilitychange",visit);
+  },[data,tab]);
   function go(i: number) {
     const url = new URL(location.href);
     for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite","amigo"]) url.searchParams.delete(key);
@@ -414,7 +421,12 @@ export default function Home() {
                     <b>Finalizar meu perfil <ArrowRight size={17}/></b>
                   </a>
                 )}
-                {!prefs && !data.name && <p className="radarExplain">Encontre eventos, participe de desafios e ganhe benefícios na Região dos Lagos.</p>}
+                {!data.name && !data.profile && (
+                  <div className="radarExplain">
+                    <span>Salve suas provas e participe de desafios.</span>
+                    <button data-metric="radarRegister" onClick={()=>show("register")}>Criar conta grátis <ArrowRight size={15}/></button>
+                  </div>
+                )}
                 {data.plan&&<div className="agendaTools">
                   <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
                   <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos{alerts.length>0&&<b>{alerts.length}</b>}</button>

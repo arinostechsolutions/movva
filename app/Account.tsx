@@ -1,4 +1,4 @@
-import { track } from "./CountActions";
+import { track,step } from "./CountActions";
 import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
@@ -288,14 +288,21 @@ export default function Account({
   useEffect(() => {
     root.current?.closest("dialog")?.scrollTo(0, 0);
   }, [mode]);
+  useEffect(()=>{if(mode==="register"&&!legacy) step("funnelOpen")},[mode,legacy]);
   async function request(action: string, fields: object, message: string) {
     if (busy) return;
     wait(true);
     say("");
     try {
-      if (action === "register") track("registerSubmit");
-      await api(action, fields);
-      if (action === "register") track("registeredOk");
+      const signup=action==="register"&&!legacy;
+      if (action==="register") track("registerSubmit");
+      if(signup) step("funnelSend");
+      await api(action, fields).catch(error=>{
+        if(signup) step("funnelError");
+        throw error;
+      });
+      if (action==="register") track("registeredOk");
+      if(signup) step("funnelDone");
       await done(message);
     } catch (e: any) {
       say(e.message || "Tente novamente.");
@@ -314,6 +321,7 @@ export default function Account({
     if (mode === "register") {
       save({ ...draft, ...values, password: "" });
       if (sameEmail(values.email, values.email_confirm) === false) {
+        if(!legacy) step("funnelConfirm");
         say("Os e-mails não conferem. Digite o mesmo e-mail nos dois campos.");
         return;
       }
@@ -394,7 +402,13 @@ export default function Account({
           </button>
         </>
       ) : (
-        <form key={mode} onSubmit={submit}>
+        <form key={mode} onSubmit={submit}
+          onInput={registering&&!legacy?()=>step("funnelStart"):undefined}
+          onInvalidCapture={registering&&!legacy?e=>{
+            const field=(e.target as HTMLInputElement).name;
+            const codes={full_name:"funnelName",email:"funnelEmail",email_confirm:"funnelConfirm",password:"funnelPassword",accept:"funnelTerms"} as const;
+            if(Object.hasOwn(codes,field)) step(codes[field as keyof typeof codes]);
+          }:undefined}>
           {(mode === "forgot" || mode === "reset") && (
             <>
               <button
@@ -684,6 +698,7 @@ export default function Account({
               disabled={busy}
               onClick={() => {
                 save({});
+                if(registering) step("funnelLogin");
                 go(registering ? "signIn" : "register");
               }}
             >

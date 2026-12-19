@@ -1,3 +1,5 @@
+import { dateAdd } from "../lib/shared";
+import { usd } from "./radar-cost";
 import type postgres from "postgres";
 
 type Entry = {
@@ -111,6 +113,109 @@ export async function deliver(day: string, subject: string, text: string) {
   }
   throw Error("Relatório não enviado");
 }
+type Check = {
+  task: string;
+  status: string;
+  reason: string | null;
+  title: string | null;
+};
+function taskName(row: Check) {
+  const [key, a, b] = row.task.split(":");
+  const names: Record<string, string> = {
+    cron: "Execução geral",
+    mail: "E-mail",
+    discover: "Novas provas",
+    prices: "Preços",
+    local: "Inscrições locais",
+    "social-events": "Redes sociais",
+    circuits: "Circuitos",
+    organizers: "Organizadoras",
+    insights: "Diferenciais",
+    reports: "Síntese",
+    social: "Relatos",
+    alert: "Alerta",
+    platform: a,
+    clubs: [
+      "Grupos de Araruama e entorno",
+      "Grupos de Cabo Frio e entorno",
+      "Grupos de São Pedro e entorno",
+    ][Number(b)],
+  };
+  return (names[key] || key) + (row.title ? " · " + row.title : "");
+}
+export function healthText(rows: Check[], failures: number) {
+  const failed = rows.filter((r) => r.status !== "ok");
+  const recovered = rows.filter((r) => r.status === "ok" && r.reason);
+  const state = rows.some((r) => r.status === "critical")
+    ? "Falha crítica"
+    : failures || failed.length
+      ? "Cobertura parcial"
+      : rows.length
+        ? "Concluído"
+        : "Sem tarefas registradas";
+  const describe = (r: Check) =>
+    taskName(r) + " · " + (r.reason || "Sem conclusão registrada");
+  return {
+    state,
+    lines: [
+      "SAÚDE DO RADAR · " + state,
+      rows.length -
+        failed.length +
+        " de " +
+        rows.length +
+        " tarefas concluídas",
+      "Pendentes ou com falha · " + failed.length,
+      ...failed.map(describe),
+      "Recuperadas · " + recovered.length,
+      ...recovered.map(describe),
+    ],
+  };
+}
+export async function dailyHealth(
+  db: postgres.Sql,
+  day: string,
+  failures: number,
+) {
+  const previous = dateAdd(day, -1);
+  const rows = await db<(Check & { day: string })[]>`with history as (
+ select distinct on(day,task) day,task,status,
+ string_agg(nullif(reason,''),' → ') over(partition by day,task order by id rows between unbounded preceding and unbounded following) reason
+ from radar_log where day between ${previous} and ${day} order by day,task,id desc)
+ select h.day::text as day,h.task,h.status,h.reason,e.title from history h left join radar_events e on e.id::text=case when split_part(task,':',1) in ('alert','reports') then split_part(task,':',2) when split_part(task,':',1)='social' then split_part(task,':',3) end order by h.task`;
+  const totals =
+    await db`select day::text as day,sum(micro_usd) as cost from radar_usage where day between ${previous} and ${day} group by day`;
+  const cost = (date: string) =>
+    usd(Number(totals.find((t) => t.day === date)?.cost ?? 0));
+  const health = healthText(
+    rows.filter((r) => r.day === day),
+    failures,
+  );
+  const yesterday = rows.filter(
+    (r) => r.day === previous && (r.reason || r.status !== "ok"),
+  );
+  return {
+    state: health.state,
+    lines: [
+      ...health.lines,
+      "Custo estimado do Radar hoje até o envio · " + cost(day),
+      "Total estimado de ontem (" +
+        previous +
+        ") · " +
+        cost(previous) +
+        " · inclui reprocessamentos",
+      ...yesterday.map(
+        (r) =>
+          "Ontem · " +
+          (r.status === "ok" ? "recuperada" : "pendente") +
+          " · " +
+          taskName(r) +
+          " · " +
+          (r.reason || "sem conclusão"),
+      ),
+    ],
+  };
+}
+
 export async function report(
   db: postgres.Sql,
   day: string,
@@ -161,17 +266,20 @@ export async function report(
       .filter(Boolean)
       .join("\n");
   };
+  const health = await dailyHealth(db, day, failures);
   const subject =
     "MOVVA | Radar " +
     day.split("-").reverse().join("/") +
     " · " +
     fresh.length +
     " novidades" +
-    (failures ? " · execução parcial" : "");
+    " · " +
+    health.state;
   const ending =
     await db`select s.name,to_char(t.ends_on,'DD/MM/YYYY') as finish from challenge_slots t join coupons c on c.id=t.coupon join sponsors s on s.id=c.sponsor join contact_requests r on r.sponsor_id=s.id where t.trial and r.paid_from is null and t.ends_on between ${day}::date and ${day}::date+4 order by t.ends_on`;
   const body = [
     subject,
+    ...health.lines,
     usage,
     ...ending.map(
       (r) =>
@@ -181,11 +289,6 @@ export async function report(
         r.finish +
         " · Confira em Parceiros",
     ),
-    failures
-      ? "Atenção · " +
-        failures +
-        " falha(s) na pesquisa. Verificar os logs do Railway."
-      : "Pesquisa concluída sem falhas registradas.",
     next.filter((e) => e.highlight).length +
       " provas futuras com diferencial e " +
       next.filter((e) => e.circuit).length +

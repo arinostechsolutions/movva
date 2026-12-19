@@ -1,3 +1,4 @@
+import { dailyHealth, healthText } from "./radar-report";
 import { drizzle } from "drizzle-orm/pglite";
 import { radarHealth, mergeDrafts } from "../lib/radar-health";
 import test from "node:test";
@@ -168,6 +169,22 @@ test("Banco · complemento sem duplicar rascunho, custo por resposta, reinício 
   assert.ok(issue.retry && issue.label === "Teste");
   await db`insert into radar_log(day,task,status,reason) values(${day},${issue.task},'retry','timeout')`;
   await db`insert into radar_tasks(task,done,started) values(${issue.task},true,${day}::date+interval '12 hours')`;
+  await db`insert into radar_log(day,task,status) values(${day},${issue.task},'ok')`;
+  await db`insert into radar_log(day,task,status,reason) values(${day},'prices','failed','JSON incompleto')`;
+  const mail = await dailyHealth(db, day, 1);
+  assert.equal(mail.state, "Cobertura parcial");
+  assert.match(
+    mail.lines.join(" "),
+    /Preços · JSON incompleto.*Recuperadas · 1.*Alerta · Teste · timeout/,
+  );
+  assert.equal(
+    healthText(
+      [{ task: "cron", title: null, status: "critical", reason: "HTTP 401" }],
+      1,
+    ).state,
+    "Falha crítica",
+  );
+  await db`delete from radar_log where task='prices'`;
   const done = await radarHealth(day);
   assert.equal(done.state, "Concluído");
   assert.equal(done.issues[0].reason, "timeout");
@@ -188,6 +205,10 @@ test("Banco · complemento sem duplicar rascunho, custo por resposta, reinício 
   b.check();
   await b.record("test", u);
   await b.record("test", u);
+  assert.match(
+    (await dailyHealth(db, "2026-12-19", 0)).lines.join(" "),
+    /Total estimado de ontem .*0,0220/,
+  );
   const resume = await meter(db, day);
   assert.throws(resume.check);
   assert.match(await resume.summary(), /0,0220 hoje · 1 respostas · 2 buscas/);
