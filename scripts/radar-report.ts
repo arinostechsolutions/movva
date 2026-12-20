@@ -122,6 +122,7 @@ type Check = {
 function taskName(row: Check) {
   const [key, a, b] = row.task.split(":");
   const names: Record<string, string> = {
+    plan: "Planejamento diário",
     cron: "Execução geral",
     mail: "E-mail",
     discover: "Novas provas",
@@ -240,7 +241,7 @@ export async function report(
   const [last] =
     await db`select snapshot,day::text as date from radar_daily_mail where day<${day} and receipt is not null order by day desc limit 1`;
   const draft =
-    await db`select category,payload,dismissed,(created at time zone 'America/Sao_Paulo')::date=${day}::date fresh from radar_drafts where not dismissed or (created at time zone 'America/Sao_Paulo')::date=${day}::date order by created desc`;
+    await db`select category,payload,dismissed,(created at time zone 'America/Sao_Paulo')::date=${day}::date fresh from radar_drafts where not dismissed or payload->'decision'->>'day'=${day} or (created at time zone 'America/Sao_Paulo')::date=${day}::date order by created desc`;
   const [stats] =
     await db`select (select count(*) from run_clubs) clubs,(select count(*) from personal_challenges) joins,(select count(*) from challenge_slots t join challenges c on t.challenge=c.id where status='approved' and coalesce(${day}::date between t.starts_on and t.ends_on,c.month=date_trunc('month',${day}::date))) campaigns, count(issued) issued,count(used) used,coalesce(sum(clicks),0) clicks from coupon_claims`;
   const races = entries.filter((e) => e.kind === "Prova"),
@@ -250,13 +251,25 @@ export async function report(
     missing = next.filter((e) => !e.coverage);
   const pending = draft.filter((d) => !d.dismissed),
     fresh = draft.filter((d) => d.fresh);
+  const published = draft.filter(
+    (d) =>
+      d.dismissed &&
+      d.payload?.decision?.day === day &&
+      d.payload.decision.eventId,
+  );
   const delta = changes(last?.snapshot ?? null, entries);
   const section = (heading: string, lines: string[]) =>
     "\n" + heading + "\n" + (lines.join("\n") || "Nenhum registro.");
   const describe = (d: (typeof draft)[number]) => {
-    const p = typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
+    const p = d.payload ?? {};
     return [
       clean(d.category) + " · " + clean(p.title || p.edition || p.event?.title),
+      !d.dismissed
+        ? "Motivo · " +
+          (p.decision?.day === day
+            ? clean(p.decision.reason)
+            : "Sem validação concluída hoje")
+        : "",
       clean(p.note),
       p.whatsapp
         ? "WhatsApp · confirmar o canal oficial antes de publicar"
@@ -271,8 +284,10 @@ export async function report(
     "MOVVA | Radar " +
     day.split("-").reverse().join("/") +
     " · " +
-    fresh.length +
-    " novidades" +
+    published.length +
+    " publicados automaticamente · " +
+    pending.length +
+    " pendentes" +
     " · " +
     health.state;
   const ending =
@@ -298,16 +313,23 @@ export async function report(
       : "Nenhuma nova URL nesta execução. As tarefas já concluídas no dia não são repetidas.") +
       " A busca externa é seletiva. A comparação cobre toda a agenda cadastrada.",
     section(
-      "ALTERAÇÕES PUBLICADAS" + (last ? " DESDE " + last.date : ""),
+      "PUBLICADOS AUTOMATICAMENTE · " + published.length,
+      published.map((d) => {
+        const id = d.payload.decision.eventId;
+        const entry = entries.find((e) => e.id === id);
+        return [
+          entry ? label(entry) : clean(d.payload.title),
+          clean(d.payload.url),
+          "https://movvaaplicativo.com.br/?prova=" + id,
+        ].join("\n");
+      }),
+    ),
+    section("PENDENTES · " + pending.length, pending.map(describe)),
+    section(
+      "TODAS AS ALTERAÇÕES DA AGENDA" + (last ? " DESDE " + last.date : ""),
       delta,
     ),
-    section("ACHADOS DO DIA · sujeitos a revisão", fresh.map(describe)),
-    section(
-      "FILA DE REVISÃO · " + pending.length + " pendências",
-      Array.from(new Set(pending.map((d) => d.category))).map(
-        (k) => k + " · " + pending.filter((d) => d.category === k).length,
-      ),
-    ),
+
     section("COBERTURA", [
       entries.length +
         " eventos · " +

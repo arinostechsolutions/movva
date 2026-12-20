@@ -1,5 +1,6 @@
+import { approve } from "./radar-approve";
 import { meter } from "./radar-cost";
-import { schedule, queryFor, whatsappRule } from "./radar-plan";
+import { economy, schedule, queryFor, whatsappRule } from "./radar-plan";
 import { registrationLink, whatsappHost } from "../lib/whatsapp";
 import { withRadarOrm, saveFinding } from "./radar-db";
 import { enrichRaces } from "../lib/insights";
@@ -164,7 +165,7 @@ export async function run(only?: string) {
     const res = await ai.messages.create({
       model,
       system,
-      max_tokens: 3200,
+      max_tokens: 2200,
       tools: [
         { type: "web_search_20250305", name: "web_search", max_uses: max },
       ],
@@ -219,8 +220,12 @@ export async function run(only?: string) {
       })[]
     >`select id,title,city,kind,website,organizer,price,registration,info->>'whatsapp' as whatsapp,to_char(starts,'YYYY-MM-DD"T"HH24:MI') as starts from radar_events where not sample and starts>=${day}::date order by starts,id`;
     const index = Math.floor(Date.parse(day) / 86400000);
-    const jobs = schedule(day, races);
-    const urgent = jobs.filter((j) => j.watch);
+    const full = schedule(day, races);
+    const plan = economy(day, full);
+    const jobs = only ? full : plan.jobs;
+    const urgent = full.filter(
+      (j) => j.watch && j.watch.registration !== "Cancelado",
+    );
     let checked = 0;
     if (only) console.log("Consulta individual", only);
     else
@@ -231,10 +236,17 @@ export async function run(only?: string) {
         jobs.filter((j) => j.watch).length,
         "provas próximas",
       );
+    if (!only) {
+      await log("plan", "ok");
+      for (const job of jobs) {
+        const key = job.key + ":" + day;
+        await db`insert into radar_log(day,task,status) select ${day}::date,${key},'planned' where not exists(select 1 from radar_log where day=${day} and task=${key})`;
+      }
+    }
     for (const job of jobs) {
       if (only && job.key + ":" + day !== only) continue;
       await task(job.key + ":" + day, async () => {
-        const { items, urls } = await web(queryFor(day, job), job.max);
+        const { items, urls } = await web(queryFor(day, job), 1);
         if (job.watch) checked++;
         for (const item of items.slice(0, job.watch ? 1 : 6)) {
           const c = candidate(item, day, urls, races);
@@ -289,7 +301,12 @@ export async function run(only?: string) {
       urgent.length +
       " na agenda, " +
       checked +
-      " consultas individuais concluídas nesta execução. Consulta sem alerta não confirma realização.";
+      " consultas individuais concluídas nesta execução. Consulta sem alerta não confirma realização.\nRodízio de hoje · " +
+      jobs
+        .filter((j) => !j.watch)
+        .map((j) => j.key)
+        .join(", ") +
+      (plan.zone >= 0 ? " · grupos da zona " + (plan.zone + 1) : " · relatos");
     const zones = [
       "Araruama, Saquarema e Iguaba Grande. Inclua Corre Araruama e Corre Araruama Natalino, pesquise também ZIPSPORTS e a prefeitura",
       "Cabo Frio, Búzios e Arraial do Cabo. Inclua Setor 01 e Correbz Crew",
@@ -298,6 +315,7 @@ export async function run(only?: string) {
     const clubs =
       await db`select name,city,url from run_clubs order by city,name`;
     for (const [i, zone] of zones.entries()) {
+      if (!only && i !== plan.zone) continue;
       await task("clubs:" + day + ":" + i, async () => {
         const local = clubs
           .filter((c) => zone.includes(c.city))
@@ -306,8 +324,8 @@ export async function run(only?: string) {
           "Grupos conhecidos para buscar novos encontros: " +
             JSON.stringify(local) +
             ". Não confunda nomes de provas com grupos. Exija anúncio datado da edição atual, descarte notícias de outras edições. Para grupos novos exija que a página descreva um coletivo ou assessoria. Sem inferir horários. " +
-            `Hoje ${day}. Pesquise na web grupos de corrida reais, assessorias, run clubs, coletivos e seus corres (treinões, encontros e corridas abertas, pagas ou gratuitas) em ${zone}. Somente RJ. Priorize sites próprios, Strava, posts públicos, calendários e prefeituras. Procure também datas específicas de hoje a ${dateAdd(day, 45)}. Não extrapole datas de agenda semanal, não inclua contatos pessoais ou perfis individuais. ${whatsappRule} Responda somente array JSON, [] se nada, no máximo 8 itens com campos group (nome real), city (cidade), whatsapp (link de inscrição ou ""), url (link HTTPS exato retornado pela ferramenta), note (até 240 caracteres, frequência, km, condições e ponto de encontro se explícitos), title (nome de um encontro com data confirmada ou ""), starts (YYYY-MM-DDTHH:mm horário RJ só para data e hora explícitas ou ""), place (local ou ""), price (string em reais ou "" se desconhecido, "0" se gratuito explícito). Para grupo sem data também retorne item. Não use markdown ou citações no JSON.`,
-          2,
+            `Hoje ${day}. Pesquise na web grupos de corrida reais, assessorias, run clubs, coletivos e seus corres (treinões, encontros e corridas abertas, pagas ou gratuitas) em ${zone}. Somente RJ. Priorize sites próprios, Strava, posts públicos, calendários e prefeituras. Procure também datas específicas de hoje a ${dateAdd(day, 45)}. Não extrapole datas de agenda semanal, não inclua contatos pessoais ou perfis individuais. ${whatsappRule} Responda somente array JSON, [] se nada, no máximo 4 itens com campos group (nome real), city (cidade), whatsapp (link de inscrição ou ""), url (link HTTPS exato retornado pela ferramenta), note (até 240 caracteres, frequência, km, condições e ponto de encontro se explícitos), title (nome de um encontro com data confirmada ou ""), starts (YYYY-MM-DDTHH:mm horário RJ só para data e hora explícitas ou ""), place (local ou ""), price (string em reais ou "" se desconhecido, "0" se gratuito explícito). Para grupo sem data também retorne item. Não use markdown ou citações no JSON.`,
+          1,
         );
         let accepted = 0;
         for (const raw of items.slice(0, 8)) {
@@ -484,9 +502,13 @@ export async function run(only?: string) {
     );
     const history =
       await db`select id,title,city,organizer from radar_events where starts<${day}::date and starts>=${day}::date-interval '24 months' and not coalesce((info->>'unconfirmed')::boolean,false) order by starts desc,id`;
-    for (const pool of [races, history]) {
+    for (const [i, pool] of [races, history].entries()) {
+      if (!only && i !== plan.social) continue;
       if (!pool.length) continue;
-      const e = pool[index % pool.length];
+      const e = only
+        ? pool.find((r) => only === "social:" + day + ":" + r.id)
+        : pool[Math.floor(index / 5) % pool.length];
+      if (!e) continue;
       await task("social:" + day + ":" + e.id, async () => {
         const { items, urls } = await web(
           `Pesquise nas redes públicas, comentários indexados, blogs de atletas e imprensa local. Procure relatos públicos reais de participantes de "${e.title}", ${e.city} RJ, organização ${e.organizer}, em edições realizadas nos 24 meses anteriores a ${day}. Sem material acessível retorne []. Não confunda publicidade com avaliação. Só array JSON de até 3 objetos com campos url (URL HTTPS exata da ferramenta), edition, day (YYYY-MM-DD da edição comentada), positive, negative e summary com síntese curta. Ausentes use "". Não entre em grupos. Não cite acusações ou perfis.`,
@@ -536,6 +558,8 @@ export async function run(only?: string) {
       await log("cron", "failed", "Limite diário do Radar");
     }
     if (only) return result();
+    const [sent] = await db`select day from radar_daily_mail where day=${day}`;
+    if (!sent) console.log("Publicados pelo Radar", await approve(db, day));
     if (failedSearches && !searched && !budget.stopped)
       throw new SearchError("Todas as pesquisas falharam");
     return result();

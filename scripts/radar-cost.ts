@@ -22,7 +22,7 @@ export function charge(u: Usage["usage"]) {
 export const usd = (micro: number) =>
   "US$ " + (micro / 1e6).toFixed(4).replace(".", ",");
 export async function meter(db: postgres.Sql, day: string) {
-  const limit = Number(process.env.RADAR_DAILY_USD ?? "2.50");
+  const limit = Number(process.env.RADAR_DAILY_USD ?? "0.18");
   if (!Number.isFinite(limit) || limit <= 0)
     throw Error("RADAR_DAILY_USD inválido");
   const [row] =
