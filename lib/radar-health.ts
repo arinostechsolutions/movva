@@ -12,10 +12,11 @@ export async function radarHealth(day: string) {
  select task from log union select task from radar_tasks where (started at time zone 'America/Sao_Paulo')::date =${day}::date
  union select 'alert:'||id||':'||${day}::text from radar_events
  where not sample and kind<>'Treino' and starts>=${day}::date and starts<${day}::date+7
+ and not exists(select 1 from log where task='plan')
  and exists(select 1 from radar_daily_mail where day=${day})
  )
  select t.task,coalesce(e.title,t.task) label,
- case when r.done then 'ok' when r.started>now()-interval '20 minutes' then 'running'
+ case when r.done or l.status='ok' then 'ok' when r.started>now()-interval '20 minutes' then 'running'
  when l.status in ('critical','failed') then l.status else 'missing' end status,
  l.reason from tasks t left join log l using(task) left join radar_tasks r using(task)
  left join radar_events e on t.task='alert:'||e.id||':'||${day}::text
