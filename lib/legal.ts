@@ -1,4 +1,4 @@
-export const version = "2026-12-16.1";
+export const version = "2026-12-20.1";
 export const subjects = [
   "Privacidade e dados pessoais",
   "Correção de evento ou resumo",
