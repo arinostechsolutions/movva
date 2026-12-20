@@ -52,7 +52,11 @@ test("MOVVA OS • eventos assinados, isolamento, fila, incidentes e pausa", asy
       title: "Teste",
       number: 55,
       base: { ref: "main" },
-      head: { sha: "a".repeat(40) },
+      head: {
+        sha: "a".repeat(40),
+        repo: { full_name: "arinostechsolutions/movva" },
+      },
+      body: "## Descrição técnica\r\n\r\nUsar fila para evitar duplicatas.\r\n\r\n## Verificação\r\nOutro campo.",
       updated_at: "2026-12-20T08:00:00Z",
     },
   };
@@ -85,6 +89,10 @@ test("MOVVA OS • eventos assinados, isolamento, fila, incidentes e pausa", asy
   await github(pr);
   assert.equal((await osOverview()).pending, 1);
   assert.ok((await one(sql`select task from os_events`)).task.merged);
+  assert.equal(
+    (await one(sql`select task from os_events`)).task.summary,
+    "Usar fila para evitar duplicatas.",
+  );
   const n = { type: "page.properties_updated", authors: [{ type: "bot" }] };
   assert.equal(
     await call("notion", n, { "x-notion-signature": signed(n) }),
@@ -196,6 +204,7 @@ test("MOVVA OS • eventos assinados, isolamento, fila, incidentes e pausa", asy
 });
 test("Notion • separa backlogs e preserva títulos existentes", async () => {
   let found = false;
+  let notes = [{ plain_text: "Revisão manual" }];
   const calls: { path: string; method: string; body: any }[] = [];
   const api = backlogs(
     {
@@ -215,7 +224,19 @@ test("Notion • separa backlogs e preserva títulos existentes", async () => {
       });
       return Response.json(
         path.endsWith("/query")
-          ? { results: found ? [{ id: "row" }] : [] }
+          ? {
+              results: found
+                ? [
+                    {
+                      id: "row",
+                      properties: {
+                        "Descrição técnica": { rich_text: notes },
+                        Descrição: { rich_text: notes },
+                      },
+                    },
+                  ]
+                : [],
+            }
           : { id: "row" },
       );
     },
@@ -228,6 +249,11 @@ test("Notion • separa backlogs e preserva títulos existentes", async () => {
   };
   await api.sync("test", task);
   assert.equal(calls[1].body.parent.data_source_id, "marketing");
+  assert.equal(
+    calls[1].body.properties.Descrição.rich_text[0].text.content,
+    task.detail,
+  );
+  assert.ok(!calls[1].body.properties["Descrição técnica"]);
   found = true;
   await api.sync("test", task);
   assert.equal(calls.length, 3);
@@ -241,4 +267,16 @@ test("Notion • separa backlogs e preserva títulos existentes", async () => {
   assert.equal(calls[4].method, "PATCH");
   assert.equal(calls[4].body.properties.Status.status.name, "Done");
   assert.ok(!calls[4].body.properties.Name);
+  assert.ok(!calls[4].body.properties["Descrição técnica"]);
+  notes = [];
+  await api.sync("pr:5", {
+    ...task,
+    front: undefined,
+    pr: 5,
+    summary: "Manter fila durável.",
+  });
+  assert.equal(
+    calls[6].body.properties["Descrição técnica"].rich_text[0].text.content,
+    "Manter fila durável.",
+  );
 });

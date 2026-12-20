@@ -5,6 +5,7 @@ import { today } from "./shared";
 export type Task = {
   title: string;
   detail: string;
+  summary?: string;
   priority: "P0" | "P1" | "P2" | "P3";
   front?: "Parcerias" | "Embaixadores" | "Conteúdo" | "Pesquisa" | "Conversão";
   pr?: number;

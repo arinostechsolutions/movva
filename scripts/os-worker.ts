@@ -34,9 +34,21 @@ export function backlogs(env = process.env, send = fetch) {
       if (result.results.length > 1) throw Error("duplicate");
       const existing = result.results[0];
       const details = t.detail + (t.sha ? " SHA " + t.sha : "");
+      const field = t.front ? "Descrição" : "Descrição técnica";
+      const summary = t.pr
+        ? t.summary ||
+          "Escopo da revisão: " +
+            t.title +
+            ". Consultar o PR para as decisões técnicas."
+        : t.detail;
+      const description = { [field]: { rich_text: rich(summary) } };
       const changes = t.pr
         ? {
-            "Último sinal": { rich_text: rich(details) },
+            "Último sinal": {
+              rich_text: rich(
+                t.summary ? details + " · " + t.summary : details,
+              ),
+            },
             ...(t.merged
               ? {
                   Status: { status: { name: "Done" } },
@@ -46,10 +58,11 @@ export function backlogs(env = process.env, send = fetch) {
           }
         : {};
       if (existing) {
-        if (t.pr)
+        const empty = existing.properties?.[field]?.rich_text?.length === 0;
+        if (t.pr || empty)
           await api.post(
             "pages/" + existing.id,
-            { properties: changes },
+            { properties: empty ? { ...description, ...changes } : changes },
             "PATCH",
           );
         return existing.id;
@@ -58,6 +71,7 @@ export function backlogs(env = process.env, send = fetch) {
         id,
         {
           Name: { title: rich(t.title) },
+          ...description,
           Chave: { rich_text: rich(key) },
           Prioridade: { select: { name: t.priority } },
           ...(t.front
