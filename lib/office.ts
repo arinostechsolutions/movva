@@ -3,6 +3,7 @@ import { z } from "zod";
 import { one, q } from "./db";
 import { growth } from "./growth";
 import { creativeSummary, editions } from "./creative-store";
+import { osOverview } from "./os";
 import { check,today } from "./shared";
 
 const policy = z.object({
@@ -189,6 +190,13 @@ export async function runOffice() {
     complete: !!c.metrics_since && c.metrics_since <= w.start,
     participations: w.participations + w.personal,
   });
+  if(process.env.MOVVA_OS==="1"){
+    const control=await one(sql`select priorities from os_control where id=1 and last_read>now()-interval '1 hour'`);
+    for(const [area,agent] of [["Técnico",6],["Marketing",4]] as const){
+      const item=control?.priorities.find((p:{area:string})=>p.area===area);
+      if(item)plan.team[agent]=[item.priority+" · "+area,item.title];
+    }
+  }
   return one(
     sql`insert into office_rounds(slot,revision,plan) select ${p.hour},revision,${JSON.stringify(plan)}::jsonb from office_policy where revision=${p.revision} and not paused and ${slot}=${p.hour} on conflict do nothing returning revision`,
   );
@@ -223,5 +231,5 @@ export async function office(input?: unknown) {
     sql`select revision,created_at,plan from office_rounds order by slot desc, revision desc limit 8`,
   );
   const reports=await q(sql`select report,created,day::text as day,ready,revision,image is not null as media from market_reports order by day desc,revision desc limit 7`)
-  return { config, rounds,creative:await editions(),day:today(),reports:reports.map(({report,...meta})=>({...report,...meta,delta:(rounds[0]?.plan?.s.accounts??report.baseline)-report.baseline})) };
+  return { config, rounds,os:process.env.MOVVA_OS==="1"?await osOverview():null,creative:await editions(),day:today(),reports:reports.map(({report,...meta})=>({...report,...meta,delta:(rounds[0]?.plan?.s.accounts??report.baseline)-report.baseline})) };
 }

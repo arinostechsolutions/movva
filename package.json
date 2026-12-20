@@ -9,6 +9,7 @@
     "agents": "tsx scripts/agents.ts",
     "migrate": "tsx scripts/migrate.ts",
     "test": "tsx --test scripts/*.test.ts",
+    "qa": "node scripts/qa/run.mjs",
     "agent:prompt": "tsx scripts/agent-prompt.ts",
     "import-events": "tsx scripts/import-events.ts"
   },

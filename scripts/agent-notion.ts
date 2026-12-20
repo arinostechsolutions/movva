@@ -25,10 +25,10 @@ export function notion(env = process.env, send = fetch) {
     actions = env.NOTION_ACTIONS_ID,
     diary = env.NOTION_DIARY_ID;
   if (!token || !actions || !diary) return;
-  async function post(path: string, body: object) {
+  async function post(path: string, body: object, method = "POST") {
     await wait(365);
     const res = await send("https://api.notion.com/v1/" + path, {
-      method: "POST",
+      method,
       redirect: "error",
       signal: AbortSignal.timeout(15000),
       headers: {
@@ -64,7 +64,7 @@ export function notion(env = process.env, send = fetch) {
   }
   async function create(id: string, properties: object, body: string) {
     const chunks = Array.from(body.matchAll(/[\s\S]{1,1700}/gu), (m) => m[0]);
-    await post("pages", {
+    return post("pages", {
       parent: { type: "data_source_id", data_source_id: id },
       properties,
       children: chunks.map((s) => ({
@@ -138,6 +138,8 @@ export function notion(env = process.env, send = fetch) {
     );
   }
   return {
+    post,
+    create,
     queue,
     sync,
     async verify() {

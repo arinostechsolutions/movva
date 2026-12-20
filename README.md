@@ -215,3 +215,7 @@ O admin abre em Escritório → Araruama 3D. Escolha uma oportunidade pela lista
 O worker verifica até três negócios por hora. Prioriza Validar e volta a avaliar após sete dias. Ignora nomes de patrocinadores e negócios arquivados, em proposta ou em conversa. Respeita a pausa global. A pausa de cena é apenas visual. Busca dados comerciais públicos de pontos OSM elegíveis via Overpass e lê a página oficial da unidade Rei do Mate de Araruama. A pesquisa já programada pode associar o Instagram de uma empresa quando a URL está nos resultados. Não há chamadas adicionais ao Claude.
 
 Telefone comercial com DDD 22, perfil e origem ficam em territory_visits no painel interno. Se faltarem dados, a ficha oferece busca manual. Confira a unidade e se o canal é comercial antes de abordar. A proposta usa nome e segmento, sem preço ou promessa de comissão. O app não segue contas, não envia mensagem e não faz ligações automaticamente.
+
+## MOVVA OS
+
+Consulte [ativação, limites e recuperação](scripts/qa/MOVVA-OS.md). A operação é opcional. Use `npm run qa` para validar offline.

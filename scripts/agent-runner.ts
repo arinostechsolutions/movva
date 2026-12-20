@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import { officeBrief } from "../lib/office";
+import { osBrief } from "../lib/os";
 import {editorial} from "./movva-1000";
 import { growth } from "../lib/growth";
 import { dateAdd } from "../lib/shared";
@@ -132,6 +133,7 @@ export async function brief(
     const late = s.current.radar_sent !== day;
     const lines = [
       formatReport(s),
+      await osBrief().catch(()=>"MOVVA OS indisponível."),
       queue,
       priority,
       late

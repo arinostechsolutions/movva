@@ -36,6 +36,11 @@ const focus = {
   partners: "Parcerias",
 };
 type Data = {
+  os?: {
+    pending:number; blocked:number; synced:number; last_read:string|null;
+    priorities:{priority:string;title:string;area:string;id:string}[];
+    events:{id:string;title:string;priority:string;front?:string;created:string;synced_at:string|null;attempts:number;failure:string|null;alerted_at:string|null}[];
+  };
   creative:Edition[];
   day:string;
   reports?: Report[];
@@ -97,6 +102,20 @@ export default function Office() {
         </button>
         <button aria-pressed={map==="creative"} onClick={()=>view("creative")}>Creative Studio</button>
       </div>
+      {data.os && <details className="osPanel" open={!map}>
+        <summary>MOVVA OS · {data.os.pending} na fila · {data.os.blocked} bloqueados · {data.os.synced} sincronizados em 24 h</summary>
+        <div>
+          <section><h3>Prioridades do Notion</h3>
+            <small>{data.os.last_read ? "Leitura em "+stamp(data.os.last_read) : "Aguardando primeira sincronização"}</small>
+            {data.os.priorities.map(p=><p key={p.id}><b>{p.priority} · {p.area}</b><br/><a target="_blank" rel="noreferrer" href={"https://www.notion.so/"+p.id.replaceAll("-","")}>{p.title}</a></p>)}
+          </section>
+          <section><h3>Últimas ações</h3>
+            {!data.os.events.length && <p>Nenhum sinal registrado.</p>}
+            {data.os.events.map(e=><p key={e.id}><b>{e.priority} · {e.front||"Técnico"}</b> · {stamp(e.created)}<br/>{e.title}<br/>
+            <small>{e.synced_at?"Sincronizado":e.attempts>=6?"Bloqueado": "Na fila"}{e.failure?" · Falha em "+e.failure:""}{e.alerted_at?" · Alerta aceito":""}</small></p>)}
+          </section>
+        </div>
+      </details>}
       {map==="creative"&&<Creative editions={data.creative} day={data.day} accounts={a?.s.accounts} paused={config.paused} reload={()=>load()}/>}
       {map === "city" && (
         <City openMap={() => view("map")} paused={config.paused} />
