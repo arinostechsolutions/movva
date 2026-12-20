@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup as render } from "react-dom/server";
+import { RaceDetails } from "../../app/Events";
+import type { EventItem } from "../../lib/shared";
 import { DateField } from "../../app/Calendar";
 import CancelledBadge from "../../app/CancelledBadge";
 import { LegalLinks } from "../../app/LegalLinks";
@@ -101,4 +103,32 @@ test("Rodapé com links legais, contato e parceiros", () => {
   const html = render(<LegalLinks />);
   for (const path of ["termos", "privacidade", "contato", "parceiros"])
     assert.ok(html.includes('href="/' + path + '"'), path);
+});
+
+test("Avaliação da prova vem antes dos dados e só aparece após o término confirmado", () => {
+  const renderRace = (patch: Partial<EventItem> = {}, name = "") => {
+    const event: EventItem = {
+      id: "teste", title: "Etapa local", kind: "Prova", starts: "2020-01-01T07:00",
+      ends: "2020-01-01T09:00", city: "Araruama", place: "Centro", sport: "Corrida",
+      details: "", organizer: "", feedback: [], sample: false, price: null,
+      website: "https://example.org", registration: "A confirmar", opens: null,
+      closes: null, checked: "2020-01-01", ...patch,
+    };
+    return render(
+      <RaceDetails event={event} name={name} join={() => {}}>
+        <p>Dados da prova</p>
+      </RaceDetails>,
+    );
+  };
+  assert.match(renderRace(), /Entrar para avaliar.*Dados da prova.*Página da prova/s);
+  assert.match(renderRace({}, "Atleta"), /Buscando avaliação.*Dados da prova/s);
+  for (const patch of [
+    { kind: "Treino" }, { registration: "Cancelado" as const },
+    { info: { unconfirmed: true } }, { ends: "2099-01-01T10:00" },
+    { starts: "2099-01-01T07:00", ends: null },
+  ]) {
+    const page = renderRace(patch);
+    assert.doesNotMatch(page, /Avaliações da prova|Entrar para avaliar/);
+    assert.match(page, /Dados da prova/);
+  }
 });
