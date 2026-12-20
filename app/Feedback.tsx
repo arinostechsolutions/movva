@@ -56,6 +56,13 @@ export default function Feedback({
   );
   const items = evidence?.reports ?? [];
   if (!items.length && !text && !evidence?.summary) return null;
+  const groups = new Map<string, typeof items>();
+  for (const r of items) {
+    const topic = r.topic || r.type;
+    const group = groups.get(topic);
+    if (group) group.push(r);
+    else groups.set(topic, [r]);
+  }
   const highlights = ["Positivo", "Negativo"]
     .map((t) => items.find((r) => r.type === t)?.text)
     .filter(Boolean)
@@ -74,37 +81,38 @@ export default function Feedback({
               · {evidence.title} ({evidence.day.slice(0, 4)})
             </p>
           )}
-          <Topics items={items} />
-          {!items.some((r) => ["Positivo", "Negativo"].includes(r.type)) && (
-            <p className="takeaway">{note}</p>
-          )}
+          {evidence.scope !== "organizer" && <Topics items={items} />}
+          {evidence.scope !== "organizer" && <p className="takeaway">{note}</p>}
           <details>
-            <summary data-metric="feedback">Ver resumo e fontes</summary>
-            <p>{note}</p>
+            <summary data-metric="feedback">Ver análise detalhada</summary>
             <p>
-              Síntese de relatos reunidos em 15/12/2026. Vários pontos podem vir
-              da mesma pessoa. Esses relatos não entram na nota.
+              {evidence.title} · {fmt(evidence.day, { dateStyle: "short" })}
             </p>
-            {items.map((r, i) => (
-              <article key={i}>
-                <b>
-                  {r.type} · {r.topic}
-                </b>
-                <p>{r.text}</p>
-                {r.url ? (
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                  >
-                    {r.origin} ↗
-                  </a>
-                ) : (
-                  <span>
-                    WhatsApp · Relato recebido, sem verificação independente
-                  </span>
-                )}
-              </article>
+            {evidence.scope === "organizer" && <p>{note}</p>}
+            <p>
+              Relatos sem verificação independente. Uma pessoa pode citar vários
+              pontos. Esses relatos não entram na nota da MOVVA.
+            </p>
+            {Array.from(groups, ([topic, reports]) => (
+              <details className="reportTopic" key={topic}>
+                <summary>{topic}</summary>
+                {reports.map((r, i) => (
+                  <article key={i}>
+                    <p>{r.text}</p>
+                    {r.url ? (
+                      <a
+                        href={r.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                      >
+                        {r.origin} ↗
+                      </a>
+                    ) : (
+                      <span>{r.origin || "Relato recebido"}</span>
+                    )}
+                  </article>
+                ))}
+              </details>
             ))}
           </details>
         </>

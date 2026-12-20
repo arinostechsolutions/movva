@@ -21,6 +21,7 @@ async function main() {
       const reportsPatch =
         await tx`insert into radar_imports(batch) values('lagos-whatsapp-v1') on conflict do nothing returning batch`;
       const link = async () => {
+        await tx.unsafe(readFileSync("scripts/pace-20261220.sql", "utf8")).simple();
         const applied =
           await tx`insert into radar_imports(batch) values('org-saquarema-2025-v1') on conflict do nothing returning batch`;
         if (applied.length)
