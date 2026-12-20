@@ -7,9 +7,9 @@ export default function Privacy() {
       lead="Você pode consultar a agenda, o clima e as avaliações sem criar uma conta. Aqui explicamos o que fica público, o que é privado e como pedir uma correção."
     >
       <p>
-        A <b>AG2 Tech, CNPJ 46.285.107/0001-24</b>, responsável pelo produto
-        MOVVA, é a controladora dos dados pessoais tratados pela plataforma.
-        Nosso <a href="/contato">canal de privacidade</a> funciona sem login.
+        Para solicitar a identificação do controlador ou falar com a equipe da MOVVA,
+        acesse o <a href="/contato">canal de privacidade</a> e selecione
+        “Privacidade e dados pessoais”. Você não precisa entrar na conta.
       </p>
       <h2>MOVVA Connect</h2>
       <p>Registramos o vínculo de indicação para acompanhar parcerias e calcular comissões. Após aprovação, quem indicou pode consultar nome comercial, cidade, etapa do plano, mensalidades registradas e repasses da indicação. E-mail e telefone do estabelecimento ficam restritos à equipe. Você pode remover a indicação antes de enviar a proposta.</p>
@@ -157,7 +157,7 @@ export default function Privacy() {
         nos casos previstos em lei. Pode ainda contestar tratamentos, revogar
         consentimento e pedir revisão de decisões automatizadas. Abra o perfil
         para atualizar seus dados ou{" "}
-        <a href="/contato">envie um pedido à AG2 Tech</a>. Podemos confirmar sua
+        <a href="/contato">envie um pedido à equipe da MOVVA</a>. Podemos confirmar sua
         identidade antes de atender. Representantes legais também podem usar o
         canal.
       </p>

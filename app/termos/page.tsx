@@ -7,9 +7,8 @@ export default function Terms() {
       lead="A MOVVA existe para facilitar a prática de esportes na Região dos Lagos e ajudar a melhorar as provas da região com a experiência de quem participa."
     >
       <p>
-        A MOVVA é um produto da <b>AG2 Tech, CNPJ 46.285.107/0001-24</b>. Você
-        pode consultar a agenda e as opiniões gratuitamente, sem conta. Ao criar
-        uma conta, você aceita estes termos.
+        Você pode consultar a agenda e as opiniões na MOVVA gratuitamente, sem
+        criar uma conta. Ao se cadastrar, você aceita estes termos.
       </p>
       <h2 id="eventos">Quem organiza as provas?</h2>
       <p>
@@ -28,7 +27,7 @@ export default function Terms() {
         classificação e premiação.
       </p>
       <p>
-        A AG2 Tech responde pela operação da MOVVA nos limites da legislação
+        Respondemos pela operação da MOVVA nos limites da legislação
         aplicável. Nada nestes termos exclui direitos assegurados por lei.
       </p>
       <h2 id="opinioes">De onde vêm as opiniões?</h2>
@@ -111,8 +110,8 @@ export default function Terms() {
         Estabelecimentos com acesso autorizado podem publicar informações
         comerciais e solicitar uma vaga mensal por categoria. A solicitação não
         garante a reserva e não gera cobrança automática. A contratação é
-        combinada diretamente com a AG2 Tech. A aprovação depende da equipe
-        MOVVA. O parceiro deve proteger sua chave, usar imagens autorizadas e
+        combinada diretamente com a equipe da MOVVA e depende de aprovação.
+        O parceiro deve proteger sua chave, usar imagens autorizadas e
         cumprir as ofertas já liberadas, inclusive se novas participações forem
         pausadas.
       </p>
