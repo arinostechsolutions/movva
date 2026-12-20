@@ -1,3 +1,4 @@
+import { observe } from "../lib/activity";
 import { VectorTile } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
 import { sql } from "drizzle-orm";
@@ -88,32 +89,34 @@ export async function atlas() {
     .filter((k) => !history.some((p) => p.cell === k))
     .slice(0, 5);
   if (!pending.length) return;
-  const base = (
-    await (await get("https://tiles.openfreemap.org/planet")).json()
-  ).tiles[0];
-  if (
-    !/^https:\/\/tiles\.openfreemap\.org\/planet\/[a-zA-Z0-9_-]+\/\{z\}\/\{x\}\/\{y\}\.pbf$/.test(
-      base,
+  return observe("geo", async () => {
+    const base = (
+      await (await get("https://tiles.openfreemap.org/planet")).json()
+    ).tiles[0];
+    if (
+      !/^https:\/\/tiles\.openfreemap\.org\/planet\/[a-zA-Z0-9_-]+\/\{z\}\/\{x\}\/\{y\}\.pbf$/.test(
+        base,
+      )
     )
-  )
-    throw Error("URL");
-  let n = 0;
-  for (const cell of pending) {
-    try {
-      const [x, y] = cell.split("/").map(Number);
-      const res = await get(base.replace("{z}", "14").replace("{x}/{y}", cell));
-      const points = extractPlaces(
-        new Uint8Array(await res.arrayBuffer()),
-        x,
-        y,
-      );
-      await q(
-        sql`insert into territory_tiles(cell,points) select ${cell},${JSON.stringify(points)}::jsonb from office_policy where not paused on conflict(cell) do update set points=excluded.points,checked=now()`,
-      );
-      n += points.length;
-    } catch {
-      console.warn("Mapa indisponível", cell);
+      throw Error("URL");
+    let n = 0;
+    for (const cell of pending) {
+      try {
+        const [x, y] = cell.split("/").map(Number);
+        const res = await get(base.replace("{z}", "14").replace("{x}/{y}", cell));
+        const points = extractPlaces(
+          new Uint8Array(await res.arrayBuffer()),
+          x,
+          y,
+        );
+        await q(
+          sql`insert into territory_tiles(cell,points) select ${cell},${JSON.stringify(points)}::jsonb from office_policy where not paused on conflict(cell) do update set points=excluded.points,checked=now()`,
+        );
+        n += points.length;
+      } catch {
+        console.warn("Mapa indisponível", cell);
+      }
     }
-  }
-  console.log("Araruama · registros cartográficos", n);
+    console.log("Araruama · registros cartográficos", n);
+  });
 }

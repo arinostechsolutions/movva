@@ -3,6 +3,7 @@ import { q, one } from "../lib/db";
 import { enqueue, signals, type Task } from "../lib/os";
 import { notion } from "./agent-notion";
 import { deliver } from "./radar-report";
+import { observe } from "../lib/activity";
 
 const rich = (content: string) => [
   { type: "text", text: { content: content.slice(0, 1800) } },
@@ -184,7 +185,7 @@ export async function processOS(
     if (!r.page_id || t.pr) {
       try {
         if (!api) throw Error();
-        const page = await api.sync(r.id, t);
+        const page = await observe("ops", () => api.sync(r.id, t));
         if (!page) throw Error();
         await q(sql`update os_events set page_id=${page} where ${match}`);
       } catch (err) {
@@ -216,7 +217,7 @@ export async function processOS(
       sql`update os_control set refresh_at=now()+interval '15 minutes' where id=1 and refresh_at<=now() returning id`,
     ))
   ) {
-    const priorities = await api.read();
+    const priorities = await observe("ops", () => api.read());
     await q(
       sql`update os_control set priorities=${JSON.stringify(priorities)}::jsonb,last_read=now() where id=1`,
     );

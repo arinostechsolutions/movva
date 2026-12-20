@@ -6,6 +6,7 @@ const MapOffice = dynamic(() => import("./MapOffice"), { ssr: false });
 import { api } from "../../lib/shared";
 import type { Policy, Plan } from "../../lib/office";
 import "./office.css";
+import LiveOffice from "./LiveOffice";
 import Creative from "./Creative";
 import type {Edition} from "../../lib/creative";
 import { Studio, Discovery, type Report } from "./Studio";
@@ -54,7 +55,7 @@ const stamp = (d: string) =>
     timeStyle: "short",
   });
 export default function Office() {
-  const [map, view] = useState<"city" | "map" | "creative" | false>("city");
+  const [map, view] = useState<"city" | "map" | "creative" | false>(false);
   const [data, set] = useState<Data>(),
     [selected, pick] = useState(0),
     [busy, wait] = useState(false),
@@ -102,7 +103,8 @@ export default function Office() {
         </button>
         <button aria-pressed={map==="creative"} onClick={()=>view("creative")}>Creative Studio</button>
       </div>
-      {data.os && <details className="osPanel" open={!map}>
+      {!map && <LiveOffice paused={config.paused}/>}
+      {data.os && <details className="osPanel">
         <summary>MOVVA OS · {data.os.pending} na fila · {data.os.blocked} bloqueados · {data.os.synced} sincronizados em 24 h</summary>
         <div>
           <section><h3>Prioridades do Notion</h3>
@@ -152,13 +154,15 @@ export default function Office() {
           >
             {config.paused ? "Retomar decisões" : "Pausar decisões"}
           </button>
-          <button onClick={() => stop(!freeze)}>
-            {freeze ? "Animar mapa" : "Congelar mapa"}
-          </button>
         </header>
         <p role="status">{msg}</p>
         {a && (
           <>
+            <details>
+            <summary>Reprodução da reunião · {a.title}</summary>
+            <button onClick={() => stop(!freeze)}>
+              {freeze ? "Animar reunião" : "Congelar reunião"}
+            </button>
             <div className="floor">
               <Studio
                 report={
@@ -193,6 +197,7 @@ export default function Office() {
               Selecione um personagem para ver sua análise. O mapa ilustra as
               reuniões. As decisões usam regras e dados agregados da MOVVA.
             </p>
+            </details>
             <Discovery reports={data.reports || []} config={config} />
             <article>
               <small>Campanha · Rascunho interno</small>

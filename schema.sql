@@ -458,3 +458,9 @@ create table if not exists os_control (
   priorities jsonb not null default '[]', last_read timestamptz
 );
 insert into os_control(id) values(1) on conflict do nothing;
+
+create table if not exists office_activity (
+  seat text primary key, run uuid not null default gen_random_uuid(),
+  started timestamptz not null default now(), pulse timestamptz not null default now(),
+  ended timestamptz, failed boolean not null default false
+);

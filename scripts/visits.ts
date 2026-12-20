@@ -1,3 +1,4 @@
+import { observe } from "../lib/activity";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import { territory, key, type Territory } from "../lib/territory";
@@ -122,47 +123,50 @@ export async function visits() {
         Number(!!offers[b.category]) - Number(!!offers[a.category]),
     )
     .slice(0, 3);
-  const ids = batch
-    .filter((p) => /^osm-\d+1$/.test(p.id))
-    .map((p) => p.id.slice(4, -1));
-  const nodes = new Map<string, Record<string, string>>();
-  if (ids.length) {
-    try {
-      const query =
-        "[out:json][timeout:6];node(id:" + ids.join(",") + ");out body;";
-      const body = await (
-        await get(
-          "https://overpass-api.de/api/interpreter?data=" +
-            encodeURIComponent(query),
-        )
-      ).json();
-      for (const node of body.elements)
-        nodes.set(String(node.id), node.tags || {});
-    } catch {
-      console.warn("Visitas · consulta cartográfica indisponível");
-    }
-  }
-  for (const p of batch) {
-    let channels: Channels = {};
-    if (nodes.has(p.id.slice(4, -1)))
-      channels = fromTags(p, nodes.get(p.id.slice(4, -1))!);
-    if (p.id === "osm-99462831971" && key(p.name) === "reidomate") {
+  if (!batch.length) return;
+  return observe("sales", async () => {
+    const ids = batch
+      .filter((p) => /^osm-\d+1$/.test(p.id))
+      .map((p) => p.id.slice(4, -1));
+    const nodes = new Map<string, Record<string, string>>();
+    if (ids.length) {
       try {
-        const verified = official(await (await get(unit)).text());
-        if (verified.source) channels = verified;
+        const query =
+          "[out:json][timeout:6];node(id:" + ids.join(",") + ");out body;";
+        const body = await (
+          await get(
+            "https://overpass-api.de/api/interpreter?data=" +
+              encodeURIComponent(query),
+          )
+        ).json();
+        for (const node of body.elements)
+          nodes.set(String(node.id), node.tags || {});
       } catch {
-        console.warn("Visitas · unidade indisponível");
+        console.warn("Visitas · consulta cartográfica indisponível");
       }
     }
-    const report = {
-      ...channels,
-      name: p.name,
-      category: p.category,
-      proposal: proposal(p, channels.source === unit),
-    };
-    await q(
-      sql`insert into territory_visits(id,report) select ${p.id},${JSON.stringify(report)}::jsonb from office_policy where not paused on conflict(id) do update set attempted=now(),report=case when excluded.report ? 'source' then excluded.report else territory_visits.report end, visited=case when excluded.report ? 'source' then now() else territory_visits.visited end`,
-    );
-  }
-  console.log("Visitas virtuais · negócios analisados", batch.length);
+    for (const p of batch) {
+      let channels: Channels = {};
+      if (nodes.has(p.id.slice(4, -1)))
+        channels = fromTags(p, nodes.get(p.id.slice(4, -1))!);
+      if (p.id === "osm-99462831971" && key(p.name) === "reidomate") {
+        try {
+          const verified = official(await (await get(unit)).text());
+          if (verified.source) channels = verified;
+        } catch {
+          console.warn("Visitas · unidade indisponível");
+        }
+      }
+      const report = {
+        ...channels,
+        name: p.name,
+        category: p.category,
+        proposal: proposal(p, channels.source === unit),
+      };
+      await q(
+        sql`insert into territory_visits(id,report) select ${p.id},${JSON.stringify(report)}::jsonb from office_policy where not paused on conflict(id) do update set attempted=now(),report=case when excluded.report ? 'source' then excluded.report else territory_visits.report end, visited=case when excluded.report ? 'source' then now() else territory_visits.visited end`,
+      );
+    }
+    console.log("Visitas virtuais · negócios analisados", batch.length);
+  });
 }

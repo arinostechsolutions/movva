@@ -6,6 +6,7 @@ import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
 import {territory} from "../../../lib/territory";
 import { office } from "../../../lib/office";
+import { activity } from "../../../lib/activity";
 import {recordOrganic,updateEdition} from "../../../lib/creative-store";
 import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
@@ -121,6 +122,10 @@ async function handle(b: any) {
     const file=await one(sql`select ${column} as content from market_reports where day=${z.iso.date().parse(b.day)} and revision=${z.number().int().parse(b.revision)}`)
     check(file?.content,"Arquivo indisponível.")
     return file
+  }
+  if (action === "officeActivity") {
+    check(admin, "Entre no painel.");
+    return { seats: await activity() };
   }
   if (action === "office" || action === "officePolicy") {
     check(admin, "Entre no painel.");

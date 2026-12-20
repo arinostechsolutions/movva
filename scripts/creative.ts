@@ -1,3 +1,4 @@
+import { observe } from "../lib/activity";
 import { sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { loadSync } from "opentype.js";
@@ -66,11 +67,13 @@ export async function produceDay(day = today()) {
     ))
   )
     return;
-  const brief = scriptFor(n, await editions());
-  const jpg = await story(brief);
-  const created =
-    await one(sql`insert into creative_organic(n,campaign,brief,story)
- select ${n},${brief.key},${JSON.stringify(brief)}::jsonb,${jpg.toString("base64")} from office_policy where not paused
- on conflict do nothing returning n`);
-  if (created) console.log("Creative Studio · rascunho pronto", n);
+  return observe("studio", async () => {
+    const brief = scriptFor(n, await editions());
+    const jpg = await story(brief);
+    const created =
+      await one(sql`insert into creative_organic(n,campaign,brief,story)
+   select ${n},${brief.key},${JSON.stringify(brief)}::jsonb,${jpg.toString("base64")} from office_policy where not paused
+   on conflict do nothing returning n`);
+    if (created) console.log("Creative Studio · rascunho pronto", n);
+  });
 }

@@ -53,11 +53,19 @@ async function main() {
           if (lock.acquired) {
             if(process.env.MOVVA_OS==="1") await processOS().catch(()=>console.error("MOVVA OS indisponível. Verifique migração e configuração."));
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
-            await produceDay(local.slice(0,10)).catch(()=>console.error("Creative Studio indisponível."));
-            await tick(local);
-            await atlas().catch(()=>console.error("Mapa indisponível."));
-            await visits().catch(()=>console.error("Visitas indisponíveis."));
-            await discovery().catch(()=>console.error("Discovery indisponível."));
+            // Keep the advisory lock until every lane settles, even on failure.
+            const results = await Promise.allSettled([
+              produceDay(local.slice(0,10)).catch(()=>console.error("Creative Studio indisponível.")),
+              (async () => {
+                await tick(local);
+                await discovery().catch(()=>console.error("Discovery indisponível."));
+              })(),
+              (async () => {
+                await atlas().catch(()=>console.error("Mapa indisponível."));
+                await visits().catch(()=>console.error("Visitas indisponíveis."));
+              })(),
+            ]);
+            for (const result of results) if (result.status === "rejected") throw result.reason;
           }
         });
       }
