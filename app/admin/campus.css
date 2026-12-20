@@ -1,0 +1,256 @@
+.mvHQ {
+  border-radius: 20px;
+  background: #101926;
+  border: 1px solid #334256;
+  color: #edf3ff;
+  overflow: hidden;
+  margin: 16px 0;
+  min-width: 0;
+  max-width: 100%;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+.mvBar,
+.mvInspector {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+.mvBar b {
+  letter-spacing: 1.4px;
+  font-size: 13px;
+}
+.mvBar i {
+  color: #dcff24;
+}
+.mvBar span {
+  color: #a4f0ca;
+  background: #143131;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.mvBar .mvLost {
+  color: #ffb7a5;
+  background: #361f24;
+}
+.mvBar time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: #b0bdcd;
+}
+.office .mvBar button {
+  background: #1e2a3c;
+  border-color: #354458;
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.mvScroll {
+  overflow-x: auto;
+  scrollbar-color: #526580 #091222;
+}
+.office .mvCampus {
+  display: block;
+  width: 100%;
+  min-width: 940px;
+  height: auto;
+  max-height: none;
+  font-family: system-ui, sans-serif;
+}
+.mvInspector {
+  justify-content: space-between;
+  gap: 6px;
+  background: #172334;
+}
+.mvInspector > div:last-child {
+  font-size: 13px;
+  color: #b6c7de;
+  font-variant-numeric: tabular-nums;
+}
+.office .mvInspector p,
+.office .mvNote {
+  margin: 4px 0 0;
+  color: #c8d6eb;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+.office .mvNote {
+  margin: 0;
+  padding: 10px 18px;
+  color: #a5b7cc;
+  font-size: 12px;
+}
+.mvSuite {
+  cursor: pointer;
+  outline: none;
+}
+.mvSuite:focus-visible .mvBorder,
+.mvSuite:hover .mvBorder {
+  stroke: white;
+}
+.mvBody,
+.mvHead,
+.mvArm,
+.mvLeg,
+.mvBackLeg {
+  transform-origin: 0 -15px;
+}
+.mvArm {
+  transform-origin: 8px -24px;
+}
+.mvHead {
+  transform-origin: 0 -28px;
+}
+.mvAtDesk {
+  transform: translateX(46px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mvIdle {
+    animation: mvPatrol 18s steps(24) var(--delay) infinite;
+  }
+  .mvIdle .mvLeg {
+    animation: mvStride 18s linear var(--delay) infinite;
+  }
+  .mvIdle .mvBackLeg {
+    animation: mvStride 18s linear var(--delay) infinite;
+    scale: -1 1;
+  }
+  .mvIdle .mvBody {
+    animation: mvBounce 1.5s ease-in-out var(--delay) infinite alternate;
+  }
+  .mvBrief {
+    animation:
+      mvWalk 1s steps(22),
+      mvHome 1.2s steps(24) 1s forwards;
+  }
+  .mvBrief .mvLeg {
+    animation: mvStep 0.26s steps(4) alternate 8;
+  }
+  .mvBrief .mvBackLeg {
+    animation: mvStep 0.26s steps(4) alternate-reverse 8;
+  }
+  .mvAtDesk {
+    animation: mvWalk 1s steps(22) both;
+  }
+  .mvReturn {
+    animation: mvHome 1.2s steps(24) both;
+  }
+  :is(.mvAtDesk, .mvReturn) .mvLeg {
+    animation: mvStep 0.26s steps(4) alternate 4;
+  }
+  :is(.mvAtDesk, .mvReturn) .mvBackLeg {
+    animation: mvStep 0.26s steps(4) alternate-reverse 4;
+  }
+  :is(.mvAtDesk, .mvReturn) .mvBody {
+    animation: mvBounce 0.13s steps(3) alternate 8;
+  }
+  .mvAtDesk .mvArm {
+    animation: mvType 0.28s steps(4) 1s infinite alternate;
+  }
+  .busy .mvSweep {
+    animation: mvSpin 2.1s linear infinite;
+  }
+  .busy .mvHead {
+    animation: mvNod 1.7s steps(5) infinite alternate;
+  }
+  .mvStill * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes mvPatrol {
+  0%,
+  16% {
+    transform: translateX(0);
+  }
+  22%,
+  36% {
+    transform: translateX(29px);
+  }
+  36.1% {
+    transform: translateX(29px) scaleX(-1);
+  }
+  42.1%,
+  48% {
+    transform: translateX(0) scaleX(-1);
+  }
+  48.1%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes mvStride {
+  0%,
+  16%,
+  22%,
+  36.1%,
+  42.1%,
+  100% {
+    rotate: 0deg;
+  }
+  16.75%,
+  19.75%,
+  36.85%,
+  39.85% {
+    rotate: 28deg;
+  }
+  18.25%,
+  21.25%,
+  38.35%,
+  41.35% {
+    rotate: -28deg;
+  }
+}
+@keyframes mvWalk {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes mvHome {
+  0% {
+    transform: translateX(46px) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes mvStep {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+@keyframes mvBounce {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes mvNod {
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes mvType {
+  from {
+    transform: rotate(-63deg);
+  }
+  to {
+    transform: rotate(-89deg);
+  }
+}
+@keyframes mvSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

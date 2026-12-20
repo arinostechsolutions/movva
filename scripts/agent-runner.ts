@@ -1,3 +1,4 @@
+import { observe } from "../lib/activity";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import { officeBrief } from "../lib/office";
@@ -239,38 +240,40 @@ export async function tick(local: string, io: Delivery = production) {
     const key = sql`day=${d} and kind=${kind}`;
     let phase = "gerar";
     try {
-      let item: Edition = row.payload;
-      if (!item) {
-        item = await io.build(d, kind, row.attempts + 1);
-        await q(
-          sql`update growth_jobs set payload=${JSON.stringify(item)}::jsonb where ${key}`,
+      await observe("growth", async () => {
+        let item: Edition = row.payload;
+        if (!item) {
+          item = await io.build(d, kind, row.attempts + 1);
+          await q(
+            sql`update growth_jobs set payload=${JSON.stringify(item)}::jsonb where ${key}`,
+          );
+        }
+        if (kind !== "Pesquisa" && !row.sent_at) {
+          phase = "email";
+          const weekly = kind === "Revisão semanal";
+          await io.email(
+            (weekly ? "strategy-" : "growth-") + d,
+            "MOVVA | " +
+              (weekly ? "Revisão semanal" : "Crescimento diário") +
+              " | " +
+              d,
+            item.body,
+          );
+          await q(sql`update growth_jobs set sent_at=now() where ${key}`);
+        }
+        if (io.sync) {
+          phase = "notion";
+          await io.sync(d, kind, item);
+          await q(sql`update growth_jobs set synced_at=now() where ${key}`);
+        }
+        console.log(
+          "Concluído",
+          d,
+          kind,
+          item.partial ? "parcial" : "completo",
+          io.sync ? "sincronizado" : "Notion em fila",
         );
-      }
-      if (kind !== "Pesquisa" && !row.sent_at) {
-        phase = "email";
-        const weekly = kind === "Revisão semanal";
-        await io.email(
-          (weekly ? "strategy-" : "growth-") + d,
-          "MOVVA | " +
-            (weekly ? "Revisão semanal" : "Crescimento diário") +
-            " | " +
-            d,
-          item.body,
-        );
-        await q(sql`update growth_jobs set sent_at=now() where ${key}`);
-      }
-      if (io.sync) {
-        phase = "notion";
-        await io.sync(d, kind, item);
-        await q(sql`update growth_jobs set synced_at=now() where ${key}`);
-      }
-      console.log(
-        "Concluído",
-        d,
-        kind,
-        item.partial ? "parcial" : "completo",
-        io.sync ? "sincronizado" : "Notion em fila",
-      );
+      });
     } catch (e) {
       const status =
         e instanceof Error && /^Notion HTTP \d+$/.test(e.message)

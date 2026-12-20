@@ -1,3 +1,4 @@
+import { observe } from "./activity";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
@@ -157,49 +158,51 @@ export async function runOffice() {
     sql`select *,${slot} as hour from office_policy where not paused and not exists(select from office_rounds r where r.revision=office_policy.revision and slot=${slot})`,
   );
   if (!p) return;
-  const {
-    current: c,
-    windows: [, w, b],
-  } = await growth();
-  const m = w.metrics || {};
-  const {
-    accounts,
-    published,
-    ambassadors,
-    applications,
-    leads,
-    pilots,
-    cold,
-    radar_queue,
-  } = c;
-  const plan = decide(p.focus, {
-    accounts,
-    published,
-    ambassadors,
-    applications,
-    leads,
-    pilots,
-    cold,
-    radar_queue,
-    week: w.accounts,
-    previous: b.accounts,
-    referred: w.referred,
-    visits: m.funnelVisit || 0,
-    opens: m.funnelOpen || 0,
-    done: m.funnelDone || 0,
-    complete: !!c.metrics_since && c.metrics_since <= w.start,
-    participations: w.participations + w.personal,
-  });
-  if(process.env.MOVVA_OS==="1"){
-    const control=await one(sql`select priorities from os_control where id=1 and last_read>now()-interval '1 hour'`);
-    for(const [area,agent] of [["Técnico",6],["Marketing",4]] as const){
-      const item=control?.priorities.find((p:{area:string})=>p.area===area);
-      if(item)plan.team[agent]=[item.priority+" · "+area,item.title];
+  return observe("strategy", async () => {
+    const {
+      current: c,
+      windows: [, w, b],
+    } = await growth();
+    const m = w.metrics || {};
+    const {
+      accounts,
+      published,
+      ambassadors,
+      applications,
+      leads,
+      pilots,
+      cold,
+      radar_queue,
+    } = c;
+    const plan = decide(p.focus, {
+      accounts,
+      published,
+      ambassadors,
+      applications,
+      leads,
+      pilots,
+      cold,
+      radar_queue,
+      week: w.accounts,
+      previous: b.accounts,
+      referred: w.referred,
+      visits: m.funnelVisit || 0,
+      opens: m.funnelOpen || 0,
+      done: m.funnelDone || 0,
+      complete: !!c.metrics_since && c.metrics_since <= w.start,
+      participations: w.participations + w.personal,
+    });
+    if(process.env.MOVVA_OS==="1"){
+      const control=await one(sql`select priorities from os_control where id=1 and last_read>now()-interval '1 hour'`);
+      for(const [area,agent] of [["Técnico",6],["Marketing",4]] as const){
+        const item=control?.priorities.find((p:{area:string})=>p.area===area);
+        if(item)plan.team[agent]=[item.priority+" · "+area,item.title];
+      }
     }
-  }
-  return one(
-    sql`insert into office_rounds(slot,revision,plan) select ${p.hour},revision,${JSON.stringify(plan)}::jsonb from office_policy where revision=${p.revision} and not paused and ${slot}=${p.hour} on conflict do nothing returning revision`,
-  );
+    return one(
+      sql`insert into office_rounds(slot,revision,plan) select ${p.hour},revision,${JSON.stringify(plan)}::jsonb from office_policy where revision=${p.revision} and not paused and ${slot}=${p.hour} on conflict do nothing returning revision`,
+    );
+  });
 }
 export async function officeBrief() {
   const r = await one(

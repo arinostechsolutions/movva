@@ -4,6 +4,46 @@ import { renderToStaticMarkup as render } from "react-dom/server";
 import { DateField } from "../../app/Calendar";
 import CancelledBadge from "../../app/CancelledBadge";
 import { LegalLinks } from "../../app/LegalLinks";
+import { Campus, rooms, transitions, type Seat } from "../../app/admin/Campus";
+
+test("Sede • reproduz tarefa breve sem atribuir atividade ao histórico", () => {
+  const rows: Seat[] = [
+    {
+      seat: "studio",
+      started: "2032-01-01T12:00:00Z",
+      ended: "2032-01-01T12:00:01Z",
+      state: "finished",
+    },
+  ];
+  assert.equal(transitions(rows)[0].motion, undefined);
+  const brief = transitions(rows, []);
+  assert.equal(brief[0].motion, "mvBrief");
+  assert.deepEqual(transitions(rows, brief), brief);
+  assert.equal(
+    transitions(rows, [{ ...rows[0], ended: null, state: "running" }])[0]
+      .motion,
+    "mvReturn",
+  );
+});
+
+test("Sede • oito salas, atividades simultâneas e controles acessíveis", () => {
+  const html = render(
+    <Campus
+      seats={["studio", "growth"].map((seat) => ({
+        seat,
+        started: "2032-01-01T12:00:00Z",
+        ended: null,
+        state: "running",
+      }))}
+      selected={0}
+      pick={() => {}}
+    />,
+  );
+  assert.equal(html.match(/role="button"/g)?.length, 8);
+  assert.equal(html.match(/class="mvAtDesk"/g)?.length, 2);
+  for (const [, name] of rooms)
+    assert.ok(html.includes('aria-label="' + name + " · "));
+});
 
 test("Calendário: rótulo associado, diálogo fechado e horário local", () => {
   const html = render(

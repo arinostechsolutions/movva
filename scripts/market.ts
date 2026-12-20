@@ -1,3 +1,4 @@
+import { observe } from "../lib/activity";
 import { XMLParser } from "fast-xml-parser";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
@@ -219,37 +220,39 @@ export async function discovery() {
     await one(sql`select p.revision,r.plan,(now() at time zone 'America/Sao_Paulo')::date::text as day from office_policy p join office_rounds r using(revision)
  where not paused and r.slot=floor(extract(epoch from now())/3600) and not exists(select from market_reports m where m.day=(now() at time zone 'America/Sao_Paulo')::date and m.revision=p.revision and (m.ready or m.attempts>=3 or m.created>now()-interval '60 minutes'))`);
   if (!row) return;
-  const prior = await one(
-    sql`select report from market_reports where day<${row.day} order by day desc,revision desc limit 1`,
-  );
-  const { failed, signals } = await collect();
-  const report = formulate(
-    signals,
-    (prior?.report?.items || []).map((s: Signal) => s.url),
-    row.plan,
-    prior?.report,
-  );
-  const ready = failed.length < Object.keys(feeds).length;
-  const brief = orlaBrief(report.topic, row.plan.focus === "partners", report.action, row.day);
-  report.messages.push([4, 0, "Roteiro de corrida para revisão · " + brief.place]);
-  const assets = await produce(
-    report.topic,
-    row.plan.focus === "partners",
-  ).catch(() => null);
-  const done = !!assets && ready;
-  await q(sql`insert into market_reports(day,revision,report,ready,image,video)
- select ${row.day},revision,${JSON.stringify({ ...report, failed, brief })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
- on conflict(day,revision) do update set report=excluded.report,ready=excluded.ready,image=excluded.image,video=excluded.video,created=now(),attempts=market_reports.attempts+1 where not market_reports.ready`);
-  await q(
-    sql`delete from market_reports where created<now()-interval '14 days'`,
-  );
-  console.log(
-    "Discovery",
-    signals.length,
-    "sinais",
-    failed.length,
-    "falhas",
-    "mídia",
-    !!assets,
-  );
+  return observe("research", async () => {
+    const prior = await one(
+      sql`select report from market_reports where day<${row.day} order by day desc,revision desc limit 1`,
+    );
+    const { failed, signals } = await collect();
+    const report = formulate(
+      signals,
+      (prior?.report?.items || []).map((s: Signal) => s.url),
+      row.plan,
+      prior?.report,
+    );
+    const ready = failed.length < Object.keys(feeds).length;
+    const brief = orlaBrief(report.topic, row.plan.focus === "partners", report.action, row.day);
+    report.messages.push([4, 0, "Roteiro de corrida para revisão · " + brief.place]);
+    const assets = await produce(
+      report.topic,
+      row.plan.focus === "partners",
+    ).catch(() => null);
+    const done = !!assets && ready;
+    await q(sql`insert into market_reports(day,revision,report,ready,image,video)
+   select ${row.day},revision,${JSON.stringify({ ...report, failed, brief })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
+   on conflict(day,revision) do update set report=excluded.report,ready=excluded.ready,image=excluded.image,video=excluded.video,created=now(),attempts=market_reports.attempts+1 where not market_reports.ready`);
+    await q(
+      sql`delete from market_reports where created<now()-interval '14 days'`,
+    );
+    console.log(
+      "Discovery",
+      signals.length,
+      "sinais",
+      failed.length,
+      "falhas",
+      "mídia",
+      !!assets,
+    );
+  });
 }
