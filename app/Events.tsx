@@ -585,7 +585,9 @@ export function RaceDetails({
   event: e,
   name,
   join,
+  children,
 }: {
+  children?: React.ReactNode;
   event: EventItem;
   name: string;
   join: () => void;
@@ -596,6 +598,7 @@ export function RaceDetails({
     [busy, wait] = useState(false);
   const status = stage(e, useClock()),
     done = status === "Realizado";
+  const canReview = e.kind === "Prova" && done && !e.info?.unconfirmed;
   const load = () => api("opinions", { event: e.id }).then(set);
   useEffect(() => {
     load().catch((err) => say(err.message));
@@ -617,6 +620,107 @@ export function RaceDetails({
         : null;
   return (
     <>
+      {canReview && (
+        <section
+          className="community raceReview"
+          aria-label="Avaliações da prova"
+        >
+          <h3>
+            {own && own.status !== "rejected"
+              ? "Sua avaliação"
+              : "Como foi a prova?"}
+          </h3>
+          {detail && detail.stats.votes > 0 && <Score {...detail.stats} />}
+          {!name ? (
+            <button className="cta" onClick={join}>
+              Entrar para avaliar
+            </button>
+          ) : !detail ? (
+            !msg && <Loader size="inline" label="Buscando avaliação" />
+          ) : own?.status === "pending" ? (
+            <p role="status">Sua avaliação aguarda revisão.</p>
+          ) : own?.status === "approved" ? (
+            <p role="status">Você deu {own.stars} de 5 estrelas.</p>
+          ) : (
+            <form
+              onSubmit={async (ev) => {
+                ev.preventDefault();
+                const fields = new FormData(ev.currentTarget);
+                wait(true);
+                say("");
+                try {
+                  await api("rate", {
+                    event: e.id,
+                    stars,
+                    comment: fields.get("comment"),
+                    participated: fields.has("participated"),
+                  });
+                  await load();
+                } catch (err: any) {
+                  say(err.message);
+                } finally {
+                  wait(false);
+                }
+              }}
+            >
+              {own && (
+                <p>
+                  Sua avaliação não foi publicada. Revise o texto e envie
+                  novamente.
+                </p>
+              )}
+              <div className="stars" role="group" aria-label="Nota da prova">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={stars === n}
+                    aria-label={n + (n === 1 ? " estrela" : " estrelas")}
+                    data-metric="rate"
+                    onClick={() => rate(n)}
+                  >
+                    <Star fill={n <= stars ? "currentColor" : "none"} />
+                  </button>
+                ))}
+              </div>
+              {stars > 0 && (
+                <>
+                  <label>
+                    Seu comentário
+                    <textarea
+                      name="comment"
+                      required
+                      minLength={10}
+                      maxLength={1000}
+                      defaultValue={own?.comment}
+                      rows={4}
+                      placeholder="O que funcionou? O que poderia melhorar?"
+                    />
+                  </label>
+                  <p className="fine">
+                    Descreva sua experiência sem ataques ou dados pessoais.
+                    Seu apelido, nota e comentário serão públicos após
+                    revisão.
+                  </p>
+                  <label>
+                    <input type="checkbox" name="participated" required />{" "}
+                    Participei desta edição.
+                  </label>
+                  <button className="cta" disabled={busy || !stars}>
+                    {busy ? (
+                      <Loader size="inline" label="Enviando avaliação" />
+                    ) : (
+                      "Enviar avaliação"
+                    )}
+                  </button>
+                </>
+              )}
+            </form>
+          )}
+          {msg && <p role="alert">{msg}</p>}
+        </section>
+      )}
+      {children}
       <div className="badges">
         <small>
           {e.info?.unconfirmed ? "Realização não confirmada" : status}
@@ -663,12 +767,6 @@ export function RaceDetails({
       <section className="community">
         {detail && (
           <>
-            {done && detail.stats.votes > 0 && (
-              <>
-                <h3>Avaliações MOVVA</h3>
-                <Score {...detail.stats} />
-              </>
-            )}
             {e.organizer && detail.stats.total > 0 && (
               <div className="orgScore">
                 <b>Nota da organizadora</b>
@@ -682,96 +780,6 @@ export function RaceDetails({
                 </span>
               </div>
             )}
-            {done &&
-              !e.info?.unconfirmed &&
-              (!name ? (
-                <button className="cta" onClick={join}>
-                  Entrar para avaliar
-                </button>
-              ) : !own || own.status === "rejected" ? (
-                <details>
-                  <summary data-metric="rate">Avaliar prova</summary>
-                  <form
-                    onSubmit={async (ev) => {
-                      ev.preventDefault();
-                      const fields = new FormData(ev.currentTarget);
-                      wait(true);
-                      say("");
-                      try {
-                        await api("rate", {
-                          event: e.id,
-                          stars,
-                          comment: fields.get("comment"),
-                          participated: fields.has("participated"),
-                        });
-                        await load();
-                      } catch (err: any) {
-                        say(err.message);
-                      } finally {
-                        wait(false);
-                      }
-                    }}
-                  >
-                    {own && (
-                      <p>
-                        Sua avaliação não foi publicada. Revise o texto e envie
-                        novamente.
-                      </p>
-                    )}
-                    <b>Como foi correr aqui?</b>
-                    <div
-                      className="stars"
-                      role="group"
-                      aria-label="Nota da prova"
-                    >
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          aria-pressed={stars === n}
-                          aria-label={n + (n === 1 ? " estrela" : " estrelas")}
-                          onClick={() => rate(n)}
-                        >
-                          <Star fill={n <= stars ? "currentColor" : "none"} />
-                        </button>
-                      ))}
-                    </div>
-                    <label>
-                      Seu comentário
-                      <textarea
-                        name="comment"
-                        required
-                        minLength={10}
-                        maxLength={1000}
-                        defaultValue={own?.comment}
-                        rows={4}
-                        placeholder="O que funcionou? O que poderia melhorar?"
-                      />
-                    </label>
-                    <p className="fine">
-                      Descreva sua experiência sem ataques ou dados pessoais.
-                      Seu apelido, nota e comentário serão públicos após
-                      revisão.
-                    </p>
-                    <label>
-                      <input type="checkbox" name="participated" required />{" "}
-                      Participei desta edição.
-                    </label>
-                    <button className="cta" disabled={busy || !stars}>
-                      {busy ? (
-                        <Loader size="inline" label="Enviando avaliação" />
-                      ) : (
-                        "Enviar avaliação"
-                      )}
-                    </button>
-                  </form>
-                </details>
-              ) : own.status === "pending" ? (
-                <p role="status">
-                  Sua avaliação aguarda revisão. A nota ainda não entrou na
-                  média.
-                </p>
-              ) : null)}
             {detail.history.length > 0 && (
               <details>
                 <summary>Outras provas da organizadora</summary>
@@ -813,7 +821,7 @@ export function RaceDetails({
             )}{" "}
           </>
         )}
-        {msg && <p role="alert">{msg}</p>}
+        {!canReview && msg && <p role="alert">{msg}</p>}
         {!done && e.registration !== "Cancelado" && (
           <a
             className="promoteLink"

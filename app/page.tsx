@@ -355,6 +355,27 @@ export default function Home() {
   ).sort((a,b) => priority(b, prefs?.city, interests) - priority(a, prefs?.city, interests));
   if (!data && !message) return <Loader />;
   const alerts=data?notices(data,clockRJ()):[];
+  const eventMeta = modal && typeof modal === "object" && (
+    <>
+      <SaveRace key={modal.id} event={modal} plan={data?.plan} reload={load} login={()=>{remember(modal);queueSave(true);show("join")}}/>
+      <p className="row">
+        <CalendarDays />
+        {fmt(modal.starts, { dateStyle: "full" })}
+        {modal.info?.unknown
+          ? modal.info.proof
+            ? ""
+            : " · Hora a confirmar"
+          : " às " + modal.starts.slice(11, 16)}
+      </p>
+      <p className="row">
+        <MapPin />
+        {[modal.place, modal.city].filter(Boolean).join(", ")}
+      </p>
+      {!modal.info?.unconfirmed && (
+        <Recommendations key={modal.id} event={modal.id} ambassador={!!data?.profile?.ambassadorBadge} />
+      )}
+    </>
+  );
   const toast = data && message && <aside role="status">{message}</aside>;
   return (
     <>
@@ -698,7 +719,7 @@ export default function Home() {
                 }
                 await load();
                 choose("Modalidades");
-                if(signup){
+                if (signup && (!returnRace || saveAfterLogin)) {
                   show(null);
                   begin(pendingSlot||saveAfterLogin?message:"");
                   return;
@@ -714,7 +735,6 @@ export default function Home() {
                 {modal.kind} · {modal.sport}
               </div>
               <h2>{modal.title}</h2>
-              <SaveRace key={modal.id} event={modal} plan={data?.plan} reload={load} login={()=>{remember(modal);queueSave(true);show("join")}}/>
               {modal.registration === "Cancelado" ? (
                 <section className="cancellation">
                   <CancelledBadge kind={modal.kind} />
@@ -727,38 +747,23 @@ export default function Home() {
                   )}
                 </section>
               ) : <>
-              <p className="row">
-                <CalendarDays />
-                {fmt(modal.starts, { dateStyle: "full" })}
-                {modal.info?.unknown
-                  ? modal.info.proof
-                    ? ""
-                    : " · Hora a confirmar"
-                  : " às " + modal.starts.slice(11, 16)}
-              </p>
-              <p className="row">
-                <MapPin />
-                {[modal.place, modal.city].filter(Boolean).join(", ")}
-              </p>
-              {!modal.info?.unconfirmed && (
-                <Recommendations key={modal.id} event={modal.id} ambassador={!!data?.profile?.ambassadorBadge} />
-              )}
-              {modal.kind === "Prova" ? (
-                <RaceInfo event={modal} />
-              ) : (
-                <p>{modal.details}</p>
-              )}
               {modal.kind === "Prova" ? (
                 <RaceDetails
+                  key={modal.id}
                   event={modal}
                   name={data?.name || ""}
                   join={() => {
                     remember(modal);
                     show("join");
                   }}
-                />
+                >
+                  {eventMeta}
+                  <RaceInfo event={modal} />
+                </RaceDetails>
               ) : (
                 <>
+                  {eventMeta}
+                  <p>{modal.details}</p>
                   <Feedback event={modal} />
                   {modal.price != null && <b>{cost(modal.price)}</b>}
                   {modal.info?.whatsapp && ["A confirmar","Inscrições abertas"].includes(raceStage(modal)) &&
