@@ -4,7 +4,8 @@ import Recommended from "./Recommended";
 import { priority } from "../lib/event-priority";
 import Loader from "./Loader";
 import { onPullRefresh } from "./PullRefresh";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { afterRace } from "../lib/navigation";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -48,9 +49,11 @@ const EVENTS = "/api/events",
   PAGE = 20,
   MAX_AGE = 5 * 60_000;
 // Last copy of a public list saved on the device, so reopening the app needs no request.
-function cached<T = unknown>(url: string): { at: number; body: T } | null {
+function cached(url: string): { at: number; body: {items: Race[]} } | null {
   try {
-    return JSON.parse(localStorage.getItem("movva:" + url) || "null");
+    const value = JSON.parse(localStorage.getItem("movva:" + url) || "null");
+    return Number.isFinite(value?.at) && value.at <= Date.now() && Array.isArray(value.body?.items)
+      ? value : null;
   } catch {
     return null;
   }
@@ -59,19 +62,32 @@ async function getJSON<T>(
   url: string,
   save = false,
   reload = false,
+  signal?: AbortSignal,
 ): Promise<T> {
   // reload skips the browser HTTP cache (pull to refresh); the server cache still applies.
-  const res = await fetch(url, reload ? { cache: "no-cache" } : undefined);
-  const body = await res.json();
-  if (!res.ok) throw Error(body.error || "Tente novamente");
-  if (save)
-    try {
-      localStorage.setItem(
-        "movva:" + url,
-        JSON.stringify({ at: Date.now(), body }),
-      );
-    } catch {}
-  return body;
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, 15_000);
+  signal?.addEventListener("abort", abort);
+  try {
+    const res = await fetch(url, {
+      cache: reload ? "no-cache" : "default",
+      signal: controller.signal,
+    });
+    const body = await res.json();
+    if (!res.ok || (save && !Array.isArray(body?.items))) throw Error("Consulta indisponível");
+    if (save && !controller.signal.aborted)
+      try {
+        localStorage.setItem(
+          "movva:" + url,
+          JSON.stringify({ at: Date.now(), body }),
+        );
+      } catch {}
+    return body;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
 }
 // Price filter in reais; only events with a listed price match a price option.
 const CAPS = [30, 50, 80, 100, 150, 200];
@@ -115,8 +131,19 @@ export function Events({
     [term, search] = useState(""),
     [msg, say] = useState<string>();
   const now = useClock();
+  const [view, change] = useState("Eventos"),
+    [query, find] = useState("");
+  const [orgError, failOrgs] = useState(false);
+  const [pastError, failPast] = useState(false);
+  const [loadingPast, loading] = useState(false);
+  const [linkError, failLink] = useState("");
+  const [retry, reload] = useState(0);
+  const pastRequest = useRef<AbortController | null>(null);
+  const retryUpcoming = useRef<() => void>(() => {});
+  const [linkAttempt, retryLink] = useState(0);
   useEffect(() => {
     let live = true;
+    let current: AbortController | undefined;
     const params = new URLSearchParams(location.search);
     if (params.has("organizadoras")) change("Organizadoras");
     // Shows the copy saved on the phone and only asks the server when it is older than MAX_AGE.
@@ -124,73 +151,115 @@ export function Events({
       const saved = cached(UPCOMING);
       if (!force && saved && Date.now() - saved.at < MAX_AGE)
         return Promise.resolve();
-      return getJSON<{ items: Race[] }>(UPCOMING, true, force)
+      current?.abort();
+      const request = current = new AbortController();
+      return getJSON<{ items: Race[] }>(UPCOMING, true, force, request.signal)
         .then((data) => {
-          if (live) {
+          if (live && !request.signal.aborted) {
             set(data.items);
             say("");
           }
         })
-        .catch((e) => {
-          if (live && !cached(UPCOMING)) say(e.message);
+        .catch(() => {
+          if (live && !request.signal.aborted) say("Não foi possível atualizar a agenda.");
         });
     }
-    const saved = cached<{ items: Race[] }>(UPCOMING);
+    const saved = cached(UPCOMING);
     if (saved) {
       set(saved.body.items);
       say("");
     }
+    retryUpcoming.current = () => {
+      say(cached(UPCOMING) ? "" : undefined);
+      void refresh(true);
+    };
     refresh();
-    const id = params.get("prova");
-    if (id)
-      getJSON<{ item: Race | null }>(EVENTS + "?scope=item&id=" + id)
-        .then(({ item }) => {
-          if(["agenda","embaixador"].includes(params.get("origem")||"")) history.replaceState(null,"","/?agenda=1");
-          else {
-            history.replaceState(null, "", "/?organizadoras");
-            change("Organizadoras");
-          }
-          if (live && item) open(item);
-        })
-        .catch(() => {});
     const onFocus = () => refresh();
     window.addEventListener("focus", onFocus);
     const off = onPullRefresh(() => {
-      setPast(undefined);
-      setOrgs(undefined);
+      resetLists();
       return refresh(true);
     });
     return () => {
       live = false;
+      current?.abort();
       off();
       window.removeEventListener("focus", onFocus);
     };
   }, [now.slice(0, 10)]);
-  const [view, change] = useState("Eventos"),
-    [query, find] = useState("");
   useEffect(() => {
-    if (view === "Organizadoras" && !orgs)
-      getJSON<{ items: { name: string; races: number }[] }>(
-        EVENTS + "?scope=organizers",
-      )
-        .then((d) => setOrgs(d.items))
-        .catch((e) => say(e.message));
-  }, [view, orgs]);
+    const id = new URLSearchParams(location.search).get("prova");
+    if (!id) return;
+    const request = new AbortController();
+    failLink("");
+    getJSON<{ item: Race | null }>(
+      EVENTS + "?scope=item&id=" + encodeURIComponent(id), false, linkAttempt > 0, request.signal,
+    ).then(({ item }) => {
+      if (request.signal.aborted) return;
+      const destination = afterRace(location.href, id);
+      if (!destination) return;
+      history.replaceState(null, "", destination.url);
+      if (!destination.agenda) change("Organizadoras");
+      if (item) open(item);
+      else failLink("Esta prova não está mais disponível.");
+    }).catch(() => {
+      if (!request.signal.aborted && afterRace(location.href, id))
+        failLink("Não foi possível abrir a prova. Confira o link ou tente novamente.");
+    });
+    return () => request.abort();
+  }, [linkAttempt, open]);
+  useEffect(() => () => {
+    pastRequest.current?.abort();
+    pastRequest.current = null;
+  }, []);
+  function resetLists() {
+    pastRequest.current?.abort();
+    pastRequest.current = null;
+    loading(false);
+    failPast(false);
+    failOrgs(false);
+    setPast(undefined);
+    setOrgs(undefined);
+    reload(n => n + 1);
+  }
+  useEffect(() => {
+    if (view !== "Organizadoras" || orgs) return;
+    const request = new AbortController();
+    failOrgs(false);
+    getJSON<{ items: { name: string; races: number }[] }>(
+      EVENTS + "?scope=organizers", false, retry > 0, request.signal,
+    )
+      .then((d) => { if (!request.signal.aborted) setOrgs(d.items); })
+      .catch(() => { if (!request.signal.aborted) failOrgs(true); });
+    return () => request.abort();
+  }, [view, orgs, retry]);
   function loadPast() {
+    if (pastRequest.current) return;
+    const request = pastRequest.current = new AbortController();
+    loading(true);
+    failPast(false);
     getJSON<{ items: Race[]; next: string | null }>(
       EVENTS +
         "?scope=past" +
         (past?.next ? "&cursor=" + encodeURIComponent(past.next) : ""),
+      false, retry > 0 || pastError, request.signal,
     )
-      .then((d) =>
-        setPast({ items: [...(past?.items ?? []), ...d.items], next: d.next }),
-      )
-      .catch((e) => say(e.message));
+      .then((d) => {
+        if (!request.signal.aborted)
+          setPast({ items: [...(past?.items ?? []), ...d.items], next: d.next });
+      })
+      .catch(() => { if (!request.signal.aborted) failPast(true); })
+      .finally(() => {
+        if (pastRequest.current === request) {
+          pastRequest.current = null;
+          loading(false);
+        }
+      });
   }
   useEffect(() => show(PAGE), [period, city, price, term, special, series, km, weekend, saved]);
   useEffect(() => {
     if (period === "Histórico" && !past) loadPast();
-  }, [period, past]);
+  }, [period, past, retry, now.slice(0, 10)]);
   // Events that finished after the upcoming list was saved show up in the history too.
   const races =
     period === "Histórico"
@@ -237,6 +306,10 @@ export function Events({
   return (
     <section className="catalog">
       <h1 className="intro">Eventos</h1>
+      {linkError && <div role="alert">{linkError}
+        {new URLSearchParams(location.search).has("prova") &&
+          <button className="more" onClick={() => retryLink(n => n+1)}>Tentar novamente</button>}
+      </div>}
       <div className="directories" role="group" aria-label="Explorar eventos">
         {["Eventos", "Organizadoras"].map((x) => (
           <button key={x} aria-pressed={x === view} data-metric={x==="Organizadoras"?"orgs":undefined} onClick={() => change(x)}>
@@ -258,10 +331,14 @@ export function Events({
             value={query}
             onChange={(e) => find(e.target.value)}
           />
-          {!orgs ? (
+          {orgError ? (
+            <div role="alert">Não foi possível carregar as organizadoras.
+              <button className="more" onClick={() => reload(n => n + 1)}>Tentar novamente</button>
+            </div>
+          ) : !orgs ? (
             <Loader size="section" label="Buscando organizadoras" />
           ) : (
-            msg || (!matches.length && "Nenhuma organizadora encontrada.")
+            !matches.length && "Nenhuma organizadora encontrada."
           )}
           {matches.map(([key, o]) => (
             <a data-metric="org" className="orgRow" key={key} href={orgLink(o.name)}>
@@ -367,11 +444,16 @@ export function Events({
               </button>
             ))}
           </div>
-          {msg === undefined ? (
+          {period !== "Histórico" && msg && <div role="alert">{msg}
+            <button className="more" onClick={() => retryUpcoming.current()}>Tentar novamente</button>
+          </div>}
+          {period === "Histórico" && pastError && <div role="alert">Não foi possível carregar o histórico.
+            <button className="more" onClick={loadPast}>Tentar novamente</button>
+          </div>}
+          {(period === "Histórico" ? !past && !pastError : msg === undefined) ? (
             <Loader size="section" label="Buscando provas" />
-          ) : msg ? (
-            <p role="status">{msg}</p>
-          ) : !results.length ? (
+          ) : !results.length && (period === "Histórico" ? pastError : msg) ? null
+          : !results.length ? (
             <div className="panel">Nenhum evento encontrado nesta seleção.
             <button className="moreRadar" onClick={()=>{filterRunning(false);week(false);favorites(false);distance("");pick("");locate("");filterSeries(false);highlight(false);search("");choose("Próximas")}}>Limpar filtros</button></div>
           ) : (
@@ -473,9 +555,9 @@ export function Events({
             </button>
           ) : (
             period === "Histórico" &&
-            past?.next && (
-              <button className="more" onClick={loadPast}>
-                Carregar provas anteriores
+            past?.next && !pastError && (
+              <button className="more" disabled={loadingPast} onClick={loadPast}>
+                {loadingPast ? "Buscando provas…" : "Carregar provas anteriores"}
               </button>
             )
           )}

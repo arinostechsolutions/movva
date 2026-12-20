@@ -114,7 +114,7 @@ export function stage(
     !e.closes &&
     e.info?.deadline &&
     now.slice(0, 10) > e.info.deadline &&
-    e.registration === "Inscrições abertas"
+    (e.registration === "Inscrições abertas" || (e.opens && now >= e.opens))
   )
     return "Inscrições encerradas";
   if (e.opens) return now >= e.opens ? "Inscrições abertas" : "Em breve";
