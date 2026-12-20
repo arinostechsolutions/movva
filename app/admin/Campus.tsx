@@ -40,7 +40,7 @@ export const rooms = [
   ],
   [
     "geo",
-    "Cartografia",
+    "Inteligência de Mercado",
     "#87a7ff",
     "Atualiza pontos comerciais no mapa de Araruama.",
   ],
