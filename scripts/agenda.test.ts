@@ -4,7 +4,8 @@ import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import { myPlan, saveEvent, regionalFeed } from "../lib/agenda";
 import { calendarEntry, hasKm, thisWeekend, eventNotice } from "../lib/planner";
-import { clockRJ } from "../lib/races";
+import { clockRJ, stage } from "../lib/races";
+import { afterChallenge, afterRace, tabUrl } from "../lib/navigation";
 import { dateAdd } from "../lib/shared";
 
 test("Favoritos privados, alterações, equipe, indicações públicas e cancelamento", async () => {
@@ -84,4 +85,35 @@ test("Agenda exporta no horário do RJ sem inventar hora nem injetar campos", ()
   assert.ok(!hasKm({ distance: "5,8 km" }, 5));
   assert.ok(hasKm({ distance: "5 e 10 km" }, 5));
   assert.ok(hasKm({ distance: "21,1 km" }, 21));
+  assert.ok(hasKm({ distance: "21,0975 km" }, 21));
+  assert.ok(!hasKm({ distance: "21,5 km" }, 21));
+});
+
+test("Agenda respeita o último dia de inscrição mesmo com abertura programada", () => {
+  const race = {
+    registration: "Em breve" as const, opens: "2031-05-01T10:00",
+    closes: null, starts: "2031-05-21T07:00", ends: null,
+    info: { deadline: "2031-05-10" },
+  };
+  assert.equal(stage(race, "2031-05-01T09:59"), "Em breve");
+  assert.equal(stage(race, "2031-05-10T23:59"), "Inscrições abertas");
+  assert.equal(stage(race, "2031-05-11T00:00"), "Inscrições encerradas");
+  assert.equal(stage({...race,registration:"Cancelado"}, "2031-05-11T00:00"), "Cancelado");
+});
+
+test("Convite sobrevive às abas e aos links de prova e desafio antes do cadastro", () => {
+  for (const key of ["amigo", "convite"]) {
+    const root = "https://example.org/?" + key + "=abc&utm_source=story";
+    const challenge = afterChallenge(root + "&desafio=123");
+    assert.ok(challenge.searchParams.has("desafios"));
+    assert.ok(!challenge.searchParams.has("desafio"));
+    const agenda = tabUrl(challenge.href, 3, false);
+    const back = afterRace(agenda.href + "&prova=123", "123")!;
+    assert.equal(back.url.searchParams.get(key), "abc");
+    assert.equal(back.url.searchParams.get("utm_source"), "story");
+    assert.ok(back.agenda);
+    assert.equal(afterRace(tabUrl(agenda.href, 1, false).href,"123"),null);
+    assert.ok(!tabUrl(back.url.href, 2, true).searchParams.has(key));
+    assert.ok(!afterRace(root + "&prova=123", "123")!.agenda);
+  }
 });

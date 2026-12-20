@@ -83,7 +83,7 @@ export function hasKm(info: EventItem["info"], km: number) {
       const n = Number(value.replace(",", "."));
       if (
         n === km ||
-        (km === 21 && n === 21.1) ||
+        (km === 21 && [21.097, 21.0975, 21.098, 21.1].includes(n)) ||
         (km === 42 && [42.195, 42.2].includes(n))
       )
         return true;

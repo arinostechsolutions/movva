@@ -1,4 +1,5 @@
 import { track } from "./CountActions";
+import { afterChallenge } from "../lib/navigation";
 import FounderBadge from "./FounderBadge";
 import { goals } from "../lib/goals";
 import Loader from "./Loader";
@@ -57,7 +58,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({block:"center"});
     }
     if (!id || club) return;
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", afterChallenge(location.href));
     const card = document.getElementById("desafio-" + id);
     if (!card) return say("Este desafio não está mais disponível.");
     card.scrollIntoView({ behavior: "smooth", block: "center" });

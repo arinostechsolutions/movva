@@ -1,5 +1,6 @@
 "use client";
 import {Bell,CalendarCheck} from "lucide-react";
+import { tabUrl } from "../lib/navigation";
 import {CommunityOffers} from "./CommunityOffers";
 import Movva1000 from "./Movva1000";
 import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices} from "./Agenda";
@@ -263,7 +264,17 @@ export default function Home() {
   async function load(){
     const request=++version.current;
     const fresh=await api("load", { invite: new URLSearchParams(location.search).get("convite") });
-    if(request===version.current)set(fresh);
+    if(request===version.current){
+      if (fresh.profile?.email) {
+        const url = new URL(location.href);
+        if (url.searchParams.has("amigo") || url.searchParams.has("convite")) {
+          url.searchParams.delete("amigo");
+          url.searchParams.delete("convite");
+          history.replaceState(null, "", url);
+        }
+      }
+      set(fresh);
+    }
   }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   function notify(m: string) {
@@ -316,11 +327,7 @@ export default function Home() {
   },[data,tab]);
   function go(i: number) {
     prioritize(undefined);
-    const url = new URL(location.href);
-    for (const key of ["agenda","organizadoras","equipes","prova","desafio","desafios","clube","equipe","convite","amigo"]) url.searchParams.delete(key);
-    const dest = ["", "desafios", "clube", "agenda", "equipes"][i];
-    if (dest) url.searchParams.set(dest, "1");
-    url.hash="";
+    const url = tabUrl(location.href, i, !!(data?.name || data?.profile));
     history.replaceState(null, "", url);
     expand(false);
     select(i);
