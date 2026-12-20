@@ -6,6 +6,8 @@ const MapOffice = dynamic(() => import("./MapOffice"), { ssr: false });
 import { api } from "../../lib/shared";
 import type { Policy, Plan } from "../../lib/office";
 import "./office.css";
+import Creative from "./Creative";
+import type {Edition} from "../../lib/creative";
 import { Studio, Discovery, type Report } from "./Studio";
 
 const names = [
@@ -34,6 +36,8 @@ const focus = {
   partners: "Parcerias",
 };
 type Data = {
+  creative:Edition[];
+  day:string;
   reports?: Report[];
   config: Policy;
   rounds: { created_at: string; revision: number; plan: Plan }[];
@@ -45,7 +49,7 @@ const stamp = (d: string) =>
     timeStyle: "short",
   });
 export default function Office() {
-  const [map, view] = useState<"city" | "map" | false>("city");
+  const [map, view] = useState<"city" | "map" | "creative" | false>("city");
   const [data, set] = useState<Data>(),
     [selected, pick] = useState(0),
     [busy, wait] = useState(false),
@@ -91,7 +95,9 @@ export default function Office() {
         <button aria-pressed={map === "map"} onClick={() => view("map")}>
           Mapa de Araruama
         </button>
+        <button aria-pressed={map==="creative"} onClick={()=>view("creative")}>Creative Studio</button>
       </div>
+      {map==="creative"&&<Creative editions={data.creative} day={data.day} accounts={a?.s.accounts} paused={config.paused} reload={()=>load()}/>}
       {map === "city" && (
         <City openMap={() => view("map")} paused={config.paused} />
       )}

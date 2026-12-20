@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {today} from "../lib/shared";
+import {campaignFrom,validPost} from "../lib/creative";
 import { stages,blockers,originGroup, screens, labels, type Metric } from "../lib/metrics";
 let queue: Metric[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -24,10 +25,38 @@ export function optedOut(){
       .globalPrivacyControl
   );
 }
+const sourceKey="movva:organic";
+function countPost(campaign:string,event:"visit"|"return7"){
+  void fetch("/api/movva",{method:"POST",headers:{"Content-Type":"application/json"},
+    credentials:"omit",keepalive:true,body:JSON.stringify({action:"organicMetric",campaign,event})}).catch(()=>{});
+}
+export function creativeSource(onEntry=false){
+  if(optedOut())return null;
+  const link=onEntry?campaignFrom(location.search):null;
+  try{
+    const [old,at]=(sessionStorage.getItem(sourceKey)||"").split(":");
+    const current=Date.now()-Number(at)<1800000?validPost(old):null;
+    if(link&&link!==current){
+      sessionStorage.setItem(sourceKey,link+":"+Date.now());
+      countPost(link,"visit");
+    }
+    return link||current;
+  }catch{return null}
+}
+export function registeredVia(campaign:string){
+  if(optedOut())return;
+  try{localStorage.setItem(sourceKey,campaign+":"+today())}catch{}
+}
 function returns(){
   if(optedOut()||document.hidden)return;
   try{
     const day=today(), key="movva:firstDay";
+    const [post,signup]=(localStorage.getItem(sourceKey)||"").split(":");
+    const age=(Date.parse(day)-Date.parse(signup))/86400000;
+    if(validPost(post)&&age>=7){
+      localStorage.removeItem(sourceKey);
+      if(age===7)countPost(post,"return7");
+    }
     const first=localStorage.getItem(key);
     if(!first){localStorage.setItem(key,day);track("firstDevice");return}
     const days=(Date.parse(day)-Date.parse(first))/86400000;
@@ -86,6 +115,7 @@ export default function CountActions() {
     const id = setTimeout(() => {
       returns();
       if (!entered) {
+        creativeSource(true);
         entered = true;
         track(
           originGroup(

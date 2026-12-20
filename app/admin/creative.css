@@ -1,0 +1,107 @@
+.cs {
+  padding: clamp(12px, 2vw, 32px);
+  background: #101515;
+  color: #f4f6f6;
+  border: 1px solid #313936;
+  border-radius: 20px;
+  margin-top: 18px;
+}
+.cs small,
+.cs b,
+.cs a,
+.cs [role="status"] {
+  color: #dcff24;
+}
+.cs h2,
+.cs h3 {
+  letter-spacing: -0.035em;
+  margin: 12px 0;
+  line-height: 1.06;
+  font-size: clamp(26px, 3vw, 42px);
+}
+.cs h3 {
+  font-size: clamp(24px, 2.2vw, 34px);
+}
+.cs p {
+  color: #c3cbca;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.cs-stats,
+.cs-piece {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.cs-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.cs-stats div {
+  padding: 16px;
+  border-radius: 12px;
+  background: #202727;
+  color: #c2ccca;
+  font-size: 13px;
+}
+.cs-stats strong {
+  display: block;
+  color: #fff;
+  font-size: 22px;
+  margin-top: 8px;
+}
+.cs-piece {
+  border-block: 1px solid #34413c;
+  padding-block: 24px;
+  grid-template-columns: minmax(205px, 295px) minmax(0, 1fr);
+  gap: 28px;
+}
+.cs-piece img {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.cs-piece form,
+.cs-piece label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cs-piece form {
+  margin: 16px 0;
+}
+.cs-piece input[type="number"] {
+  max-width: 120px;
+}
+.cs-piece input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.cs-piece input[readonly] {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.cs table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+.cs td,
+.cs th {
+  padding: 10px 8px;
+}
+.office .cs button[aria-pressed="true"] {
+  color: #111;
+  background: #dcff24;
+}
+@media (max-width: 760px) {
+  .cs-piece {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-piece img {
+    max-width: 280px;
+  }
+}

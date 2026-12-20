@@ -1,4 +1,4 @@
-import { track,step } from "./CountActions";
+import { track,step,creativeSource,registeredVia } from "./CountActions";
 import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
@@ -297,12 +297,13 @@ export default function Account({
       const signup=action==="register"&&!legacy;
       if (action==="register") track("registerSubmit");
       if(signup) step("funnelSend");
-      await api(action, fields).catch(error=>{
+      const campaign=signup?creativeSource():null;
+      await api(action, campaign?{...fields,campaign}:fields).catch(error=>{
         if(signup) step("funnelError");
         throw error;
       });
       if (action==="register") track("registeredOk");
-      if(signup) step("funnelDone");
+      if(signup) {step("funnelDone");if(campaign)registeredVia(campaign)}
       await done(message,signup);
     } catch (e: any) {
       say(e.message || "Tente novamente.");

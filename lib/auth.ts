@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { version } from "./legal";
+import { validPost } from "./creative";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
@@ -153,7 +154,10 @@ export async function authenticate(
         : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at,founding_member_at,referred_by,invited_by) values(${p.name},${p.full_name},${email},${encoded},${version},now(),case when ${founderEnrollmentOpen()} then now() end,(select code from ambassadors where active and published and code::text=${referral??""}),(select id from athletes where friend_code=${z.uuid().safeParse(raw.friend).data??null} and email is not null)) returning id`;
       check(
         await one(
-          sql`with account as (${account}), onboarding as (
+          sql`with account as (${account}), attribution as (
+            update creative_organic set signups=signups+1 where campaign=${validPost(raw.campaign)}
+              and ${!legacy} and exists(select 1 from account)
+          ), onboarding as (
             insert into first_steps(athlete) select id from account where ${!legacy}
           ) insert into athlete_sessions(token_hash,athlete) select ${key},id from account returning athlete`,
         ),

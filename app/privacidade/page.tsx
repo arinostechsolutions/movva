@@ -114,6 +114,7 @@ export default function Privacy() {
         pagamento para inscrições.
       </p>
       <h2>Métricas de uso</h2>
+      <p>Nos links da campanha MOVVA 1000, contamos visitas por peça, cadastros e retornos do dispositivo no sétimo dia após o cadastro. O código da peça vale por 30 minutos na aba. Para medir o retorno, o navegador guarda o código e a data do cadastro até a primeira visita a partir do sétimo dia. O servidor recebe contagens sem associar a peça ao perfil.</p>
       <p>
         Para melhorar a MOVVA, contamos por dia a origem geral das entradas
         (como Instagram ou busca no Google), a categoria de dispositivo ou modo

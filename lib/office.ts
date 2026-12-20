@@ -2,7 +2,8 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
 import { growth } from "./growth";
-import { check } from "./shared";
+import { creativeSummary, editions } from "./creative-store";
+import { check,today } from "./shared";
 
 const policy = z.object({
   revision: z.number().int().positive(),
@@ -205,7 +206,7 @@ export async function officeBrief() {
         " Rascunho interno: " +
         a.draft +
         " " +
-        a.measure + (market?" Discovery · "+market.report.action+" Materiais no Escritório.":"")
+        a.measure + (market?" Discovery · "+market.report.action+" Materiais no Escritório.":"")+"\n"+await creativeSummary()
     : "";
 }
 export async function office(input?: unknown) {
@@ -222,5 +223,5 @@ export async function office(input?: unknown) {
     sql`select revision,created_at,plan from office_rounds order by slot desc, revision desc limit 8`,
   );
   const reports=await q(sql`select report,created,day::text as day,ready,revision,image is not null as media from market_reports order by day desc,revision desc limit 7`)
-  return { config, rounds,reports:reports.map(({report,...meta})=>({...report,...meta,delta:(rounds[0]?.plan?.s.accounts??report.baseline)-report.baseline})) };
+  return { config, rounds,creative:await editions(),day:today(),reports:reports.map(({report,...meta})=>({...report,...meta,delta:(rounds[0]?.plan?.s.accounts??report.baseline)-report.baseline})) };
 }
