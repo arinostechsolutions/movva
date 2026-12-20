@@ -1,4 +1,5 @@
 import {visits} from "./visits";
+import { processOS } from "./os-worker";
 import {produceDay} from "./creative";
 import {atlas} from "./atlas";
 import { runOffice } from "../lib/office";
@@ -50,6 +51,7 @@ async function main() {
           const [lock] =
             await tx`select pg_try_advisory_xact_lock(467763185) acquired`;
           if (lock.acquired) {
+            if(process.env.MOVVA_OS==="1") await processOS().catch(()=>console.error("MOVVA OS indisponível. Verifique migração e configuração."));
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
             await produceDay(local.slice(0,10)).catch(()=>console.error("Creative Studio indisponível."));
             await tick(local);

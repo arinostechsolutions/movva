@@ -173,3 +173,9 @@
   color: #0d1215;
   font-weight: 800;
 }
+
+.office .osPanel {margin:1rem 0;padding:1rem;border:1px solid #ffffff30;border-radius:16px;background:#131615;overflow-wrap:anywhere}
+.office .osPanel summary {cursor:pointer;font-weight:800;color:var(--lime)}
+.office .osPanel > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.office .osPanel > div > section {max-height:380px;overflow:auto}
+.office .osPanel p {border-top:1px solid #ffffff24;padding-top:.65rem;font-size:.9rem}

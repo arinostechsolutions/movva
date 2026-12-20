@@ -445,3 +445,16 @@ create table if not exists territory_visits(
  id text primary key, report jsonb not null, visited timestamptz not null default now(),
  attempted timestamptz not null default now()
 );
+
+-- MOVVA OS: projected internal work only. Never store raw webhook bodies.
+create table if not exists os_events (
+  id text primary key, task jsonb not null, created timestamptz not null default now(),
+  attempts int not null default 0, retry_at timestamptz not null default now(),
+  synced_at timestamptz, alerted_at timestamptz, page_id text, failure text
+);
+create index if not exists os_pending on os_events(retry_at) where synced_at is null;
+create table if not exists os_control (
+  id int primary key check(id=1), refresh_at timestamptz not null default now(),
+  priorities jsonb not null default '[]', last_read timestamptz
+);
+insert into os_control(id) values(1) on conflict do nothing;

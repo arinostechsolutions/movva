@@ -38,6 +38,24 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: QA por camada
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          node --test scripts/qa/self.test.mjs
+          node scripts/qa/run.mjs ${PR:+--pr=$PR}
+      - name: Evidências por camada
+        if: always()
+        run: |
+          for file in .movva/qa/*/results.json; do
+            if [ -f "$file" ]; then
+              echo '### MOVVA QA' >> "$GITHUB_STEP_SUMMARY"
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              cat "$file" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              cat "$(dirname "$file")"/*.tap
+            fi
+          done
       - run: npm test
       - run: npm run build
       - run: npx --no-install tsc --noEmit
