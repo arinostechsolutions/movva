@@ -2,6 +2,10 @@
 
 Explique o problema, a solução e quem é afetado. Vincule a tarefa, se houver.
 
+## Descrição técnica
+
+<!-- Substitua este comentário por um parágrafo curto com a mudança, a decisão e o motivo. Vai para o Notion. Não inclua dados pessoais ou segredos. -->
+
 ## Verificação
 
 - [ ] Testes, build e tipos aprovados

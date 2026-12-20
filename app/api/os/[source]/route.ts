@@ -155,8 +155,21 @@ export async function POST(req: Request, { params }: Context) {
         return reply(400);
       const merged =
         pr.merged === true ? new Date(pr.merged_at).toISOString() : undefined;
+      // Only copy the dedicated paragraph from a branch in this repository.
+      const summary =
+        pr.head.repo?.full_name === data.repository.full_name &&
+        typeof pr.body === "string"
+          ? pr.body
+              .split(/^##[ \t]+Descrição técnica[ \t]*\r?$/im)[1]
+              ?.trim()
+              .split(/^#|^<!--|\r?\n[ \t]*\r?\n/m)[0]
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 600)
+          : undefined;
       await enqueue("pr:" + pr.number, {
         pr: pr.number,
+        summary: summary || undefined,
         title:
           "PR #" +
           pr.number +
@@ -224,7 +237,17 @@ export async function POST(req: Request, { params }: Context) {
         : ["Deployment.crashed", "Deployment.oom_killed"].includes(data.type)
           ? "P0"
           : "P1",
-      detail: "Implantação " + id + ". Conferir logs e saúde do serviço.",
+      detail: success
+        ? "O Railway confirmou a implantação de " +
+          service +
+          ". Conferir logs e saúde do serviço. ID " +
+          id
+        : "Investigar " +
+          data.type +
+          " em " +
+          service +
+          " antes de decidir pela reversão. Conferir logs da implantação " +
+          id,
       health: success && service === "movva",
     });
   } else {
