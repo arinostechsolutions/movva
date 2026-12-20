@@ -38,6 +38,7 @@ export function orlaBrief(topic: Topic, partner: boolean, action: string, day: s
     "Vídeo vertical 9:16, 7 segundos, câmera contínua, realismo documental. Araruama, RJ, " + location.place + ".",
     "Usar foto autorizada do trecho como referência de geometria. Corredor adulto fictício com roupa neutra sem marcas.",
     camera, location.frame, beat,
+    "Teste 3 s antes do corte completo. Fixe a margem e o eixo do calçadão em todos os ângulos. Não espelhe a camisa. Na montagem, sincronize cortes e acentos na mesma linha do tempo e confira o resultado com som.",
     "Manter rosto, roupa, direção, luz e nível do horizonte. Apoio sem deslizar, braços alternados, reflexos coerentes. Sem ondas de mar aberto, monumentos inventados, textos ou interface.",
   ].join(" ");
   return { ...location, shots, prompt };

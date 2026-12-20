@@ -310,6 +310,15 @@ export function Discovery({
       )}
       <h3>{r.action}</h3>
       <Orla report={r} />
+      {r.motion === null && <p>Falha na renderização ou na análise. Vídeo indisponível.</p>}
+      {r.motion && (
+        <details open={r.motion.status === "blocked"}>
+          <summary>Motion Library · {r.motion.status === "checked" ? "Checagem técnica concluída" : "Vídeo bloqueado"}</summary>
+          <p>{r.motion.frames} quadros · {r.motion.fps} fps · {r.motion.seconds} s · áudio de {r.motion.audioSeconds} s · pico {r.motion.peakDb} dBFS · RMS {r.motion.rmsDb} dBFS</p>
+          {r.motion.issues.map(issue => <p key={issue}>{issue}</p>)}
+          <p>{r.motion.review}</p>
+        </details>
+      )}
       <p>
         {r.rationale} {r.measure} Desde a produção, variação de {r.delta}{" "}
         cadastros na base. Sem atribuição de causa.

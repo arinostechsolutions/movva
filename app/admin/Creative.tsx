@@ -60,6 +60,12 @@ function Piece({ row, reload }: { row: Edition; reload: () => Promise<void> }) {
           <br />
           12–15 s · {b.cta}
         </p>
+          {b.motion && (
+            <details>
+              <summary>Direção e revisão de movimento</summary>
+              {b.motion.map(step => <p key={step}>{step}</p>)}
+            </details>
+          )}
         <p>
           Identifique Marina como personagem virtual de IA. Use a tela real, sem
           dados pessoais. No Story, adicione o link pelo adesivo do Instagram.

@@ -209,6 +209,7 @@ export function formulate(
   };
 }
 export type Report = ReturnType<typeof formulate> & {
+  motion?: Awaited<ReturnType<typeof produce>>["qa"] | null;
   failed: string[];
   day: string;
   ready: boolean;
@@ -238,9 +239,10 @@ export async function discovery() {
       report.topic,
       row.plan.focus === "partners",
     ).catch(() => null);
-    const done = !!assets && ready;
+    const motion = assets?.qa ?? null;
+    const done = !!assets?.video && ready;
     await q(sql`insert into market_reports(day,revision,report,ready,image,video)
-   select ${row.day},revision,${JSON.stringify({ ...report, failed, brief })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
+   select ${row.day},revision,${JSON.stringify({ ...report, failed, brief, motion })}::jsonb,${done},${assets?.image ?? null},${assets?.video ?? null} from office_policy where revision=${row.revision} and not paused
    on conflict(day,revision) do update set report=excluded.report,ready=excluded.ready,image=excluded.image,video=excluded.video,created=now(),attempts=market_reports.attempts+1 where not market_reports.ready`);
     await q(
       sql`delete from market_reports where created<now()-interval '14 days'`,
@@ -252,7 +254,7 @@ export async function discovery() {
       failed.length,
       "falhas",
       "mídia",
-      !!assets,
+      motion?.status ?? "erro de renderização",
     );
   });
 }
