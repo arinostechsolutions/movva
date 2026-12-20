@@ -64,7 +64,10 @@ test("Discovery exclui links inseguros, datas vencidas e repetições", () => {
   );
 });
 test("Estúdio produz PNG e MP4", async () => {
-  const { image, video } = await produce("comunidade", false);
+  const { image, video, qa } = await produce("comunidade", false);
+  assert.ok(image && video, qa.issues.join(", "));
+  assert.equal(qa.status, "checked");
+  assert.equal(qa.frames, 270);
   assert.equal(Buffer.from(image, "base64").toString("ascii", 1, 4), "PNG");
   assert.equal(Buffer.from(video, "base64").toString("ascii", 4, 8), "ftyp");
 });

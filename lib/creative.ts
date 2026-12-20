@@ -204,6 +204,11 @@ export function scriptFor(n: number, rows: (Results & {brief?:{hook:string}})[])
       : "Exploração sem declarar vencedores.",
     photo: n <= 5 ? 0 : (n - 1) % 3,
     direction,
+    motion: [
+      "Teste os primeiros 3 s em 9:16. Preserve rosto, horizonte e sentido da passada. Não simule passos deformando fotos.",
+      "Use a Motion Library com cortes na batida. Posicione a marca e a identificação de IA fora do rosto. Mantenha um único convite ao final.",
+      "Veja o corte completo com som. Confira legibilidade, continuidade, sincronismo e autorização dos materiais antes de publicar.",
+    ],
     demo: lines[5],
     body: lines[4],
     caption: [
