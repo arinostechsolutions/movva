@@ -179,6 +179,18 @@ create table if not exists app_metrics (
  primary key(day,metric)
 );
 
+create table if not exists creative_organic (
+ n smallint primary key check(n between 1 and 30),
+ campaign text unique not null,
+ brief jsonb not null,
+ story text not null,
+ published boolean not null default false,
+ reach integer check(reach>=0),
+ visits integer not null default 0,
+ signups integer not null default 0,
+ returns integer not null default 0
+);
+
 -- Partner onboarding stays in the private inbox, never in the public sponsor record.
 alter table contact_requests add column if not exists sponsor_id uuid references sponsors,
  add column if not exists invited_at timestamptz,

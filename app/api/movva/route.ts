@@ -6,6 +6,7 @@ import {teams} from "../../../lib/teams";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
 import {territory} from "../../../lib/territory";
 import { office } from "../../../lib/office";
+import {recordOrganic,updateEdition} from "../../../lib/creative-store";
 import { growth } from "../../../lib/growth";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
@@ -90,6 +91,18 @@ async function handle(b: any) {
   const action = z.string().parse(b.action);
   if (action.startsWith("application"))
     return applications(action, b, admin, quota, after);
+  if(action==="organicMetric"){
+    await quota("metrics-total",30000)
+    return recordOrganic(b)
+  }
+  if(action==="creativeStory"||action==="creativeUpdate"){
+    check(admin,"Entre no painel.");
+    await quota("office-media",60);
+    if(action==="creativeUpdate")return updateEdition(b);
+    const file=await one(sql`select story as content from creative_organic where n=${z.number().int().min(1).max(30).parse(b.n)}`);
+    check(file,"Story indisponível.");
+    return file;
+  }
   if (action === "track") {
     const events = batch.parse(b.events)
     await quota("metrics-total", 30000)

@@ -153,7 +153,7 @@ Após o merge e a migração, publique o recorte do commit aprovado. Não inclua
 ```powershell
 $sha = git rev-parse HEAD
 $dir = ".movva/worker-$sha"
-git archive --format=zip -o "$dir.zip" HEAD package.json package-lock.json tsconfig.json lib scripts
+git archive --format=zip -o "$dir.zip" HEAD package.json package-lock.json tsconfig.json lib scripts public/movva.svg
 Expand-Archive "$dir.zip" -DestinationPath $dir
 railway up $dir --path-as-root -s agentes -e production --detach --message "agentes $sha"
 ```

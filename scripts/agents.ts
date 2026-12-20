@@ -1,4 +1,5 @@
 import {visits} from "./visits";
+import {produceDay} from "./creative";
 import {atlas} from "./atlas";
 import { runOffice } from "../lib/office";
 import { discovery } from "./market";
@@ -50,6 +51,7 @@ async function main() {
             await tx`select pg_try_advisory_xact_lock(467763185) acquired`;
           if (lock.acquired) {
             await runOffice().catch(() => console.error("Escritório indisponível. Nova tentativa em um minuto."));
+            await produceDay(local.slice(0,10)).catch(()=>console.error("Creative Studio indisponível."));
             await tick(local);
             await atlas().catch(()=>console.error("Mapa indisponível."));
             await visits().catch(()=>console.error("Visitas indisponíveis."));
