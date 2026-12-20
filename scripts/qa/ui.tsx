@@ -5,6 +5,7 @@ import { DateField } from "../../app/Calendar";
 import CancelledBadge from "../../app/CancelledBadge";
 import { LegalLinks } from "../../app/LegalLinks";
 import { Campus, rooms, transitions, type Seat } from "../../app/admin/Campus";
+import { actor, advance, places } from "../../app/admin/loftMotion";
 
 test("Sede • reproduz tarefa breve sem atribuir atividade ao histórico", () => {
   const rows: Seat[] = [
@@ -39,10 +40,31 @@ test("Sede • oito salas, atividades simultâneas e controles acessíveis", () 
       pick={() => {}}
     />,
   );
-  assert.equal(html.match(/role="button"/g)?.length, 8);
-  assert.equal(html.match(/class="mvAtDesk"/g)?.length, 2);
+  assert.equal(html.match(/<button/g)?.length, 8);
+  assert.equal(html.match(/data-state="running"/g)?.length, 2);
   for (const [, name] of rooms)
     assert.ok(html.includes('aria-label="' + name + " · "));
+});
+
+test("Loft • oito trajetos, poses de trabalho, retorno e movimento reduzido", () => {
+  for (const [i, [x, y]] of places.entries()) {
+    const a = actor(i);
+    for (let tick = 0; tick < 240; tick++) {
+      advance(a, tick / 24, 1 / 24, tick < 96, "", false);
+      assert.ok(a.frame >= 0 && a.frame < 32);
+      if (tick === 95) {
+        assert.deepEqual([a.x, a.y], [x, y]);
+        assert.ok(a.frame >= 20);
+      }
+    }
+    assert.notEqual(a.x, x);
+    advance(a, 11, 0, true, "", true);
+    assert.deepEqual([a.x, a.y], [x, y]);
+    const b = actor(i);
+    advance(b, 1, 1 / 24, false, "end", false);
+    advance(b, 4, 1 / 24, false, "end", false);
+    assert.ok(b.brief < 4);
+  }
 });
 
 test("Calendário: rótulo associado, diálogo fechado e horário local", () => {

@@ -99,7 +99,7 @@ export default function LiveOffice({ paused }: { paused: boolean }) {
         </button>
       </div>
       <div className="mvScroll">
-        <Campus seats={seats} selected={selected} pick={pick} />
+        <Campus seats={seats} selected={selected} pick={pick} paused={still} />
       </div>
       <div className="mvInspector">
         <div>
@@ -125,9 +125,9 @@ export default function LiveOffice({ paused }: { paused: boolean }) {
         </div>
       </div>
       <p className="mvNote">
-        Selecione uma sala para ver a última execução. Atualização a cada 2,5 s.
-        Os sprites passeiam em espera. As luzes indicam atividade registrada.
-        Fim de ciclo não garante entrega.
+        Selecione um personagem para ver a última execução. Atualização a cada
+        2,5 s. Os agentes passeiam em espera. O ponto verde indica atividade
+        registrada. Fim de ciclo não garante entrega.
         {paused ? " Decisões pausadas. Radar e relatórios continuam." : ""}
       </p>
     </section>
