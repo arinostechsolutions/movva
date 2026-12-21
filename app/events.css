@@ -523,3 +523,17 @@ small.pickBadge svg{width:14px;height:14px}
   font-size: 12px;
   color: var(--muted);
 }
+.tools .filterToggle {
+  min-height: 46px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  font-weight: 800;
+}
+.filterToggle svg,
+.filterToggle[aria-expanded="true"] {
+  color: var(--lime);
+}
+#eventFilters {
+  margin-top: 10px;
+}

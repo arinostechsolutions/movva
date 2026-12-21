@@ -1,7 +1,7 @@
 import {hasKm,thisWeekend,type Plan} from "../lib/planner";
 import CancelledBadge from "./CancelledBadge";
 import Recommended from "./Recommended";
-import { priority } from "../lib/event-priority";
+import { eventCity, priority } from "../lib/event-priority";
 import Loader from "./Loader";
 import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useRef, useState } from "react";
@@ -14,10 +14,11 @@ import {
   Star,
   Search,
   Sparkles,
+  SlidersHorizontal,
   Flame,
   Megaphone,
 } from "lucide-react";
-import { api, fmt, EventItem } from "../lib/shared";
+import { api, cities, fmt, EventItem } from "../lib/shared";
 import { clockRJ, cost, finished, stage, Opinion, Race } from "../lib/races";
 import Feedback, { type Evidence } from "./Feedback";
 
@@ -111,8 +112,9 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Events({
-  open, preferredCity, interests = [], plan, firstRace=false,
+  city, locate, open, preferredCity, interests = [], plan, firstRace=false,
 }: {
+  city: string; locate: (city: string) => void;
   firstRace?:boolean; plan?:Plan; preferredCity?: string; interests?: string[];
   open: (e: Race) => void;
 }) {
@@ -124,7 +126,7 @@ export function Events({
     [orgs, setOrgs] = useState<{ name: string; races: number }[]>(),
     [shown, show] = useState(PAGE),
     [period, choose] = useState("Próximas"),
-    [city, locate] = useState(""),
+    [advanced, toggleAdvanced] = useState(false),
     [price, pick] = useState(""),
     [special, highlight] = useState(false),
     [series, filterSeries] = useState(false),
@@ -279,7 +281,7 @@ export function Events({
         : period === "Inscrições abertas"
           ? status === "Inscrições abertas"
           : !finished(e, now)) &&
-      (!city || e.city === city) &&
+      (!city || eventCity(e.city) === city) &&
       normalize(
         [e.title, e.city, e.place, e.organizer, e.sport, e.info?.highlight, e.info?.highlightType, e.info?.circuit?.name, e.info?.circuit?.stage].join(" "),
       ).includes(normalize(term.trim()))
@@ -289,6 +291,7 @@ export function Events({
   const similar = new Set(plan?.favorites.filter(e=>e.registration!=="Cancelado"&&!finished(e,now)).map(e=>e.city+"|"+e.sport));
   const useSaved = !preferredCity && !interests.length && similar.size>0;
   const relevance = (e: EventItem) => useSaved ? Number(similar.has(e.city+"|"+e.sport)) : priority(e,preferredCity,interests);
+  const activeFilters = [price, km, special, series, weekend && period !== "Histórico", saved && plan].filter(Boolean).length;
   const results = inPeriod.filter(
     (e) => (!weekend||period==="Histórico"||thisWeekend(e.starts,now.slice(0,10))) &&
       (!runningOnly||(e.kind==="Prova"&&e.sport==="Corrida"&&e.registration!=="Cancelado")) &&
@@ -375,60 +378,70 @@ export function Events({
               onChange={(e) => locate(e.target.value)}
             >
               <option value="">Todas as cidades</option>
-              {[...new Set(races.map((r) => r.city))].sort().map((v) => (
+              {[...new Set([...cities, city, ...races.map(r => eventCity(r.city))].filter(Boolean))].sort().map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
-            <select
-              data-metric="price" aria-label="Preço"
-              value={price}
-              onChange={(e) => pick(e.target.value)}
-            >
-              <option value="">Todos os preços</option>
-              {priceOptions.map(([value, label]) => {
-                const n = inPeriod.filter((e) =>
-                  priceMatch(value, e.price),
-                ).length;
-                return (
-                  (n > 0 || value === price) && (
-                    <option key={value} value={value}>
-                      {label} ({n})
-                    </option>
-                  )
-                );
-              })}
-            </select>
-            <button
-              type="button"
-              data-metric="special" className="specialToggle"
-              aria-pressed={special}
-              onClick={() => highlight(!special)}
-            >
-              <Sparkles />
-              Com diferencial
-            </button>
-            <button type="button" className="specialToggle" aria-pressed={series}
-              onClick={() => filterSeries(!series)}>
-              Circuitos
+            <button type="button" className="specialToggle filterToggle"
+              aria-expanded={advanced} aria-controls="eventFilters"
+              onClick={() => toggleAdvanced(!advanced)}>
+              <SlidersHorizontal />
+              {advanced ? "Menos filtros" : "Mais filtros"}{activeFilters > 0 && " (" + activeFilters + ")"}
             </button>
           </div>
-          <div className="agendaTools raceTools">
-            <select data-metric="distance" aria-label="Distância da prova" value={km} onChange={e=>distance(e.target.value)}>
-              <option value="">Distância</option>
-              {[3,5,10,15,21,42].map(v=><option key={v} value={v}>{v} km</option>)}
-            </select>
-            {period!=="Histórico"&&<button data-metric="weekend" aria-pressed={weekend} onClick={()=>week(!weekend)}>Fim de semana</button>}
-            {plan&&<button aria-pressed={saved} onClick={()=>favorites(!saved)}>Salvos</button>}
+          <div id="eventFilters" hidden={!advanced}>
+            <div className="tools">
+              <select
+                data-metric="price" aria-label="Preço"
+                value={price}
+                onChange={(e) => pick(e.target.value)}
+              >
+                <option value="">Todos os preços</option>
+                {priceOptions.map(([value, label]) => {
+                  const n = inPeriod.filter((e) =>
+                    priceMatch(value, e.price),
+                  ).length;
+                  return (
+                    (n > 0 || value === price) && (
+                      <option key={value} value={value}>
+                        {label} ({n})
+                      </option>
+                    )
+                  );
+                })}
+              </select>
+              <select data-metric="distance" aria-label="Distância da prova" value={km} onChange={e=>distance(e.target.value)}>
+                <option value="">Distância</option>
+                {[3,5,10,15,21,42].map(v=><option key={v} value={v}>{v} km</option>)}
+              </select>
+              <button
+                type="button"
+                data-metric="special" className="specialToggle"
+                aria-pressed={special}
+                onClick={() => highlight(!special)}
+              >
+                <Sparkles />
+                Com diferencial
+              </button>
+              <button type="button" className="specialToggle" aria-pressed={series}
+                onClick={() => filterSeries(!series)}>
+                Circuitos
+              </button>
+            </div>
+            <div className="agendaTools raceTools">
+              {period!=="Histórico"&&<button data-metric="weekend" aria-pressed={weekend} onClick={()=>week(!weekend)}>Fim de semana</button>}
+              {plan&&<button aria-pressed={saved} onClick={()=>favorites(!saved)}>Salvos</button>}
+            </div>
+            {km&&<p className="fine">Apenas provas com distância informada.</p>}
+            {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
+            {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
+            {price && (
+              <p className="fine">
+                Mostrando só eventos com preço informado. Confirme o valor e as
+                taxas no site de inscrição.
+              </p>
+            )}
           </div>
-          {km&&<p className="fine">Apenas provas com distância informada.</p>}
-          {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
-          {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
-          {price && (
-            <p className="fine">
-              Mostrando só eventos com preço informado. Confirme o valor e as
-              taxas no site de inscrição.
-            </p>
-          )}
           {runningOnly && <div className="radarExplain">
             <span>Abra uma corrida e toque em Salvar para guardar na agenda.</span>
             <button onClick={()=>filterRunning(false)}>Mostrar todos os eventos</button>
