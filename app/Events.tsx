@@ -389,58 +389,60 @@ export function Events({
               {advanced ? "Menos filtros" : "Mais filtros"}{activeFilters > 0 && " (" + activeFilters + ")"}
             </button>
           </div>
-          <div id="eventFilters" hidden={!advanced}>
-            <div className="tools">
-              <select
-                data-metric="price" aria-label="Preço"
-                value={price}
-                onChange={(e) => pick(e.target.value)}
-              >
-                <option value="">Todos os preços</option>
-                {priceOptions.map(([value, label]) => {
-                  const n = inPeriod.filter((e) =>
-                    priceMatch(value, e.price),
-                  ).length;
-                  return (
-                    (n > 0 || value === price) && (
-                      <option key={value} value={value}>
-                        {label} ({n})
-                      </option>
-                    )
-                  );
-                })}
-              </select>
-              <select data-metric="distance" aria-label="Distância da prova" value={km} onChange={e=>distance(e.target.value)}>
-                <option value="">Distância</option>
-                {[3,5,10,15,21,42].map(v=><option key={v} value={v}>{v} km</option>)}
-              </select>
-              <button
-                type="button"
-                data-metric="special" className="specialToggle"
-                aria-pressed={special}
-                onClick={() => highlight(!special)}
-              >
-                <Sparkles />
-                Com diferencial
-              </button>
-              <button type="button" className="specialToggle" aria-pressed={series}
-                onClick={() => filterSeries(!series)}>
-                Circuitos
-              </button>
+          <div id="eventFilters" inert={!advanced}>
+            <div className="filterBody">
+              <div className="tools">
+                <select
+                  data-metric="price" aria-label="Preço"
+                  value={price}
+                  onChange={(e) => pick(e.target.value)}
+                >
+                  <option value="">Todos os preços</option>
+                  {priceOptions.map(([value, label]) => {
+                    const n = inPeriod.filter((e) =>
+                      priceMatch(value, e.price),
+                    ).length;
+                    return (
+                      (n > 0 || value === price) && (
+                        <option key={value} value={value}>
+                          {label} ({n})
+                        </option>
+                      )
+                    );
+                  })}
+                </select>
+                <select data-metric="distance" aria-label="Distância da prova" value={km} onChange={e=>distance(e.target.value)}>
+                  <option value="">Distância</option>
+                  {[3,5,10,15,21,42].map(v=><option key={v} value={v}>{v} km</option>)}
+                </select>
+                <button
+                  type="button"
+                  data-metric="special" className="specialToggle"
+                  aria-pressed={special}
+                  onClick={() => highlight(!special)}
+                >
+                  <Sparkles />
+                  Com diferencial
+                </button>
+                <button type="button" className="specialToggle" aria-pressed={series}
+                  onClick={() => filterSeries(!series)}>
+                  Circuitos
+                </button>
+              </div>
+              <div className="agendaTools raceTools">
+                {period!=="Histórico"&&<button data-metric="weekend" aria-pressed={weekend} onClick={()=>week(!weekend)}>Fim de semana</button>}
+                {plan&&<button aria-pressed={saved} onClick={()=>favorites(!saved)}>Salvos</button>}
+              </div>
+              {km&&<p className="fine">Apenas provas com distância informada.</p>}
+              {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
+              {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
+              {price && (
+                <p className="fine">
+                  Mostrando só eventos com preço informado. Confirme o valor e as
+                  taxas no site de inscrição.
+                </p>
+              )}
             </div>
-            <div className="agendaTools raceTools">
-              {period!=="Histórico"&&<button data-metric="weekend" aria-pressed={weekend} onClick={()=>week(!weekend)}>Fim de semana</button>}
-              {plan&&<button aria-pressed={saved} onClick={()=>favorites(!saved)}>Salvos</button>}
-            </div>
-            {km&&<p className="fine">Apenas provas com distância informada.</p>}
-            {special && <p className="fine">Provas com algo além do básico, como percurso de terra, corrida infantil ou premiação especial. Confira a fonte ao abrir a prova.</p>}
-            {series && <p className="fine">Etapas de circuitos identificadas na divulgação. Abra a prova para conhecer a série.</p>}
-            {price && (
-              <p className="fine">
-                Mostrando só eventos com preço informado. Confirme o valor e as
-                taxas no site de inscrição.
-              </p>
-            )}
           </div>
           {runningOnly && <div className="radarExplain">
             <span>Abra uma corrida e toque em Salvar para guardar na agenda.</span>

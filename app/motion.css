@@ -1,0 +1,123 @@
+/* Motion stays local to the athlete UI. The resting state is always usable. */
+@media (prefers-reduced-motion: no-preference) {
+  .movvaScreen, .mainTabs, .movvaDialog {
+    --settle: cubic-bezier(.2, .8, .2, 1);
+    --spring: cubic-bezier(.25, 1.45, .45, 1);
+  }
+
+  .mainTabs [aria-current] .navMark::before {
+    animation: markIn 290ms var(--spring);
+  }
+  .mainTabs [aria-current] svg {
+    animation: iconLand 330ms var(--settle);
+  }
+  .mainTabs [aria-current] .radarNeedle {
+    transform-origin: 14px 14px;
+    animation: scanRadar 540ms var(--settle);
+  }
+  .mainTabs [aria-current] .calendarTick {
+    stroke-dasharray: 1;
+    animation: drawTick 280ms 90ms var(--settle) backwards;
+  }
+
+  .movvaScreen :is(.event, .raceCard, .quickLinks button, .agendaTools button,
+      .specialToggle, .dailyPick, .discoverPath, .moreRadar),
+  .movvaDialog :is(.cta, .close, .saveRace button) {
+    transition: scale 190ms var(--settle), background-color 160ms, color 160ms, border-color 160ms;
+  }
+  .movvaScreen :is(.event, .raceCard, .quickLinks button, .agendaTools button,
+      .specialToggle, .dailyPick, .discoverPath, .moreRadar):enabled:active,
+  .movvaDialog :is(.cta, .close, .saveRace button):enabled:active {
+    scale: .976;
+    transition-duration: 75ms;
+  }
+
+  .movvaScreen .scene .dot::after {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    border-radius: inherit;
+    border: 1px solid var(--lime);
+    animation: radarEcho 850ms 160ms both;
+  }
+  .movvaScreen .scene .illustration {
+    animation: sceneSettle 720ms var(--settle);
+  }
+  .movvaScreen .scene .skyIcon {
+    animation: iconLand 420ms var(--settle);
+  }
+
+  .movvaScreen #eventFilters {
+    transition: grid-template-rows 240ms var(--settle), opacity 160ms, visibility 240ms;
+  }
+  .movvaScreen #eventFilters[inert] {
+    opacity: 0;
+    transition-duration: 180ms, 110ms, 180ms;
+  }
+  .filterToggle svg {
+    transition: rotate 300ms var(--settle);
+  }
+  .filterToggle[aria-expanded="true"] svg {
+    rotate: 90deg;
+  }
+  .movvaScreen .periods button {
+    position: relative;
+    border-bottom-color: transparent;
+  }
+  .movvaScreen .periods button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--lime);
+    transform: scaleX(0);
+    transition: transform 200ms var(--settle);
+  }
+  .movvaScreen .periods [aria-pressed="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .movvaDialog[open] {
+    animation: detailIn 240ms var(--settle);
+  }
+  .movvaDialog[open]::backdrop {
+    animation: dimIn 180ms ease-out;
+  }
+  .movvaDialog .saveRace [aria-pressed="true"] svg {
+    animation: iconLand 360ms var(--settle);
+  }
+  .movvaDialog .saveRace + [role="status"] {
+    animation: detailIn 200ms var(--settle);
+  }
+}
+
+@keyframes markIn {
+  from { transform: skewX(-9deg) scale(.62, .85); }
+  to { transform: skewX(-9deg) scale(1); }
+}
+@keyframes iconLand {
+  from { transform: translateY(3px) scale(.8); }
+  55% { transform: translateY(-1px) scale(1.09); }
+  to { transform: none; }
+}
+@keyframes scanRadar {
+  from { transform: rotate(-150deg); }
+}
+@keyframes drawTick {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes radarEcho {
+  from { transform: scale(1); opacity: .85; }
+  to { transform: scale(3.5); opacity: 0; }
+}
+@keyframes sceneSettle {
+  from { transform: scale(1.045); }
+}
+@keyframes detailIn {
+  from { transform: translateY(14px) scale(.985); }
+}
+@keyframes dimIn {
+  from { opacity: .55; }
+}

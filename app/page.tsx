@@ -30,7 +30,8 @@ import Account, { CompleteProfile } from "./Account";
 import Feedback from "./Feedback";
 import Recommendations from "./Recommendations";
 import RaceInfo from "./RaceInfo";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import "./motion.css";
 
 import { cost } from "../lib/races";
 import {
@@ -60,6 +61,7 @@ import {
   needsDetails,
 } from "../lib/shared";
 const tabs = ["Início", "Desafios", "Perfil", "Eventos", "Comunidade"] as const;
+const tabOrder = [0, 3, 1, 4, 2];
 const sportIcons = [Footprints, PersonStanding, Bike, Waves, Mountain, Sun];
 function Filter({
   value,
@@ -193,6 +195,7 @@ function Modal({
   }, []);
   return (
     <dialog
+      className="movvaDialog"
       ref={ref}
       aria-label={label}
       onCancel={(e) => (close ? close() : e.preventDefault())}
@@ -323,6 +326,20 @@ export default function Home() {
     };
   }, []);
   useScreen(tab);
+  const screen = useRef<HTMLDivElement>(null);
+  const previousTab = useRef(tab);
+  useLayoutEffect(() => {
+    const direction = Math.sign(tabOrder.indexOf(tab) - tabOrder.indexOf(previousTab.current));
+    previousTab.current = tab;
+    if (!direction || !screen.current?.animate ||
+        !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const entry = screen.current.animate(
+      [{ opacity: 0.55, transform: `translateX(${direction * 12}px)` },
+       { opacity: 1, transform: "translateX(0)" }],
+      { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+    return () => entry.cancel();
+  }, [tab]);
   useEffect(()=>{
     if(!data || data.profile || data.name) return;
     function visit(){if(!document.hidden) step("funnelVisit")}
@@ -399,7 +416,7 @@ export default function Home() {
             <img className="brand" src="/movva.svg?v=5" alt="MOVVA" />
           </button>
           <nav className="mainTabs" aria-label="Principal">
-            {[0, 3, 1, 4, 2].map((i) => {
+            {tabOrder.map((i) => {
               const t = tabs[i];
               return (
                 <button
@@ -450,7 +467,7 @@ export default function Home() {
             </button>
           </section>
         ) : (
-          <>
+          <div ref={screen} className="movvaScreen">
             {tab === 3 ? (
               <Events city={filter === "Todas as cidades" ? "" : filter}
                 locate={x => selectCity(x || "Todas as cidades")}
@@ -639,7 +656,7 @@ export default function Home() {
               />
               </>
             )}
-          </>
+          </div>
         )}
         {install.link}
         <LegalLinks />
