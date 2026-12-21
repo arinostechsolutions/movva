@@ -7,7 +7,7 @@ import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices}
 import {clockRJ,stage as raceStage} from "../lib/races";
 import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
-import { priority } from "../lib/event-priority";
+import { eventCity, priority } from "../lib/event-priority";
 import Discovery, { readPreferences, rememberPreferences, type Preferences } from "./Discovery";
 import Directory from "./equipes/Directory";
 import { ArrowRight, SlidersHorizontal, Ticket, Flag, UsersRound } from "lucide-react";
@@ -296,7 +296,12 @@ export default function Home() {
     personalize(stored);
     try {
       const saved = stored?.city || localStorage.getItem("city") || "";
-      locate(isCity(saved) ? saved : cities[0]);
+      const selected = localStorage.getItem("eventCity") || saved;
+      if (isCity(saved)) locate(saved);
+      if (isCity(selected)) {
+        locate(selected);
+        filterBy(selected);
+      }
     } catch {
       locate(cities[0]);
     }
@@ -338,16 +343,25 @@ export default function Home() {
   const interests = prefs?.activities ?? data?.profile?.activities ?? [];
   function savePreferences(value: Preferences) {
     personalize(value);
-    locate(value.city);
-    filterBy("Todas as cidades");
+    selectCity(value.city);
     choose("Modalidades");
     if (!rememberPreferences(value)) notify("Preferências válidas só nesta visita.");
   }
+  function selectCity(value: string) {
+    filterBy(value);
+    expand(false);
+    if (isCity(value)) locate(value);
+    try {
+      localStorage.setItem("eventCity", value);
+    } catch { /* Session only */ }
+  }
+  const cityOptions = [...new Set(["Todas as cidades", ...cities, filter,
+    ...(data?.events.map(e => eventCity(e.city)) ?? [])])];
   const highlight = data?.slots[0];
   const sponsor = data?.partners.find(p => p.id === highlight?.sponsor);
   const events = data?.events.filter(
     (e) =>
-      (filter === "Todas as cidades" || e.city === filter) &&
+      (filter === "Todas as cidades" || eventCity(e.city) === filter) &&
       (sport === "Modalidades" ||
         (sport === "Minhas modalidades" &&
           interests.includes(e.sport)) ||
@@ -401,15 +415,18 @@ export default function Home() {
           </nav>
           <div className="row">
             <Filter
-              label={prefs ? "Cidade do Radar" : "Cidade do clima"}
+              label="Cidade do Radar e dos eventos"
               location
-              items={[...cities]}
-              value={city}
+              items={cityOptions}
+              value={filter}
               set={(x) => {
-                locate(x);
-                if (prefs) savePreferences({...prefs,city:x});
-                else try { localStorage.setItem("city", x); } catch { /* Session only */ }
-                go(0);
+                selectCity(x);
+                if (!isCity(x)) return;
+                if (prefs) {
+                  const next = {...prefs, city:x};
+                  personalize(next);
+                  if (!rememberPreferences(next)) notify("Preferências válidas só nesta visita.");
+                } else try { localStorage.setItem("city", x); } catch { /* Session only */ }
               }}
             />
             <button
@@ -435,7 +452,9 @@ export default function Home() {
         ) : (
           <>
             {tab === 3 ? (
-              <Events key={destination} firstRace={destination==="race"} plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
+              <Events city={filter === "Todas as cidades" ? "" : filter}
+                locate={x => selectCity(x || "Todas as cidades")}
+                key={destination} firstRace={destination==="race"} plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
             ) : tab === 4 ? (
               <section className="catalog">
                 <h1 className="intro">Comunidade</h1>
@@ -465,32 +484,11 @@ export default function Home() {
                     </button>
                   )}
                 </div>
-                {data.profile?.ambassadorPublished === false && (
-                  <a className="ambResume" href="/embaixadores?configurar=1">
-                    <img src="/embaixador.svg" alt="Embaixador MOVVA" width="134" />
-                    <strong>Seu perfil ainda está privado</strong>
-                    <span>Apareça na comunidade e libere seu link de convite.</span>
-                    <b>Finalizar meu perfil <ArrowRight size={17}/></b>
-                  </a>
-                )}
-                {!data.name && !data.profile && (
-                  <div className="radarExplain">
-                    <span>{data.radarCopy || "Salve suas provas e participe de desafios."}</span>
-                    <button data-metric="radarRegister" onClick={()=>show("register")}>Criar conta grátis <ArrowRight size={15}/></button>
-                  </div>
-                )}
                 {data.plan&&<div className="agendaTools">
                   <button onClick={()=>viewPanel("agenda")}><CalendarCheck size={17}/>Minha agenda</button>
                   <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos{alerts.length>0&&<b>{alerts.length}</b>}</button>
                 </div>}
                 <Weather city={city} />
-                <div className="quickLinks">
-                  <button data-metric="quickEvents" onClick={()=>go(3)}><CalendarDays/>Ver eventos</button>
-                  <button data-metric="quickChallenges" onClick={()=>go(1)}><Flag/>Desafios</button>
-                  <button data-metric="quickClub" onClick={()=>go(2)}><Ticket/>Benefícios</button>
-                </div>
-                {data.movvers!=null&&<Movva1000 total={data.movvers} plan={data.plan} founder={data.founderEnrollment} join={()=>show("register")}/>}
-                <NextUp data={data} open={()=>viewPanel("agenda")}/>
                 <section>
                   <div className="spread agenda">
                     <h2>Agenda da semana</h2>
@@ -498,15 +496,8 @@ export default function Home() {
                       <Filter
                         label="Cidade da agenda"
                         value={filter}
-                        items={[
-                          "Todas as cidades",
-                          ...new Set([
-                            ...cities,
-
-                            ...data.events.map((e) => e.city),
-                          ]),
-                        ]}
-                        set={filterBy}
+                        items={cityOptions}
+                        set={selectCity}
                       />
                       <Filter
                         label="Modalidade"
@@ -576,19 +567,40 @@ export default function Home() {
                     ) : (
                       <div className="panel">
                         Nenhum evento nos próximos 7 dias com esses filtros.
+                        {filter !== "Todas as cidades" && <button className="moreRadar" onClick={() => selectCity("Todas as cidades")}>Ver todas as cidades</button>}
                       </div>
                     )}
                   </div>
                   {events && events.length > 3 && <button className="moreRadar" aria-expanded={expanded} onClick={()=>expand(!expanded)}>
-                    {expanded ? "Mostrar menos" : "Ver agenda completa (" + events.length + ")"}
+                    {expanded ? "Mostrar menos" : "Ver mais desta semana (" + events.length + ")"}
                   </button>}
                   <button className="moreRadar" data-metric="quickEvents" onClick={()=>go(3)}>Ver todos os eventos <ArrowRight size={18}/></button>
                 </section>
+                <NextUp data={data} open={()=>viewPanel("agenda")}/>
+                <div className="quickLinks">
+                  <button data-metric="quickChallenges" onClick={()=>go(1)}><Flag/>Desafios</button>
+                  <button data-metric="quickClub" onClick={()=>go(2)}><Ticket/>Benefícios</button>
+                </div>
                 {highlight && sponsor && <button className="dailyPick" data-metric="quickChallenges" onClick={()=>go(1)}>
                   <span><span className="over">Desafio em destaque</span>
                   <strong>{highlight.title}</strong>Patrocinado por {sponsor.name}</span>
                   <ArrowRight/>
                 </button>}
+                {data.movvers!=null&&<Movva1000 total={data.movvers} plan={data.plan} founder={data.founderEnrollment} join={()=>show("register")}/>}
+                {data.profile?.ambassadorPublished === false && (
+                  <a className="ambResume" href="/embaixadores?configurar=1">
+                    <img src="/embaixador.svg" alt="Embaixador MOVVA" width="134" />
+                    <strong>Seu perfil ainda está privado</strong>
+                    <span>Apareça na comunidade e libere seu link de convite.</span>
+                    <b>Finalizar meu perfil <ArrowRight size={17}/></b>
+                  </a>
+                )}
+                {!data.name && !data.profile && (
+                  <div className="radarExplain">
+                    <span>{data.radarCopy || "Salve suas provas e participe de desafios."}</span>
+                    <button data-metric="radarRegister" onClick={()=>show("register")}>Criar conta grátis <ArrowRight size={15}/></button>
+                  </div>
+                )}
                 <button className="moreRadar" onClick={()=>go(4)}><UsersRound size={18}/> Equipes e embaixadores <ArrowRight size={18}/></button>
                 <a href="/patrocinar" className="radarPitch" data-metric="sponsorRadar">
                   <div><strong>Patrocine um desafio</strong><span>Divulgue seu negócio com cupons e sorteios para atletas da região.</span></div>

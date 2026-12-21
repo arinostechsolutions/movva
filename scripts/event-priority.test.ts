@@ -24,3 +24,8 @@ test("Navegação mantém os índices históricos das métricas", () => {
     ["Radar", "Desafios", "Perfil e benefícios", "Eventos", "Comunidade"],
   );
 });
+test("Radar e Eventos reconhecem os dois nomes de Búzios", () => {
+  const race = { city: "Búzios", sport: "Corrida" };
+  assert.equal(priority(race, "Armação dos Búzios", []), 2);
+  assert.equal(priority(race, "Cabo Frio", []), 0);
+});
