@@ -535,5 +535,19 @@ small.pickBadge svg{width:14px;height:14px}
   color: var(--lime);
 }
 #eventFilters {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+#eventFilters[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.filterBody {
+  min-height: 0;
+  overflow: hidden;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.filterBody .tools {
   margin-top: 10px;
 }

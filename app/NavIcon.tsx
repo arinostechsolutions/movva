@@ -1,14 +1,15 @@
 const marks = {
   Início: (
     <>
-      <path d="M24 13a10 10 0 1 1-9-9M19 14a5 5 0 1 1-5-5M14 14 23 5" />
+      <path d="M24 13a10 10 0 1 1-9-9M19 14a5 5 0 1 1-5-5" />
+      <path className="radarNeedle" d="M14 14 23 5" />
       <circle cx="14" cy="14" r="2" fill="currentColor" stroke="none" />
     </>
   ),
   Eventos: (
     <>
       <path d="M6 6h18l-2 17H4L6 6ZM10 3l-.6 5M20 3l-.6 5M6 11h17" />
-      <path d="m10 17 2 2 5-5" />
+      <path className="calendarTick" pathLength="1" d="m10 17 2 2 5-5" />
     </>
   ),
   Desafios: (
