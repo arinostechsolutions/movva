@@ -1,4 +1,6 @@
 "use client";
+import {Battles} from "./Battles";
+import "./battles.css";
 import {Bell,CalendarCheck} from "lucide-react";
 import { tabUrl } from "../lib/navigation";
 import {CommunityOffers} from "./CommunityOffers";
@@ -644,6 +646,7 @@ export default function Home() {
                 <button className="moreRadar" data-metric="discovery" onClick={()=>invite(true)}><SlidersHorizontal size={18}/> Personalizar Radar</button>
               </section>}
               {tab===2&&<CommunityOffers data={data} refresh={load} login={()=>show("join")}/>}
+              {tab===1 && data.profile?.email && <Battles key={data.profile.email} call={api}/>}
               <Challenges
                 club={tab === 2}
                 data={data}

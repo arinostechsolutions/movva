@@ -236,6 +236,21 @@ export default function Portal() {
                 )}
                 <b>{slot.title || "Nome a definir"}</b>
                 <p>{slot.proposal}</p>
+                {slot.banner && slot.status==="approved" && <details>
+                  <summary>Patrocinar batalha com este banner</summary>
+                  <form onSubmit={async e=>{
+                    e.preventDefault()
+                    const code=new FormData(e.currentTarget).get("code")
+                    wait(true)
+                    try{await api("merchantBattle",{id:slot.id,code});say("Banner vinculado à batalha.")}
+                    catch(err){say(err instanceof Error?err.message:"Confira o código.")}
+                    finally{wait(false)}
+                  }}>
+                    <p>O banner fica visível durante a campanha. Nenhum prêmio é criado automaticamente.</p>
+                    <input name="code" required placeholder="Código de patrocínio" aria-label="Código de patrocínio"/>
+                    <button disabled={busy}>Vincular banner</button>
+                  </form>
+                </details>}
                 {slot.benefit && <p>Cupom · {slot.benefit}</p>}
                 <div className="metrics">
                   {[

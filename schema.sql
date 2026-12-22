@@ -474,3 +474,41 @@ create table if not exists mobile_identities (
  provider text not null, subject text not null, athlete uuid not null references athletes(id) on delete cascade,
  primary key(provider,subject), unique(provider,athlete)
 );
+
+-- Batalhas. Convites privados e autorização de patrocínio são independentes.
+create table if not exists battles (
+ id uuid primary key default gen_random_uuid(),
+ creator uuid not null references athletes on delete cascade,
+ home uuid references teams on delete cascade, away uuid references teams on delete cascade,
+ title text not null, days int not null check(days in (3,7,14)),
+ invite text unique default replace(gen_random_uuid()::text,'-',''),
+ support text unique, slot uuid references challenge_slots on delete set null,
+ created timestamptz not null default now(), starts timestamptz, ends timestamptz,
+ cancelled boolean not null default false,
+ check((home is null and away is null) or (home is not null and away is not null and home<>away))
+);
+create index if not exists battles_away on battles(away);
+create index if not exists battles_home on battles(home);
+create table if not exists battle_members (
+ battle uuid references battles on delete cascade, athlete uuid references athletes on delete cascade,
+ side int not null check(side in (1,2)), runs jsonb not null default '[]',
+ primary key(battle,athlete)
+);
+create index if not exists battles_athlete on battle_members(athlete,battle);
+
+-- Acesso mensal do coach. Os recibos não contêm conversa nem dados de saúde.
+create table if not exists coach_months (
+ athlete uuid references athletes on delete cascade,
+ period date not null,
+ enabled boolean not null default true,
+ credits integer not null default 100 check(credits between 0 and 500),
+ used integer not null default 0 check(used>=0),
+ input_tokens bigint not null default 0,
+ output_tokens bigint not null default 0,
+ usd numeric(16,9) not null default 0,
+ brl numeric(16,9) not null default 0,
+ receipts jsonb not null default '{}',
+ updated_at timestamptz not null default now(),
+ primary key(athlete,period)
+);
+create index if not exists coach_months_spend on coach_months(period,brl desc,athlete);
