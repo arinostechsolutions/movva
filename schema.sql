@@ -7,6 +7,7 @@ alter table athletes
  alter column session_hash drop not null,
  add column if not exists email text,
  add column if not exists password_hash text,
+ add column if not exists mobile_onboarded_at timestamptz,
  add column if not exists full_name text,
  add column if not exists birth_date date,
  add column if not exists gender text,
@@ -463,4 +464,13 @@ create table if not exists office_activity (
   seat text primary key, run uuid not null default gen_random_uuid(),
   started timestamptz not null default now(), pulse timestamptz not null default now(),
   ended timestamptz, failed boolean not null default false
+);
+
+create table if not exists mobile_challenges (
+ nonce_hash text primary key, provider text not null,
+ expires timestamptz not null default now()+interval '10 minutes'
+);
+create table if not exists mobile_identities (
+ provider text not null, subject text not null, athlete uuid not null references athletes(id) on delete cascade,
+ primary key(provider,subject), unique(provider,athlete)
 );

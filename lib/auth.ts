@@ -14,7 +14,7 @@ export const emailSchema = z
   .toLowerCase()
   .max(254)
   .pipe(z.email());
-const person = z
+export const person = z
   .string()
   .trim()
   .min(2)
@@ -46,7 +46,7 @@ function parseDetails(raw: unknown) {
   );
   return { ...d, activities: JSON.stringify(d.activities) };
 }
-function publicName(full: string, nick?: string) {
+export function publicName(full: string, nick?: string) {
   const first = full.split(/\s+/)[0];
   return nick || (first.length > 1 ? first.slice(0, 28) : "Atleta");
 }
@@ -81,7 +81,7 @@ export async function encode(raw: unknown) {
   const salt = randomBytes(16).toString("hex");
   return ["s1", salt, (await derive(password, salt)).toString("hex")].join(":");
 }
-async function verify(raw: unknown, encoded?: string) {
+export async function verifyPassword(raw: unknown, encoded?: string) {
   const password = z.string().min(1).max(128).parse(raw);
   const [, salt, stored] = encoded?.split(":") || [];
   const actual = await derive(
@@ -98,7 +98,7 @@ export const founderEnrollmentOpen = () => process.env.FOUNDER_ENROLLMENT_OPEN !
 export async function signedIn(token?: string) {
   if (!token) return;
   const key = digest(token);
-  return one(sql`select a.id,a.founding_member_at,(select jsonb_build_object('badge',badge,'published',published,'photo',info->>'photo','cover',info->>'cover') from ambassadors where athlete=a.id and active) as ambassador,a.name,a.full_name,a.email,to_char(a.birth_date,'YYYY-MM-DD') birth_date,a.gender,a.activities,a.whatsapp
+  return one(sql`select a.id,a.mobile_onboarded_at,a.founding_member_at,(select jsonb_build_object('badge',badge,'published',published,'photo',info->>'photo','cover',info->>'cover') from ambassadors where athlete=a.id and active) as ambassador,a.name,a.full_name,a.email,to_char(a.birth_date,'YYYY-MM-DD') birth_date,a.gender,a.activities,a.whatsapp
  from athletes a where (a.email is null and a.session_hash=${key}) or a.id=(select athlete from athlete_sessions where token_hash=${key} and expires>now())`);
 }
 export async function endSession(token: string) {
@@ -124,7 +124,7 @@ export async function authenticate(
       const a = await one(
         sql`select id,password_hash from athletes where email=${email}`,
       );
-      await verify(raw.password, a?.password_hash);
+      await verifyPassword(raw.password, a?.password_hash);
       check(
         await one(
           sql`insert into athlete_sessions(token_hash,athlete) select ${key},id from athletes where id=${a.id} and password_hash=${a.password_hash} for update returning athlete`,
@@ -197,7 +197,7 @@ export async function changePassword(
   token: string,
 ) {
   const a = await one(sql`select password_hash from athletes where id=${id}`);
-  await verify(current, a.password_hash);
+  await verifyPassword(current, a.password_hash);
   const encoded = await encode(next);
   check(
     await one(sql`with account as (update athletes set password_hash=${encoded},reset_hash=null,reset_expires=null,reset_tries=0 where id=${id} and password_hash=${a.password_hash} returning id),

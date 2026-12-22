@@ -1,3 +1,4 @@
+import { challenge, socialLogin } from "../../../lib/mobile-auth";
 import {radarHealth,mergeDrafts} from "../../../lib/radar-health";
 import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
@@ -214,6 +215,21 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if (action === "mobileOnboarded") {
+    check(a?.email, "Entre novamente.");
+    await q(sql`update athletes set mobile_onboarded_at=now() where id=${a.id} and mobile_onboarded_at is null`);
+    return { ok: true };
+  }
+  if (action === "mobileChallenge" || action === "mobileSocial") {
+    check(!a,"Você já está conectado.");
+    await quota(action,600);
+    if (action === "mobileChallenge") return challenge(b.provider);
+    const token = secret();
+    const result = await socialLogin(b,token,quota);
+    if ("needs" in result) return result;
+    jar.set("athlete", token, { ...cookie, maxAge: lifetime });
+    return {};
+  }
   if (action.startsWith("offer")) return offerAction(action,b,admin,a?.email?a.id:undefined);
   if (action.startsWith("connect")) return connectAction(action,b,a?.email?a.id:undefined,admin,quota);
   if(action==="firstStep"){
@@ -339,6 +355,7 @@ async function handle(b: any) {
       profile:
         !panel && a
           ? {
+              onboarded: Boolean(a.mobile_onboarded_at),
               name: a.name,
               email: a.email,
               ambassadorBadge: a.ambassador?.badge,
