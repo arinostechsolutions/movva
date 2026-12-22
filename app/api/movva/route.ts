@@ -1,3 +1,4 @@
+import {askCoach,balance,coachAdmin} from "../../../lib/coach";
 import { challenge, socialLogin } from "../../../lib/mobile-auth";
 import {radarHealth,mergeDrafts} from "../../../lib/radar-health";
 import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
@@ -137,6 +138,11 @@ async function handle(b: any) {
     check(admin, "Entre no painel.");
     return growth();
   }
+  if(action==="coachReport"||action==="coachAccess"){
+    check(admin,"Entre no painel.");
+    await quota("coach-admin",300);
+    return coachAdmin(action,b);
+  }
   if (action === "metrics") {
     check(admin, "Entre no painel.")
     return readMetrics(z.union([z.literal(1),z.literal(7),z.literal(30)]).parse(b.days))
@@ -215,6 +221,11 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if(action==="coachAsk"||action==="coachBalance"){
+    check(a?.email,"Entre na sua conta.");
+    await quota(action+":"+a.id,action==="coachAsk"?30:180);
+    return action==="coachAsk"?askCoach(a.id,b.request):balance(a.id);
+  }
   if (action === "mobileOnboarded") {
     check(a?.email, "Entre novamente.");
     await q(sql`update athletes set mobile_onboarded_at=now() where id=${a.id} and mobile_onboarded_at is null`);

@@ -474,3 +474,20 @@ create table if not exists mobile_identities (
  provider text not null, subject text not null, athlete uuid not null references athletes(id) on delete cascade,
  primary key(provider,subject), unique(provider,athlete)
 );
+
+-- Acesso mensal do coach. Os recibos não contêm conversa nem dados de saúde.
+create table if not exists coach_months (
+ athlete uuid references athletes on delete cascade,
+ period date not null,
+ enabled boolean not null default true,
+ credits integer not null default 100 check(credits between 0 and 500),
+ used integer not null default 0 check(used>=0),
+ input_tokens bigint not null default 0,
+ output_tokens bigint not null default 0,
+ usd numeric(16,9) not null default 0,
+ brl numeric(16,9) not null default 0,
+ receipts jsonb not null default '{}',
+ updated_at timestamptz not null default now(),
+ primary key(athlete,period)
+);
+create index if not exists coach_months_spend on coach_months(period,brl desc,athlete);

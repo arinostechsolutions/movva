@@ -1,4 +1,5 @@
 "use client";
+import CoachCosts from "./CoachCosts";
 import { useEffect, useState } from "react";
 import {
   Building2, Handshake,
@@ -220,6 +221,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
           <RefreshCw size={16} /> Atualizar métricas
         </button>
       </div>
+      <CoachCosts key={rev} full={full}/>
       {fail ? (
         <p role="alert">
           Não foi possível abrir as métricas. Atualize ou entre novamente.
