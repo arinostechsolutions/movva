@@ -475,6 +475,27 @@ create table if not exists mobile_identities (
  primary key(provider,subject), unique(provider,athlete)
 );
 
+-- Batalhas. Convites privados e autorização de patrocínio são independentes.
+create table if not exists battles (
+ id uuid primary key default gen_random_uuid(),
+ creator uuid not null references athletes on delete cascade,
+ home uuid references teams on delete cascade, away uuid references teams on delete cascade,
+ title text not null, days int not null check(days in (3,7,14)),
+ invite text unique default replace(gen_random_uuid()::text,'-',''),
+ support text unique, slot uuid references challenge_slots on delete set null,
+ created timestamptz not null default now(), starts timestamptz, ends timestamptz,
+ cancelled boolean not null default false,
+ check((home is null and away is null) or (home is not null and away is not null and home<>away))
+);
+create index if not exists battles_away on battles(away);
+create index if not exists battles_home on battles(home);
+create table if not exists battle_members (
+ battle uuid references battles on delete cascade, athlete uuid references athletes on delete cascade,
+ side int not null check(side in (1,2)), runs jsonb not null default '[]',
+ primary key(battle,athlete)
+);
+create index if not exists battles_athlete on battle_members(athlete,battle);
+
 -- Acesso mensal do coach. Os recibos não contêm conversa nem dados de saúde.
 create table if not exists coach_months (
  athlete uuid references athletes on delete cascade,

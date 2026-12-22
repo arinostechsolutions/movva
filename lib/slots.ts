@@ -1,3 +1,4 @@
+import {sponsorBattle} from "./battles";
 import { rewards } from "./db";
 import { discount } from "./discount";
 import { sql } from "drizzle-orm";
@@ -101,6 +102,10 @@ export async function merchantAction(
     };
   }
   check(p, "Entre na área do parceiro.");
+  if(action==="merchantBattle"){
+    await quota("merchant-battles:"+p.id,30);
+    return sponsorBattle(p.coupon,b.id,b.code)
+  }
   if (action === "merchantRoster" || action === "merchantDraw")
     return drawAction(action, b.id, p.coupon);
   if (action === "merchantSign") {

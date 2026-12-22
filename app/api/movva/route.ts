@@ -1,4 +1,5 @@
 import {askCoach,balance,coachAdmin} from "../../../lib/coach";
+import {battle} from "../../../lib/battles";
 import { challenge, socialLogin } from "../../../lib/mobile-auth";
 import {radarHealth,mergeDrafts} from "../../../lib/radar-health";
 import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
@@ -225,6 +226,12 @@ async function handle(b: any) {
     check(a?.email,"Entre na sua conta.");
     await quota(action+":"+a.id,action==="coachAsk"?30:180);
     return action==="coachAsk"?askCoach(a.id,b.request):balance(a.id);
+  }
+  if(action.startsWith("battle")){
+    check(a?.email,"Entre na sua conta.");
+    await quota("battles:"+a.id,300);
+    if(action==="battleCreate") await quota("battle-create:"+a.id,10);
+    return battle(action,b,a.id);
   }
   if (action === "mobileOnboarded") {
     check(a?.email, "Entre novamente.");
