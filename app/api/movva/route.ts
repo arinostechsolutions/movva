@@ -5,6 +5,7 @@ import {radarHealth,mergeDrafts} from "../../../lib/radar-health";
 import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
+import {racePrep} from "../../../lib/race-prep";
 import {teams} from "../../../lib/teams";
 import {athlete} from "../../../lib/athlete";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
@@ -223,6 +224,11 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
+  if(action==="racePrep"){
+    check(a?.email,"Entre na sua conta.");
+    await quota("racePrep:"+a.id,8);
+    return racePrep(b.request);
+  }
   if(action==="coachAsk"||action==="coachBalance"){
     check(a?.email,"Entre na sua conta.");
     await quota(action+":"+a.id,action==="coachAsk"?30:180);
