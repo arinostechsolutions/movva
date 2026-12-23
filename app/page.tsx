@@ -739,7 +739,7 @@ export default function Home() {
                       { id: personal ? pendingSlot.slice(5) : pendingSlot },
                     );
                     track("joinedOk");
-                    message = entry.personal
+                    message = entry.enrolled ? 'Inscrição confirmada. Caminhe em cinco dias pelo app.' : entry.personal
                       ? "Você entrou no desafio. Registre seu primeiro dia quando quiser."
                       : entry.code
                         ? "Você já está participando. Cupom liberado!"

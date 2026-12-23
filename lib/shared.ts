@@ -93,6 +93,7 @@ export function placements(result: Result, g: Slot["giveaway"]) {
 }
 export type Participant = { name: string; ticket: number; eligible: boolean };
 export type Slot = {
+  walk_goal?: boolean; walk_days?: number|null; walk_open?: boolean;
   extras?: {founder?:string; ambassador?:string};
   closed?: boolean;
   revision?:string;

@@ -93,7 +93,7 @@ export async function merchantAction(
   if (action === "merchant") {
     if (!p) return { day, partner: null, slots: [] };
     const slots = await q(
-      sql`select t.id,t.coupon,t.challenge,t.title,t.proposal,t.benefit,t.banner,t.status,t.fee,t.trial,t.extras,t.outcome,(now() at time zone 'America/Sao_Paulo') >= (t.giveaway->>'deadline')::timestamp as closed,${drawConfig} as giveaway,t.xmin::text as revision,t.starts_on::text as begin,t.ends_on::text as finish,jsonb_object_agg(k.ticket::text,k.participant) filter(where k.ticket is not null and (t.outcome->'tickets' @> to_jsonb(k.ticket) or (t.outcome->>'ticket')::integer=k.ticket)) as winners,c.month::text as month,count(k.issued)::int issued,count(k.used)::int redeemed,coalesce(sum(k.clicks),0)::int clicks from challenge_slots t join challenges c on c.id=t.challenge left join coupon_claims k on k.challenge=t.challenge and k.coupon=t.coupon where t.coupon=${p.coupon} group by t.id,c.month,t.xmin order by c.month desc`,
+      sql`select t.id,t.walk_goal,t.coupon,t.challenge,t.title,t.proposal,t.benefit,t.banner,t.status,t.fee,t.trial,t.extras,t.outcome,(now() at time zone 'America/Sao_Paulo') >= (t.giveaway->>'deadline')::timestamp as closed,${drawConfig} as giveaway,t.xmin::text as revision,t.starts_on::text as begin,t.ends_on::text as finish,jsonb_object_agg(k.ticket::text,k.participant) filter(where k.ticket is not null and (t.outcome->'tickets' @> to_jsonb(k.ticket) or (t.outcome->>'ticket')::integer=k.ticket)) as winners,c.month::text as month,count(k.issued)::int issued,count(k.used)::int redeemed,coalesce(sum(k.clicks),0)::int clicks from challenge_slots t join challenges c on c.id=t.challenge left join coupon_claims k on k.challenge=t.challenge and k.coupon=t.coupon where t.coupon=${p.coupon} group by t.id,c.month,t.xmin order by c.month desc`,
     );
     return {
       day,
@@ -143,13 +143,21 @@ export async function participate(
     );
     return {};
   }
+  const enrollment = await one(sql`insert into walk_entries(athlete,slot)
+    select ${athlete},t.id from challenge_slots t join challenges ch on ch.id=t.challenge join coupons p on p.id=t.coupon
+    where t.id=${sid} and t.walk_goal and t.status='approved' and p.active and ${active}
+    and ${today()}::date+4<=coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
+    on conflict do nothing returning slot`);
+  if(enrollment) return { enrolled:true };
   const code = randomBytes(8).toString("hex").toUpperCase();
   for (let attempt = 0; attempt < 16; attempt++) {
     try {
       const row =
         await one(sql`insert into coupon_claims(athlete,challenge,coupon,code,issued,clicks,ticket,participant,extras)
  select ${athlete},t.challenge,t.coupon,case when t.benefit<>'' then ${code}::text end,now(),1::int,${randomInt(100000)},(select name from athletes where id=${athlete}),${rewards(athlete)}
- from challenge_slots t join coupons p on p.id=t.coupon where t.id=${sid} and t.status='approved' and ${active} and p.active and (t.benefit<>'' or (t.outcome is null and (now() at time zone 'America/Sao_Paulo'<(t.giveaway->>'deadline')::timestamp)))
+ from challenge_slots t join coupons p on p.id=t.coupon where t.id=${sid} and t.status='approved' and ${active} and p.active
+ and (not t.walk_goal or exists(select from walk_entries e where e.slot=t.id and e.athlete=${athlete} and cardinality(e.days)>=5))
+ and (t.benefit<>'' or (t.outcome is null and (now() at time zone 'America/Sao_Paulo'<(t.giveaway->>'deadline')::timestamp)))
  on conflict(athlete,challenge,coupon) do update set code=coalesce(coupon_claims.code,excluded.code),issued=coalesce(coupon_claims.issued,excluded.issued),clicks=coupon_claims.clicks+excluded.clicks returning code,used,ticket`);
       check(row, "Este desafio não está disponível.");
       return row;
@@ -221,13 +229,15 @@ export async function submitCampaign(
       ? ""
       : z.string().trim().min(3).max(160).parse(b.benefit);
   check(benefit || config, "Escolha cupom, sorteio ou os dois.");
+  const walk=b.walkGoal===true;
+  check(!walk || (benefit && !config),"A meta de caminhada exige cupom sem sorteio.");
   const campaign = await current(month);
   const banner = await image(b.image, p.id, true);
   const target = trial ? sql`(coupon) where trial` : sql`(coupon,challenge)`;
   const slot =
-    await one(sql`insert into challenge_slots(coupon,challenge,title,proposal,benefit,banner,fee,giveaway,trial,extras)
- values(${p.coupon},${campaign.id},${name},${z.string().trim().min(8).max(300).parse(b.proposal)},${benefit},${banner || ""},${trial ? 0 : p.fee},${config ? JSON.stringify(config) : null}::jsonb,${trial},${extras(b,benefit)}::jsonb)
- on conflict ${target} do update set extras=excluded.extras,title=excluded.title,challenge=excluded.challenge,giveaway=excluded.giveaway,fee=excluded.fee,proposal=excluded.proposal,benefit=excluded.benefit,banner=coalesce(nullif(excluded.banner,''),challenge_slots.banner),status='pending' where challenge_slots.trial=excluded.trial and challenge_slots.status in ('pending','rejected') returning id`);
+    await one(sql`insert into challenge_slots(coupon,challenge,title,proposal,benefit,banner,fee,giveaway,trial,extras,walk_goal)
+ values(${p.coupon},${campaign.id},${name},${z.string().trim().min(8).max(300).parse(b.proposal)},${benefit},${banner || ""},${trial ? 0 : p.fee},${config ? JSON.stringify(config) : null}::jsonb,${trial},${extras(b,benefit)}::jsonb,${walk})
+ on conflict ${target} do update set walk_goal=excluded.walk_goal,extras=excluded.extras,title=excluded.title,challenge=excluded.challenge,giveaway=excluded.giveaway,fee=excluded.fee,proposal=excluded.proposal,benefit=excluded.benefit,banner=coalesce(nullif(excluded.banner,''),challenge_slots.banner),status='pending' where challenge_slots.trial=excluded.trial and challenge_slots.status in ('pending','rejected') returning id`);
   check(slot, "Este mês já tem uma vaga contratada.");
   return {};
 }
@@ -243,7 +253,7 @@ export async function editCampaign(
   const target = sql`t.id=${sid} and t.coupon=${partner.coupon} and t.xmin::text=${revision}
     and t.status='approved' and c.id=t.challenge and p.id=t.coupon and p.active
     and coalesce(${day}::date between t.starts_on and t.ends_on,c.month=date_trunc('month',${day}::date)::date)`;
-  const slot = await one(sql`select t.benefit,t.giveaway,t.outcome,
+  const slot = await one(sql`select t.walk_goal,t.benefit,t.giveaway,t.outcome,
     coalesce(t.starts_on,c.month)::text as begin,t.ends_on::text as finish
     from challenge_slots t, challenges c, coupons p where ${target}`);
   const stale = "A campanha mudou ou não está ativa. Atualize o painel.";
@@ -265,6 +275,7 @@ export async function editCampaign(
   const old = slot.giveaway;
   const draw = giveaway(b, slot.begin, slot.finish);
   if (draw) {
+    check(!slot.walk_goal,'Esta campanha é exclusiva para caminhadas.');
     check(!slot.outcome, "O sorteio já foi realizado.");
     if (old) {
       const n = old.winnerCount ?? 1;

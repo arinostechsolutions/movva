@@ -30,7 +30,8 @@ const run = z
   .object({
     start: z.number().int().positive().max(4102444800000),
     end: z.number().int().positive().max(4102444800000),
-    meters: z.number().int().min(50).max(300000),
+    walk: z.literal(true).optional(),
+    meters: z.number().int().min(0).max(300000),
   })
   .strict()
   .refine(
@@ -48,13 +49,14 @@ export async function battle(
  left join team_members m on m.team=t.id and m.athlete=${me} and m.approved where t.owner_id=${me} or m.team is not null`;
   const leaders = sql`select id from (${mine}) groups_ where captain`;
   if (action === "battleCreate") {
-    const { title, days, home, away, sponsored } = z
+    const { title, days, home, away, sponsored, metric } = z
       .object({
         title: z.string().trim().min(3).max(64),
         days: z.union([z.literal(3), z.literal(7), z.literal(14)]),
         home: z.uuid().nullable(),
         away: z.uuid().nullable(),
         sponsored: z.boolean(),
+        metric: z.enum(['days','distance']).default('distance'),
       })
       .parse(b);
     check(
@@ -62,8 +64,8 @@ export async function battle(
       "Escolha duas equipes diferentes.",
     );
     const result = await one(sql`with created as (
-   insert into battles(creator,title,days,home,away,support)
-   select ${me}::uuid,${title},${days},${home}::uuid,${away}::uuid,${sponsored ? randomBytes(16).toString("hex") : null}::text
+   insert into battles(creator,title,days,home,away,metric,support)
+   select ${me}::uuid,${title},${days},${home}::uuid,${away}::uuid,${metric},${sponsored ? randomBytes(16).toString("hex") : null}::text
    where ${!home} or (${home} in (${leaders}) and exists(select 1 from teams t join ambassadors a on a.athlete=t.owner_id and a.active where t.id=${away}))
    returning id)
    insert into battle_members(battle,athlete,side) select id,${me},1 from created returning battle as id`);
@@ -108,16 +110,43 @@ export async function battle(
   if (action === "battleWindows") {
     return {
       windows: await q(
-        sql`select b.id,b.starts,b.ends from battles b join battle_members m on b.id=m.battle where m.athlete=${me} and not b.cancelled and b.starts<=now() and b.ends+interval '24 hours'>now()`,
+        sql`select b.id,b.starts,b.ends,b.metric from battles b join battle_members m on b.id=m.battle where m.athlete=${me} and not b.cancelled and b.starts<=now() and b.ends+interval '24 hours'>now()
+ union all select e.slot,e.joined,((coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)+1)::timestamp at time zone 'America/Sao_Paulo'),'walk'
+ from walk_entries e join challenge_slots t on t.id=e.slot join challenges ch on ch.id=t.challenge join coupons c on c.id=t.coupon
+ where e.athlete=${me} and t.walk_goal and c.active and t.status='approved' and cardinality(e.days)<5
+ and (now() at time zone 'America/Sao_Paulo')::date between coalesce(t.starts_on,ch.month) and coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)`,
       ),
     };
   }
   if (action === "battleSync") {
     const r = run.parse(b.run);
+    const id=z.uuid().parse(b.id);
+    const start=sql`to_timestamp(${r.start}::double precision/1000)`;
+    const end=sql`to_timestamp(${r.end}::double precision/1000)`;
+    const day=sql`(${start} at time zone 'America/Sao_Paulo')::date`;
+    if (b.metric === 'walk' || b.metric === 'days') {
+      if (r.end-r.start<300000) return { counted:false };
+      if (b.metric === 'walk') {
+        check(r.walk, "Registre uma caminhada.");
+        const entry=await one(sql`update walk_entries e set days=array_append(e.days,${day})
+          from challenge_slots t join challenges ch on ch.id=t.challenge join coupons c on c.id=t.coupon
+          where e.slot=${id} and t.id=e.slot and e.athlete=${me} and t.walk_goal and t.status='approved' and c.active
+          and ${start}>=e.joined and ${end}<=now() and ${day} between coalesce(t.starts_on,ch.month) and coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
+          and (now() at time zone 'America/Sao_Paulo')::date <= coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
+          and cardinality(e.days)<5 and not (${day}=any(e.days)) returning e.slot`);
+        return {counted:!!entry};
+      }
+      const member=await one(sql`update battle_members m set active_days=array_append(m.active_days,${day})
+        from battles b where m.battle=${id} and b.id=m.battle and m.athlete=${me} and b.metric='days' and not b.cancelled
+        and ${start}>=b.starts and ${end}<=least(b.ends,now()) and now()<b.ends+interval '24 hours'
+        and cardinality(m.active_days)<b.days and not (${day}=any(m.active_days)) returning m.side`);
+      return {counted:!!member};
+    }
+    check(!r.walk && r.meters>=50,"A batalha por distância exige corrida de ao menos 50 m.");
     // A condição sobre a própria linha é reavaliada após uma atualização concorrente.
     const result =
       await one(sql`update battle_members m set runs=m.runs || ${JSON.stringify([r])}::jsonb
-   from battles b where b.id=m.battle and b.id=${z.uuid().parse(b.id)} and m.athlete=${me} and not b.cancelled
+   from battles b where b.metric='distance' and b.id=m.battle and b.id=${z.uuid().parse(b.id)} and m.athlete=${me} and not b.cancelled
    and to_timestamp(${r.start}::double precision/1000)>=b.starts and to_timestamp(${r.end}::double precision/1000)<=least(b.ends,now())
    and b.ends+interval '24 hours'>now() and jsonb_array_length(m.runs)<300
    and not exists(select from jsonb_to_recordset(m.runs) x(start bigint,"end" bigint) where x.start<${r.end} and x."end">${r.start})
@@ -139,7 +168,7 @@ export async function battle(
  where not b.cancelled and (b.starts is not null or ${fresh}) and
  (case when ${!!key} then b.invite=${key} and b.home is null else m.side is not null or b.home in (select id from my) or b.away in (select id from my) end)
  order by (b.ends<now()) asc nulls first,b.created desc limit 50)
- select b.id,b.title,b.days,b.starts,b.ends,b.side,b.home,b.away,b.creator=${me} as owner,
+ select b.id,b.title,b.metric,b.days,b.starts,b.ends,b.side,b.home,b.away,b.creator=${me} as owner,
  case when b.creator=${me} then b.support end as support,
  case when b.creator=${me} and b.home is null then b.invite end as invite,
  b.support is not null as waiting, b.away in(select id from my where captain) as captain,
@@ -150,7 +179,7 @@ export async function battle(
  cross join lateral (select count(*) filter(where p.side=1)::int as n1,count(*) filter(where p.side=2)::int as n2,
  coalesce(round(avg(total) filter(where p.side=1)),0)::int as m1,coalesce(round(avg(total) filter(where p.side=2)),0)::int as m2,
  max(split_part(u.name,' ',1)) filter(where p.side=2 and b.home is null) as rival
- from battle_members p join athletes u on u.id=p.athlete cross join lateral (select coalesce(sum((x->>'meters')::int),0) as total from jsonb_array_elements(p.runs) x) r where p.battle=b.id) scores
+ from battle_members p join athletes u on u.id=p.athlete cross join lateral (select case when b.metric='days' then cardinality(p.active_days)*1000 else coalesce(sum((x->>'meters')::int),0) end as total from jsonb_array_elements(p.runs) x) r where p.battle=b.id) scores
  order by (b.ends<now()) asc nulls first,b.created desc`);
   return {
     items: items.map(({ rival, ...item }) => ({

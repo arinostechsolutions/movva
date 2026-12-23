@@ -234,13 +234,14 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                     Ao participar, você compartilha seu apelido e número de inscrição com o parceiro.
                   </small>
                 )}
+                {s.walk_goal && !entered && <p>Caminhe 5 min em 5 dias diferentes no app para liberar o cupom. Ao participar, você envia os horários das caminhadas. {s.walk_days??0}/5 dias.</p>}
                 {!entered ? (
-                  closed ? (
+                  closed || (s.walk_goal && s.walk_days==null && !s.walk_open) ? (
                     <b>Inscrições encerradas</b>
                   ) : (
                     <button
                       className="cta"
-                      disabled={!!busy}
+                      disabled={!!busy || (s.walk_days!=null && s.walk_days<5)}
                       data-metric="campaign" onClick={() => act(s, "participate")}
                     >
                       {busy === s.id ? (
@@ -249,7 +250,7 @@ export default function Challenges({ club, data, refresh, login, go }: Props) {
                           label="Confirmando participação"
                         />
                       ) : data.name ? (
-                        "Participar"
+                        s.walk_days==null?"Participar":s.walk_days<5?"Em andamento":"Liberar cupom"
                       ) : (
                         "Entrar e participar"
                       )}

@@ -32,6 +32,8 @@ export function DrawFields({
   return (
     <div className="drawFields">
       <b>Benefícios da campanha</b>
+      {live && slot.walk_goal && <p>Cupom após 5 dias de caminhada</p>}
+      {!live && coupon && !enabled && <label className="row"><input type="checkbox" name="walkGoal" defaultChecked={slot?.walk_goal}/>Liberar cupom após 5 dias de caminhada pelo app (5 min por dia, sem sorteio)</label>}
       {live ? (
         <>
           {slot.benefit && <p>Cupom atual · {slot.benefit}</p>}
@@ -102,7 +104,7 @@ export function DrawFields({
             <label className="row">
               <input
                 type="checkbox"
-                name="prizeEnabled"
+                name="prizeEnabled" disabled={live && slot.walk_goal}
                 checked={enabled}
                 onChange={(e) => set(e.target.checked)}
               />

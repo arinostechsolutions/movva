@@ -37,6 +37,7 @@ export default function Portal() {
           ...Object.fromEntries(fields),
           ...(action === "merchantSlot" || action === "merchantEdit"
             ? {
+                walkGoal: fields.has("walkGoal"),
                 couponEnabled: fields.has("couponEnabled"),
                 prizes: fields.getAll("prize"),
                 prize: fields.get("prize"),
