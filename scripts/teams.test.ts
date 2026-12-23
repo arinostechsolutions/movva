@@ -29,7 +29,7 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
     now: Date.parse("2026-12-17T12:00Z"),
   });
   const input = { name: "Orla", city: "Araruama", story: "Corremos na orla" };
-  await assert.rejects(teams("teamSave", input, member));
+  await assert.rejects(teams("teamSave", input));
   const { id } = await teams("teamSave", input, owner);
   const call = (act: string, u: string, data: object = {}) =>
     teams("team" + act, { id, ...data }, u);

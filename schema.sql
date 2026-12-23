@@ -235,7 +235,7 @@ create index if not exists ambassador_picks on ambassador_recommendations(athlet
 -- A segunda-feira identifica a semana de origem mesmo quando o corre muda de dia.
 create table if not exists teams (
  id uuid primary key default gen_random_uuid(),
- owner_id uuid not null references ambassadors(athlete) on delete cascade,
+ owner_id uuid not null references athletes(id) on delete cascade,
  name text not null, city text not null, story text not null,
  photo text, cover text, gallery jsonb not null default '[]',
  unique(owner_id,name)
@@ -519,3 +519,37 @@ create table if not exists coach_months (
  primary key(athlete,period)
 );
 create index if not exists coach_months_spend on coach_months(period,brl desc,athlete);
+
+-- A comunidade pertence à conta. Não promove o criador a embaixador.
+do $$
+begin
+ if exists(select from pg_constraint where conrelid='teams'::regclass and conname='teams_owner_id_fkey' and confrelid='ambassadors'::regclass) then
+  alter table teams drop constraint teams_owner_id_fkey,
+    add constraint teams_owner_id_fkey foreign key(owner_id) references athletes(id) on delete cascade;
+ end if;
+end $$;
+alter table teams add column if not exists ranking text not null default 'commitment';
+alter table teams add column if not exists ambassador_led boolean not null default true;
+alter table teams alter column ambassador_led set default false;
+create or replace view visible_teams as select t.* from teams t
+ where not t.ambassador_led or exists(select from ambassadors a where a.athlete=t.owner_id and a.active);
+create table if not exists rank_members (
+ team uuid references teams on delete cascade, athlete uuid references athletes on delete cascade,
+ occupied tstzmultirange not null default '{}',
+ since_at timestamptz not null default now(), goal smallint not null check(goal between 1 and 7),
+ primary key(team,athlete)
+);
+create index if not exists rank_owner on rank_members(athlete,team);
+create table if not exists rank_sessions (
+ team uuid not null, athlete uuid not null, started timestamptz not null, ended timestamptz not null,
+ meters integer not null, walk boolean not null, seconds int not null,
+ primary key(team,athlete,started),
+ foreign key(team,athlete) references rank_members on delete cascade
+);
+create or replace function exit_ranking() returns trigger language plpgsql as $$
+begin
+ delete from rank_members where team=old.team and athlete=old.athlete;
+ return old;
+end $$;
+drop trigger if exists leave_ranking on team_members;
+create trigger leave_ranking after delete on team_members for each row execute function exit_ranking();

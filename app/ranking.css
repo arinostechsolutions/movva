@@ -1,0 +1,178 @@
+.mvRank {
+  color: #171918;
+  background: #f4f5f3;
+  border-radius: 24px;
+  padding: 16px;
+  margin: 14px 0;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  container-type: inline-size;
+}
+.mvRank .rkHeading,
+.mvRank .rkFilters,
+.rkRow {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 6px 0;
+  background: none;
+  height: auto;
+}
+.mvRank select,
+.mvRank button,
+.mvRank summary {
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 42px;
+  width: auto;
+  color: #171918;
+  background: white;
+  border: none;
+  padding: 9px;
+  border-radius: 14px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.mvRank p,
+.mvRank small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #555951;
+  margin: 9px 0;
+}
+.mvRank summary {
+  background: none;
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+}
+.mvRank summary:after {
+  content: "+";
+  margin-left: auto;
+  font-size: 16px;
+}
+.mvRank details[open] > summary:after {
+  content: "−";
+}
+.mvRank .rkEnter,
+.rkSelf {
+  background: #e1ff00;
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 750;
+  font-size: 13px;
+  text-align: center;
+}
+.rkPodium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin: 20px 0 12px;
+}
+.rkPlace {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 0;
+  border-radius: 18px;
+}
+.rkPlace b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rkPlace span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #222621;
+  color: #fff;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+.rkPlace i {
+  position: absolute;
+  bottom: -7px;
+  background: #c8cecf;
+  color: #161815;
+  border: 2px solid #f4f5f3;
+  border-radius: 50%;
+  width: 21px;
+  line-height: 21px;
+  font: 700 13px/21px system-ui;
+}
+.rk2 {
+  order: -1;
+}
+.rk1 {
+  padding-bottom: 24px;
+  background: white;
+}
+.rk1 span {
+  width: 62px;
+  height: 62px;
+}
+.rk1 i {
+  background: #e1ff00;
+}
+.rk3 i {
+  background: #ecb98f;
+}
+.mvRank .rkPlace small,
+.mvRank .rkRow small {
+  display: block;
+  font-size: 11px;
+  margin: 0;
+}
+.rkRow div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mvRank .rkRow {
+  border-bottom: 1px solid #dedfdc;
+  font-size: 14px;
+  padding: 10px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rkPlace {
+    animation: rkUp 0.42s cubic-bezier(0.22, 0.84, 0.26, 1) backwards;
+  }
+  .rk2 {
+    animation-delay: 0.08s;
+  }
+  .rk1 {
+    animation-delay: 0.16s;
+  }
+  @keyframes rkUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+.rkPlace span img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
