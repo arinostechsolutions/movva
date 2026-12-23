@@ -6,6 +6,7 @@ import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {teams} from "../../../lib/teams";
+import {athlete} from "../../../lib/athlete";
 import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
 import {territory} from "../../../lib/territory";
 import { office } from "../../../lib/office";
@@ -269,6 +270,12 @@ async function handle(b: any) {
     if (user && !["teamList","teamDetail","teamPeople"].includes(action))
       await quota("team:"+user, 180);
     return teams(action,b,user);
+  }
+  if (["athleteMine","athleteSave","athletePhoto","athleteDays"].includes(action)) {
+    check(a?.email, "Entre na sua conta.");
+    if (action !== "athleteMine")
+      await quota(action+":"+a.id, action==="athletePhoto" ? 12 : 60);
+    return athlete(action,b,a.id);
   }
   if(action==="ambRecommendations"){
     if (b.recommend!==undefined && a) await quota("recommend:"+a.id,120);

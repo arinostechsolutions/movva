@@ -31,6 +31,16 @@ export default function Privacy() {
           pessoas. O WhatsApp é opcional.
         </li>
         <li>
+          <b>Perfil do atleta.</b> Foto, bio, cidade e redes sociais são
+          opcionais e começam privadas. Se você tornar o perfil público, quem
+          tiver o link vê esses dados e seu nome. O quadro de dias ativos é uma
+          opção à parte: ao ligá-lo, enviamos apenas as datas em que houve
+          atividade registrada no app ou lida do Apple Saúde, sem horário,
+          rota, distância ou ritmo. Ao desligar o quadro ou voltar ao modo
+          privado, apagamos essas datas do servidor. A foto fica no Cloudinary
+          e é apagada quando você a troca ou remove.
+        </li>
+        <li>
           <b>Opiniões.</b> Vinculamos nota, comentário, edição, data e situação
           de moderação à conta para limitar duplicidades e calcular médias. A
           equipe pode ler avaliações enviadas, inclusive antes de aprová-las.

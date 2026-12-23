@@ -1,0 +1,17 @@
+.athletePage { max-width: 480px; padding-block: 24px 48px; }
+.athletePage article { margin: 24px 0 16px; text-align: center; overflow-wrap: anywhere; }
+.athletePage h1 { margin: 12px 0 4px; font-size: 32px; }
+.athletePhoto { display: grid; place-items: center; width: 112px; height: 112px; margin: auto; overflow: hidden; border-radius: 50%; background: #eaeaec; color: #55585d; }
+.athletePhoto img { width: 100%; height: 100%; object-fit: cover; }
+.athleteCity { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.athleteLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.athleteLinks a { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: #eaeaec; color: #171717; font-weight: 700; text-decoration: none; }
+.athleteDays { margin: 16px 0 24px; padding: 18px; border-radius: 24px; background: #191c17; color: #fff; }
+.athleteDays h2 { margin: 0; color: #fff; font-size: 22px; }
+.athleteDays p { margin: 2px 0 14px; color: #c3c7bd; font-size: 14px; }
+.athleteGrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: 1fr; gap: 2px; }
+.athleteGrid i { aspect-ratio: 1; border-radius: 3px; background: #353a30; }
+.athleteGrid .on { background: #e3ff00; }
+.athleteGrid .future { background: none; }
+.athleteReport { display: grid; place-items: center; min-height: 44px; margin-top: 8px; color: #b9bdb3; font-size: 14px; }
+.athletePage > .cta { display: grid; place-items: center; width: 100%; min-height: 48px; }
