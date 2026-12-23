@@ -596,3 +596,16 @@ begin
 end $$;
 drop trigger if exists leave_ranking on team_members;
 create trigger leave_ranking after delete on team_members for each row execute function exit_ranking();
+
+-- Perfil do atleta. Começa privado. Dias ativos só com opção ligada: apenas a data.
+create table if not exists athlete_profiles (
+ athlete uuid primary key references athletes on delete cascade,
+ code uuid unique not null default gen_random_uuid(),
+ public boolean not null default false,
+ show_days boolean not null default false,
+ blocked boolean not null default false,
+ bio text not null default '', city text not null default '',
+ links jsonb not null default '{}', photo text,
+ days date[] not null default '{}',
+ updated_at timestamptz not null default now()
+);

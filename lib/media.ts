@@ -131,3 +131,34 @@ export function story(name: string, km: number, logo?: string) {
     ],
   });
 }
+export async function saveAthletePhoto(jpeg: string, name: string) {
+  check(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET,
+    "Envio de imagens ainda não configurado.",
+  );
+  const r = await client().uploader.upload("data:image/jpeg;base64," + jpeg, {
+    public_id: "movva/athletes/" + name,
+    type: "authenticated",
+    overwrite: false,
+    allowed_formats: ["jpg"],
+  });
+  return r.public_id;
+}
+export async function dropAthletePhoto(id: string) {
+  await client()
+    .uploader.destroy(id, { type: "authenticated", invalidate: true })
+    .catch(() => console.warn("Foto antiga não removida"));
+}
+export function athletePhotoUrl(id: string) {
+  return client().url(id, {
+    type: "authenticated",
+    sign_url: true,
+    width: 320,
+    height: 320,
+    crop: "fill",
+    quality: "auto",
+    fetch_format: "jpg",
+  });
+}
