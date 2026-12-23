@@ -34,7 +34,7 @@ export async function haiku({
   const client = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY,
     baseURL: "https://api.anthropic.com",
-    timeout: 15000,
+    timeout: 25000,
     maxRetries: 0,
   });
   const reply = await client.messages.create({
@@ -63,7 +63,7 @@ export async function haiku({
       },
     },
   });
-  const block = reply.content[0];
+  const block = reply.content.find(part=>part.type==="text");
   let answer: Answer | null = null;
   if (reply.stop_reason === "end_turn" && block?.type === "text") {
     try {
@@ -118,15 +118,32 @@ export async function askCoach(
  and not (receipts ? ${id}) and not exists(select from jsonb_each(receipts) r where r.value->>'status'='pending' and (r.value->>'at')::timestamptz>now()-interval '45 seconds')
  and (select count(*) from jsonb_object_keys(receipts)) < 600
  returning period::text as period, (receipts->${id}::text->>'gift')::boolean as gift`);
-  if (!ticket) return { status: "blocked", wallet: await balance(me) };
+  if (!ticket) {
+    const wallet=await balance(me);
+    const reason=wallet.paused?"paused":!wallet.enabled?"disabled":wallet.remaining<=0?"empty":"conflict";
+    return { status:"blocked", reason, wallet };
+  }
   let result: Result;
+  const started=Date.now();
   try {
-    result = await provider(input);
-  } catch {
+    try {
+      result = await provider(input);
+    } catch(error) {
+      const status=error instanceof Anthropic.APIError ? error.status : undefined;
+      if(!status || (status!==429 && status<500) || Date.now()-started>4000) throw error;
+      await new Promise(resolve=>setTimeout(resolve,750));
+      result=await provider(input);
+    }
+  } catch(error) {
+    const status=error instanceof Anthropic.APIError ? error.status : undefined;
+    const reason=error instanceof Anthropic.APIConnectionTimeoutError?"timeout":
+      status===429||status===529?"busy":status===401||status===403?"configuration":"provider";
+    console.warn("coach_provider",{reason,status,ms:Date.now()-started});
     await one(sql`update coach_months set used=used-1,gift_used=gift_used-${refund},updated_at=now(), receipts=jsonb_set(receipts,array[${id}::text,'status'],'"unknown"'::jsonb)
   where athlete=${me} and period=${ticket.period} and receipts->${id}::text->>'status'='pending' returning used`);
-    return { status: "unavailable", wallet: await balance(me) };
+    return { status: "unavailable", reason, wallet: await balance(me) };
   }
+  if(!result.answer)console.warn("coach_invalid_output",{ms:Date.now()-started});
   // Haiku 5.5 padrão, sem cache explícito, lotes ou ferramentas.
   const usd = (result.input + 5 * result.output) / 10000000;
   const receipt = {

@@ -46,9 +46,11 @@ test("Coach mensal isolado", async () => {
   const report = await access(4);
   assert.equal(report.stats.cost, 0.00033);
   assert.equal((await askCoach(id, r, provider)).status, "blocked");
-  await askCoach(id, request(), async () => {
+  const failed=await askCoach(id, request(), async () => {
     throw Error("timeout");
   });
+  assert.equal(failed.status,"unavailable");
+  assert.equal("reason" in failed && failed.reason,"provider");
   assert.equal((await balance(id)).remaining, 3);
   await askCoach(id, request(), async () => ({
     input: 100,
