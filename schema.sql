@@ -295,6 +295,35 @@ alter table athletes add column if not exists friend_code uuid,
  add column if not exists invited_by uuid references athletes(id) on delete set null;
 create unique index if not exists friend_link on athletes(friend_code) where friend_code is not null;
 create index if not exists friend_conversions on athletes(invited_by) where invited_by is not null;
+
+-- One milestone per inviter. Concurrent registrations serialize on this row.
+create table if not exists friend_progress (
+ athlete uuid primary key references athletes on delete cascade,
+ registrations integer not null check(registrations>0),
+ earned_at timestamptz,
+ spent integer not null default 0 check(spent between 0 and 100),
+ check((registrations>=30)=(earned_at is not null))
+);
+create or replace function register_friend() returns trigger language plpgsql as $$
+begin
+ insert into friend_progress as f(athlete,registrations) values(new.invited_by,1)
+ on conflict(athlete) do update set registrations=f.registrations+1,
+ earned_at=case when f.registrations=29 then now() else f.earned_at end;
+ return new;
+end
+$$;
+create or replace trigger count_friend after insert on athletes
+ for each row when (new.invited_by is not null and new.invited_by<>new.id and new.email is not null)
+ execute function register_friend();
+insert into friend_progress(athlete,registrations,earned_at)
+ select invited_by,count(*)::int,case when count(*)>=30 then now() end
+ from athletes where invited_by is not null and invited_by<>id and email is not null
+ group by invited_by on conflict(athlete) do nothing;
+create or replace view friend_rewards as
+ select athlete,registrations,earned_at,expires_at,
+ case when expires_at>now() then 100-spent else 0 end as remaining
+ from friend_progress cross join lateral (select
+ ((earned_at at time zone 'America/Sao_Paulo')+interval '1 month') at time zone 'America/Sao_Paulo' as expires_at) expiry;
 create index if not exists attendance_by_member on team_checkins(athlete);
 create index if not exists recent_recommendations on ambassador_recommendations(created_at desc);
 
@@ -519,6 +548,20 @@ create table if not exists coach_months (
  primary key(athlete,period)
 );
 create index if not exists coach_months_spend on coach_months(period,brl desc,athlete);
+alter table coach_months add column if not exists gift_used int not null default 0 check(gift_used between 0 and used);
+-- Serialize bonus debits across month boundaries. Refund even after expiry.
+create or replace function debit_friend_reward() returns trigger language plpgsql as $$
+declare delta int := new.gift_used-old.gift_used;
+begin
+ update friend_progress set spent=spent+delta
+ where athlete=new.athlete and spent+delta between 0 and 100 and
+ (delta<0 or ((earned_at at time zone 'America/Sao_Paulo')+interval '1 month') at time zone 'America/Sao_Paulo'>now());
+ if not found then return null; end if;
+ return new;
+end
+$$;
+create or replace trigger coach_gift before update of gift_used on coach_months
+ for each row when (new.gift_used<>old.gift_used) execute function debit_friend_reward();
 
 -- A comunidade pertence à conta. Não promove o criador a embaixador.
 do $$

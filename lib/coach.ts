@@ -79,10 +79,14 @@ export async function haiku({
   };
 }
 export async function balance(me: string) {
-  const row = await one(
-    sql`select enabled,credits,greatest(credits-used,0) as remaining,brl>=2 as paused,period::text as period from coach_months where athlete=${me} and period=${month}`,
-  );
-  return row ?? { enabled: false, credits: 0, remaining: 0, paused: false };
+  return one(sql`select coalesce(m.enabled,true) and (coalesce(m.credits,0)>0 or coalesce(r.expires_at>now(),false)) as enabled,
+    coalesce(m.credits,0)+case when r.expires_at>now() then 100 else 0 end as credits,
+    greatest(m.credits-m.used+m.gift_used,0)+coalesce(r.remaining,0) as remaining,
+    coalesce(m.brl>=2,false) as paused,m.period::text as period,
+    coalesce(r.registrations,0) as friends,r.expires_at as "giftUntil",coalesce(r.remaining,0) as "giftLeft"
+    from (select ${me}::uuid as athlete) viewer
+    left join coach_months m on m.athlete=viewer.athlete and m.period=${month}
+    left join friend_rewards r on r.athlete=viewer.athlete`);
 }
 export async function askCoach(
   me: string,
@@ -98,26 +102,35 @@ export async function askCoach(
     .parse(process.env.COACH_BRL_PER_USD ?? 5.5);
   if (provider === haiku)
     check(process.env.ANTHROPIC_API_KEY, "Coach indisponível.");
-  // UPDATE serializa disputas pelo último crédito e bloqueia reenvios.
+  // Nunca sobrescrever bloqueio ou créditos definidos pelo administrador.
+  await q(sql`insert into coach_months(athlete,period,credits)
+    select athlete,${month},0 from friend_rewards where athlete=${me} and remaining>0
+    on conflict(athlete,period) do nothing`);
+  // Consumir primeiro a cota mensal e registrar a origem para estornos.
+  const gift = sql`(used-gift_used>=credits)`;
+  const refund = sql`coalesce((receipts->${id}::text->>'gift')::boolean,false)::int`;
   const ticket =
     await one(sql`update coach_months set used=used+1,updated_at=now(),
- receipts=receipts||jsonb_build_object(${id}::text,jsonb_build_object('status','pending','at',now()))
- where athlete=${me} and period=${month} and enabled and used<credits and brl<2
+ gift_used=gift_used+${gift}::int,
+ receipts=receipts||jsonb_build_object(${id}::text,jsonb_build_object('status','pending','at',now(),'gift',${gift}))
+ where athlete=${me} and period=${month} and enabled and brl<2
+ and (used-gift_used<credits or exists(select 1 from friend_rewards where athlete=${me} and remaining>0))
  and not (receipts ? ${id}) and not exists(select from jsonb_each(receipts) r where r.value->>'status'='pending' and (r.value->>'at')::timestamptz>now()-interval '45 seconds')
  and (select count(*) from jsonb_object_keys(receipts)) < 600
- returning period::text as period`);
+ returning period::text as period, (receipts->${id}::text->>'gift')::boolean as gift`);
   if (!ticket) return { status: "blocked", wallet: await balance(me) };
   let result: Result;
   try {
     result = await provider(input);
   } catch {
-    await one(sql`update coach_months set used=used-1,updated_at=now(), receipts=jsonb_set(receipts,array[${id}::text,'status'],'"unknown"'::jsonb)
+    await one(sql`update coach_months set used=used-1,gift_used=gift_used-${refund},updated_at=now(), receipts=jsonb_set(receipts,array[${id}::text,'status'],'"unknown"'::jsonb)
   where athlete=${me} and period=${ticket.period} and receipts->${id}::text->>'status'='pending' returning used`);
     return { status: "unavailable", wallet: await balance(me) };
   }
   // Haiku 5.5 padrão, sem cache explícito, lotes ou ferramentas.
   const usd = (result.input + 5 * result.output) / 10000000;
   const receipt = {
+    gift: ticket.gift,
     status: result.answer ? "ok" : "invalid",
     model,
     input: result.input,
@@ -127,6 +140,7 @@ export async function askCoach(
   };
   const settled =
     await one(sql`update coach_months set used=used-${result.answer ? 0 : 1}::int,
+ gift_used=gift_used-${result.answer ? 0 : refund}::int,
  input_tokens=input_tokens+${result.input},output_tokens=output_tokens+${result.output},
  usd=usd+${usd}::numeric,brl=brl+${usd}::numeric*${fx}::numeric,updated_at=now(),
  receipts=receipts||jsonb_build_object(${id}::text,${JSON.stringify(receipt)}::jsonb)
@@ -169,10 +183,10 @@ export async function coachAdmin(action: string, b: Record<string, unknown>) {
  count(*) filter(where brl>2)::int as alerts,coalesce(sum(brl),0)::float8 as cost,
  coalesce(sum(used),0)::int as used from coach_months where period=${selected}`);
   const items =
-    await q(sql`select a.email,m.credits,m.used,m.enabled,m.brl::float8 as cost,m.usd::float8 as usd,
+    await q(sql`select a.email,m.credits+m.gift_used+case when m.period=${month} then coalesce(g.remaining,0) else 0 end as credits,m.used,m.enabled,m.brl::float8 as cost,m.usd::float8 as usd,
  m.input_tokens as input,m.output_tokens as output,m.brl>2 as alert,
  (select count(*)::int from jsonb_each(m.receipts) r where r.value->>'status' in ('pending','unknown')) as uncertain
- from coach_months m join athletes a on a.id=m.athlete where period=${selected}
+ from coach_months m join athletes a on a.id=m.athlete left join friend_rewards g on g.athlete=m.athlete where period=${selected}
  order by m.brl desc,m.athlete limit 25 offset ${offset}`);
   return { stats, items };
 }
