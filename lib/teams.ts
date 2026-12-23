@@ -1,3 +1,4 @@
+import {community} from "./community-hub";
 import {ranking} from "./ranking";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -27,10 +28,10 @@ export async function teams(
   const page = z.number().int().min(0).max(10000).default(0).parse(b.page);
   if(action==="teamRankWindows"){
     check(me,"Entre na sua conta.")
-    return {windows:await q(sql`select r.team as id,r.since_at as starts,'ranking' as metric from rank_members r join visible_teams t on t.id=r.team
+    return {windows:await q(sql`select r.team as id,t.name,r.since_at as starts,'ranking' as metric from rank_members r join visible_teams t on t.id=r.team
       where r.athlete=${me} and (t.owner_id=${me} or exists(select from team_members m where m.team=t.id and m.athlete=${me} and approved))`)}
   }
-  const directory=sql`t.access_mode as access,a.name as leader,
+  const directory=sql`coalesce((select tags from community_tags where team=t.id),array[]::text[]) tags,t.access_mode as access,a.name as leader,
     (1+(select count(*)::int from team_members m where m.team=t.id and m.approved and m.athlete<>t.owner_id)) as members,
     exists(select from team_invitations i where i.team=t.id and i.athlete=${me} and i.expires>now()) as invited`;
   if (action === "teamImage") {
@@ -42,7 +43,7 @@ export async function teams(
     const rows =
       await q(sql`select ${directory},t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved
  ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me}
- where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind))>0
+ where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind||' '||coalesce((select array_to_string(tags,' ') from community_tags where team=t.id),'')))>0
  order by invited desc,mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
     return {
       create: !!me,
@@ -130,6 +131,9 @@ export async function teams(
  from team_runs r left join team_dates d on d.run=r.id and d.week=${week}
  where r.team=${id} and r.first_week<=${week} and (r.last_week is null or r.last_week>=${week}))
  select days.id,campaign,purpose,${mine ? sql`outcome,` : sql.empty()}weekday,time,usual,place,cancelled,changed,ending,to_char(start_at,'YYYY-MM-DD"T"HH24:MI') as starts,
+ start_at>${now}::timestamp as upcoming,
+ (select count(*)::int from community_answers a where a.run=days.id and a.week=${week}) as confirmed,
+ exists(select from community_answers a where a.run=days.id and a.week=${week} and a.athlete=${me}) as going,
  exists(select 1 from team_checkins k where k.run=days.id and k.week=${week} and k.athlete=${me}) as attended
  ${mine ? sql`,(select count(*)::int from team_checkins k where k.run=days.id and k.week=${week}) as total` : sql.empty()}
  from days order by start_at,id`);
@@ -153,6 +157,10 @@ export async function teams(
     };
   }
   check(me, "Entre na sua conta.");
+  if(action.startsWith("teamHub")){
+    check(owner||t.approved,"Apenas membros aprovados.");
+    return community(action,b,id,me,mine,current,now);
+  }
   if(action.startsWith("teamRank")){
     check(owner||t.approved,"Apenas membros aprovados.");
     return ranking(action,b,id,me,owner)
@@ -174,14 +182,18 @@ export async function teams(
       "Você já administra esta comunidade.",
     );
     if (action === "teamJoin") {
+      const code=b.code ? uuid.parse(b.code) : null;
       const joined=await one(sql`with locked as (
         select id,access_mode from teams where id=${id} for update
+      ), redeemed as (
+        delete from community_links where team in (select id from locked where access_mode='private')
+        and code=${code} and expires>now() and not exists(select from team_members where team=${id} and athlete=${me} and approved) returning team
       ), invitation as (
         delete from team_invitations where team in (select id from locked) and athlete=${me} and expires>now() returning team
       )
       insert into team_members(team,athlete,approved,shared_with_managers)
         select id,${me},access_mode<>'approval',${b.shareManagement===true} from locked
-        where access_mode<>'private' or exists(select from invitation)
+        where access_mode<>'private' or exists(select from invitation) or exists(select from redeemed)
         on conflict(team,athlete) do update set approved=team_members.approved or excluded.approved
         returning approved`);
       check(joined,"Entrada somente por convite.");
@@ -242,7 +254,7 @@ export async function teams(
     await q(sql`insert into team_runs(team,weekday,at_time,place,first_week,last_week,campaign,purpose)
       values(${id},${weekday},${hour},${place.parse(b.place)},${first},${first},
         ${place.parse(b.campaign)},${z.string().trim().min(3).max(400).parse(b.purpose)})`);
-    return { first };
+    return { ok:true,first };
   }
   if (action === "teamOutcome") {
     const run = uuid.parse(b.run);
@@ -287,10 +299,11 @@ export async function teams(
     const day = z.number().int().min(0).max(6).parse(b.weekday),
       hour = time.parse(b.time),
       local = place.parse(b.place);
+    const purpose=b.purpose===undefined?null:z.string().trim().max(120).parse(b.purpose);
     const first =
       dateAdd(current, day) + "T" + hour < now ? dateAdd(current, 7) : current;
     await q(
-      sql`insert into team_runs(team,weekday,at_time,place,first_week) values(${id},${day},${hour},${local},${first})`,
+      sql`insert into team_runs(team,weekday,at_time,place,first_week,purpose) values(${id},${day},${hour},${local},${first},${purpose})`,
     );
     return { first };
   }

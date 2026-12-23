@@ -183,6 +183,7 @@ function Editor({
   );
 }
 export default function TeamsPage() {
+  const [inviteCode, setInviteCode] = useState("");
   const [id, pick] = useState<string>(),
     [edit, editing] = useState(false),
     [team, set] = useState<Detail>(),
@@ -195,7 +196,17 @@ export default function TeamsPage() {
     [people, fill] = useState<{ items: Person[]; more: boolean }>();
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    pick(params.get("id") || "");
+    const teamId=params.get("id") || "";
+    pick(teamId);
+    const code=new URLSearchParams(location.hash.slice(1)).get("convite");
+    if(teamId){
+      const key="teamLink:"+teamId;
+      if(code && /^[a-f0-9-]{36}$/i.test(code)){
+        sessionStorage.setItem(key,code);
+        history.replaceState(null,"",location.pathname+location.search);
+      }
+      setInviteCode(sessionStorage.getItem(key)||"");
+    }
     editing(!params.has("id") && params.has("nova"));
     const timer = setInterval(() => tick(clockRJ()), 30000);
     return () => clearInterval(timer);
@@ -510,7 +521,7 @@ export default function TeamsPage() {
                   <a className="teamAdd" href={"/?equipe=" + id}>
                     Entrar na conta
                   </a>
-                ) : team.access==="private"&&!team.approved&&!team.invited ? (
+                ) : team.access==="private"&&!team.approved&&!team.invited&&!inviteCode ? (
                   <p>Somente por convite.</p>
                 ) : !team.approved && (team.approved===null||team.access!=="approval") ? (
                   <>
@@ -518,8 +529,8 @@ export default function TeamsPage() {
                       Seu nome e seus check-ins serão visíveis aos
                       administradores da comunidade.
                     </p>
-                    <button className="teamAdd" onClick={() => act("Join", {shareManagement:true})}>
-                      {team.invited?"Aceitar convite":team.access==="public"?"Entrar":"Pedir para entrar"}
+                    <button className="teamAdd" onClick={() => act("Join", {shareManagement:true,code:team.id===id?inviteCode:""})}>
+                      {team.invited||inviteCode?"Aceitar convite":team.access==="public"?"Entrar":"Pedir para entrar"}
                     </button>
                   </>
                 ) : (

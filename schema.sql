@@ -655,3 +655,57 @@ create table if not exists athlete_profiles (
  days date[] not null default '{}',
  updated_at timestamptz not null default now()
 );
+
+-- Member-only community activity. Public team profiles never contain invitation codes.
+create table if not exists community_links (
+ team uuid primary key references teams on delete cascade,
+ code uuid not null default gen_random_uuid(), expires timestamptz not null
+);
+create table if not exists community_plans (
+ team uuid primary key references teams on delete cascade,
+ metric text not null check(metric in ('km','days','people','weeks')),
+ target int not null check(target between 1 and 100000),
+ starts date not null, ends date not null, check(ends>starts)
+);
+create table if not exists community_answers (
+ run uuid references team_runs on delete cascade, week date not null,
+ athlete uuid references athletes on delete cascade, primary key(run,week,athlete)
+);
+create index if not exists community_answers_member on community_answers(athlete);
+create table if not exists community_posts (
+ id uuid primary key default gen_random_uuid(), team uuid not null references teams on delete cascade,
+ athlete uuid not null references athletes on delete cascade, created timestamptz default now() not null,
+ message text not null, started timestamptz,
+ unique(team,athlete,started),
+ foreign key(team,athlete,started) references rank_sessions on delete cascade
+);
+create index if not exists community_timeline on community_posts(team,created desc);
+create table if not exists community_cheers (
+ post uuid references community_posts on delete cascade, athlete uuid references athletes on delete cascade,
+ created timestamptz not null default now(), primary key(post,athlete)
+);
+create table if not exists community_settings (
+ team uuid references teams on delete cascade, athlete uuid references athletes on delete cascade,
+ meetings boolean not null, reactions boolean not null, ranking boolean not null,
+ primary key(team,athlete)
+);
+create table if not exists community_tags (
+ team uuid primary key references teams on delete cascade, tags text[] not null
+);
+create or replace function clear_community_member() returns trigger language plpgsql as $$
+begin
+ delete from community_settings where team=old.team and athlete=old.athlete;
+ delete from community_answers a using team_runs r where a.run=r.id and r.team=old.team and a.athlete=old.athlete;
+ delete from community_cheers c using community_posts p where c.post=p.id and p.team=old.team and c.athlete=old.athlete;
+ delete from community_posts where team=old.team and athlete=old.athlete;
+ delete from community_links where team=old.team and old.manager;
+ return old;
+end $$;
+create or replace trigger clear_community_member after delete on team_members for each row execute function clear_community_member();
+create or replace function clear_community_link() returns trigger language plpgsql as $$
+begin
+ delete from community_links where team=new.id;
+ return new;
+end $$;
+create or replace trigger clear_community_link after update of access_mode on teams
+ for each row when (old.access_mode is distinct from new.access_mode) execute function clear_community_link();
