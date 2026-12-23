@@ -33,6 +33,8 @@ export type Plan = {
   days: number;
   connector?: boolean;
   friends: number;
+  giftUntil?: string | null;
+  giftLeft?: number | null;
   code: string | null;
 };
 export type Update = Pick<
