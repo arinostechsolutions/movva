@@ -91,6 +91,14 @@ function Editor({
         Use apenas fotos autorizadas.
       </p>
       <label>
+        Entrada
+        <select name="access" disabled={!!team&&!team.owner} defaultValue={team?.access??"public"}>
+          {team?.access==="approval"&&<option value="approval">Por aprovação</option>}
+          <option value="public">Pública · entrada imediata</option>
+          <option value="private">Privada · só por convite</option>
+        </select>
+      </label>
+      <label>
         Tipo de comunidade
         <select name="kind" defaultValue={team?.kind}>
           {communityKinds.map((k) => (
@@ -262,6 +270,7 @@ export default function TeamsPage() {
         ...media,
         removed,
         gallery,
+        access: !f.get("access")||f.get("access")==="approval"?undefined:f.get("access"),
         kind: f.get("kind"),
         institution: f.get("institution"),
         name: f.get("name"),
@@ -474,6 +483,14 @@ export default function TeamsPage() {
                 {team.mine ? (
                   <>
                     <button onClick={() => editing(true)}>Editar perfil</button>
+                    {team.access==="private"&&<form onSubmit={e=>{
+                      e.preventDefault()
+                      const f=e.currentTarget
+                      act("Invite",{username:new FormData(f).get("username")},f)
+                    }}>
+                      <label>Convidar por 7 dias<input required name="username" placeholder="@usuario" maxLength={45}/></label>
+                      <button disabled={busy}>Convidar</button>
+                    </form>}
                     {!team.owner && (
                       <button
                         onClick={() => {
@@ -491,16 +508,18 @@ export default function TeamsPage() {
                   </>
                 ) : !team.logged ? (
                   <a className="teamAdd" href={"/?equipe=" + id}>
-                    Entrar para pedir participação
+                    Entrar na conta
                   </a>
-                ) : team.approved === null ? (
+                ) : team.access==="private"&&!team.approved&&!team.invited ? (
+                  <p>Somente por convite.</p>
+                ) : !team.approved && (team.approved===null||team.access!=="approval") ? (
                   <>
                     <p>
                       Seu nome e seus check-ins serão visíveis aos
                       administradores da comunidade.
                     </p>
                     <button className="teamAdd" onClick={() => act("Join", {shareManagement:true})}>
-                      Pedir para entrar
+                      {team.invited?"Aceitar convite":team.access==="public"?"Entrar":"Pedir para entrar"}
                     </button>
                   </>
                 ) : (

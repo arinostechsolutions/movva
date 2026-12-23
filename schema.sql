@@ -574,6 +574,52 @@ end $$;
 alter table teams add column if not exists ranking text not null default 'commitment';
 alter table teams add column if not exists ambassador_led boolean not null default true;
 alter table teams alter column ambassador_led set default false;
+alter table athletes add column if not exists username text;
+create unique index if not exists athletes_username on athletes(username);
+create or replace function movva_username() returns trigger language plpgsql as $$
+declare
+ base text;
+ digits int := 3;
+begin
+ if tg_op='UPDATE' and old.username is not null then
+  new.username := old.username;
+  return new;
+ end if;
+ base := trim(both '_' from left(regexp_replace(translate(lower(coalesce(nullif(trim(new.full_name),''),new.name)),
+  'áàâãäéèêëíìîïóòôõöúùûüçñ','aaaaaeeeeiiiiooooouuuucn'),'[^a-z0-9]+','_','g'),32));
+ if base='' then base := 'atleta'; end if;
+ perform pg_advisory_xact_lock(hashtext(base));
+ loop
+  new.username := base||'_'||lpad(floor(random()*power(10,digits))::bigint::text,digits,'0');
+  exit when not exists(select from athletes where username=new.username);
+  digits := least(10,digits+1);
+ end loop;
+ return new;
+end $$;
+create or replace trigger assign_username before insert or update of username on athletes
+ for each row execute function movva_username();
+update athletes set username=null where username is null;
+alter table athletes alter column username set not null;
+
+alter table teams add column if not exists access_mode text not null default 'approval'
+ check(access_mode in ('approval','public','private'));
+create table if not exists team_invitations(
+ team uuid references teams on delete cascade,
+ athlete uuid references athletes on delete cascade,
+ expires timestamptz not null,
+ primary key(team,athlete)
+);
+create or replace function reset_team_invites() returns trigger language plpgsql as $$
+begin
+ if old.access_mode<>new.access_mode then
+  delete from team_invitations where team=new.id;
+  if new.access_mode='private' then delete from team_members where team=new.id and not approved; end if;
+ end if;
+ return new;
+end $$;
+create or replace trigger team_access_change after update of access_mode on teams
+ for each row execute function reset_team_invites();
+
 create or replace view visible_teams as select t.* from teams t
  where not t.ambassador_led or exists(select from ambassadors a where a.athlete=t.owner_id and a.active);
 create table if not exists rank_members (

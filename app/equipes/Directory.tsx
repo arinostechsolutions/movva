@@ -10,6 +10,10 @@ export type Team = {
   name: string;
   city: string;
   mine: boolean;
+  members: number;
+  access: "approval" | "private" | "public";
+  leader: string;
+  invited: boolean;
   kind: string;
   institution: string;
   founding: boolean;
@@ -108,6 +112,8 @@ export default function Directory() {
                     <ArrowUpRight />
                   </div>
                   <small>{[t.kind,t.institution].filter(Boolean).join(" · ")}</small>
+                  <p>{t.invited?"Convite recebido":t.access==="private"?"Privada":t.access==="public"?"Pública":"Por aprovação"} · {t.members} {t.members===1?"membro":"membros"}</p>
+                  <p>Por {t.leader}</p>
                   {(t.mine || t.approved !== null) && <p>{t.city}</p>}
                 </section>
               </a>
