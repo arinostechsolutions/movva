@@ -36,6 +36,7 @@ test("Coach mensal isolado", async () => {
     askCoach(id, { ...request(), consent: false }, provider),
   );
   await assert.rejects(askCoach(id, { ...request(), cost: 0 }, provider));
+  await assert.rejects(askCoach(id,{...request(),conversation:true,health:{km:10}},provider));
   const r = request();
   const answers = await Promise.all(
     [r, r, request()].map((x) => askCoach(id, x, provider)),
