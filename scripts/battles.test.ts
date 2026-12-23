@@ -1,3 +1,4 @@
+import {participate} from "../lib/slots";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
@@ -132,6 +133,35 @@ test("Batalhas isoladas", async () => {
   assert.equal(preview.sponsor, "Teste");
   assert.equal(preview.support, null);
   await battle("battleAccept", { code: pending.invite }, b);
+  const walk={...run,walk:true,meters:0};
+  await assert.rejects(battle('battleSync',{id,run:walk},a));
+  for (const group of [false,true]){
+    const match=(await battle('battleCreate',{...cfg,...(group?{home,away}:{}),metric:'days'},a)).id;
+    await battle('battleAccept',group?{id:match}:{code:(await list(a,match)).invite},b);
+    if(group)await battle('battleJoin',{id:match,side:1},c);
+    await q(sql`update battles set starts=now()-interval '2 hours' where id=${match}`);
+    const send=(user:string,r:object)=>battle('battleSync',{metric:'days',id:match,run:r},user);
+    assert.equal((await send(a,{...walk,start:now-299999})).counted,false);
+    assert.equal((await send(a,walk)).counted,true);
+    assert.equal((await send(a,run)).counted,false);
+    assert.equal((await send(b,run)).counted,true);
+    assert.equal((await list(a,match)).m1,group?500:1000);
+  }
+  await q(sql`update challenge_slots set walk_goal=true,starts_on=current_date-8 where id=${slot.id}`);
+  const claim=()=>participate("participate",slot.id,a,ch.id);
+  assert.ok((await claim()).enrolled);
+  await assert.rejects(claim());
+  const upload=(i:number)=>battle("battleSync",{metric:"walk",id:slot.id,run:{...walk,start:walk.start-i*86400000,end:walk.end-i*86400000}},a);
+  assert.equal((await upload(0)).counted,false);
+  await q(sql`update walk_entries set joined=now()-interval '7 days' where slot=${slot.id}`);
+  assert.ok((await battle('battleWindows',{},a)).windows.some((w:any)=>w.metric==='walk'));
+  assert.equal((await Promise.all([upload(1),upload(1)])).filter(x=>x.counted).length,1);
+  for(const i of [2,3,4]) assert.ok((await upload(i)).counted);
+  await assert.rejects(claim());
+  assert.ok((await upload(5)).counted);
+  const reward=await claim();
+  assert.ok(reward.code);
+  assert.equal((await claim()).code,reward.code);
   const cancel = (await battle("battleCreate", cfg, a)).id;
   const invitation = await list(a, cancel);
   await assert.rejects(battle("battleCancel", { id: cancel }, c));

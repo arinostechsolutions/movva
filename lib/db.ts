@@ -76,7 +76,10 @@ export async function summary(
     await q(sql`select t.id,case when ${admin} then t.xmin::text end as revision,t.starts_on::text as begin,t.ends_on::text as finish,t.trial,
  case when ${admin} then (select count(*)::int from coupon_claims m where m.challenge=t.challenge and m.coupon=t.coupon and m.issued is not null) end issued,
  case when ${admin} then (select count(*)::int from coupon_claims m where m.challenge=t.challenge and m.coupon=t.coupon and m.used is not null) end redeemed,
- case when ${admin} then t.fee end fee,case when ${admin} then t.extras when k.used is not null then k.extras else ${rewards(athlete)} || coalesce(k.extras,'{}'::jsonb) end extras,p.sponsor,t.title,t.proposal,t.benefit,t.banner,t.status,c.month::text as month,k.code,k.used,${drawFields}
+ case when ${admin} then t.fee end fee,case when ${admin} then t.extras when k.used is not null then k.extras else ${rewards(athlete)} || coalesce(k.extras,'{}'::jsonb) end extras,p.sponsor,t.walk_goal,
+ (select cardinality(e.days) from walk_entries e where e.slot=t.id and e.athlete=${admin?null:athlete}) as walk_days,
+ ${day}::date+4<=coalesce(t.ends_on,(c.month+interval '1 month - 1 day')::date) as walk_open,
+ t.title,t.proposal,t.benefit,t.banner,t.status,c.month::text as month,k.code,k.used,${drawFields}
  from challenge_slots t join coupons p on p.id=t.coupon join challenges c on c.id=t.challenge
  left join coupon_claims k on k.coupon=p.id and k.challenge=c.id and k.athlete=${admin ? null : athlete}
  where ${admin} or (coalesce(${day}::date between t.starts_on and t.ends_on,c.id=${c.id}) and ((t.status='approved' and p.active) or k.issued is not null))

@@ -494,6 +494,13 @@ create table if not exists battle_members (
  side int not null check(side in (1,2)), runs jsonb not null default '[]',
  primary key(battle,athlete)
 );
+alter table battles add column if not exists metric text not null default 'distance' check(metric in ('distance','days'));
+alter table battle_members add column if not exists active_days date[] not null default '{}';
+alter table challenge_slots add column if not exists walk_goal boolean not null default false;
+create table if not exists walk_entries (
+ slot uuid references challenge_slots on delete cascade, athlete uuid references athletes on delete cascade,
+ joined timestamptz not null default now(), days date[] not null default '{}', primary key(athlete,slot)
+);
 create index if not exists battles_athlete on battle_members(athlete,battle);
 
 -- Acesso mensal do coach. Os recibos não contêm conversa nem dados de saúde.

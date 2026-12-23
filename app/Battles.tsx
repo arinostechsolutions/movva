@@ -7,6 +7,7 @@ type Team = { id: string; name: string; city?: string; captain?: boolean };
 type Match = {
   id: string;
   title: string;
+  metric: "days"|"distance";
   days: number;
   side: number;
   owner: boolean;
@@ -82,6 +83,7 @@ export function Battles({ call }: { call: Call }) {
     [home, pick] = useState(""),
     [away, target] = useState("");
   const [title, name] = useState(""),
+    [metric,setMetric]=useState("days"),
     [days, length] = useState(7),
     [sponsored, sponsor] = useState(false),
     [search, query] = useState("");
@@ -142,7 +144,7 @@ export function Battles({ call }: { call: Call }) {
   const notice = (
     <small>
       Ao participar, você autoriza o envio de início, fim e distância das
-      corridas da batalha. O placar mostra seu primeiro nome e distância ou a
+      atividades da batalha. O placar mostra seu primeiro nome e resultado ou a
       média da equipe. Sem mapa ou batimentos. Use o app para sincronizar.
     </small>
   );
@@ -274,6 +276,10 @@ export function Battles({ call }: { call: Call }) {
                 </>
               )}
               <div className="battlePair">
+                {["days","distance"].map(m=><button key={m} aria-pressed={metric===m} onClick={()=>setMetric(m)}>{m==="days"?"Dias ativos":"Distância"}</button>)}
+              </div>
+              <small>{metric==="days"?"Caminhe ou corra 5 min por dia. Cada dia vale um ponto. Equipes competem pela média.":"Só corridas contam."}</small>
+              <div className="battlePair">
                 {[3, 7, 14].map((n) => (
                   <button
                     key={n}
@@ -312,7 +318,7 @@ export function Battles({ call }: { call: Call }) {
                     title,
                     home: home || null,
                     away: home ? away : null,
-                    sponsored,
+                    metric,sponsored,
                     days,
                   })
                 }
@@ -353,7 +359,7 @@ export function Battles({ call }: { call: Call }) {
               )}
               <strong>{b.title}</strong>
               <small>
-                {b.days} dias · {status(b)}
+                {b.metric==="days"?"Dias ativos":"Distância"} · {b.days} dias · {status(b)}
               </small>
               {([1, 2] as const).map((i) => {
                 const meters = i === 1 ? b.m1 : b.m2,
@@ -362,7 +368,7 @@ export function Battles({ call }: { call: Call }) {
                   <div key={i}>
                     <div className="battlePair">
                       <b>{i === 1 ? b.first : b.second}</b>
-                      <span>{km(meters)}</span>
+                      <span>{b.metric==="days"?(meters/1000).toLocaleString("pt-BR")+" d":km(meters)}</span>
                     </div>
                     <progress value={meters} max={Math.max(1, b.m1, b.m2)} />
                     {team && (
@@ -389,7 +395,7 @@ export function Battles({ call }: { call: Call }) {
                 {b.home
                   ? "Inscrições até a largada. Cada responsável já participa."
                   : "Começa quando o convite é aceito."}{" "}
-                Valem corridas completas dentro do período. Sincronize até 24 h
+                {b.metric==="days"?"Caminhada ou corrida de 5 min. Um ponto por dia de início (Brasília), até a duração da batalha.":"Valem corridas completas dentro do período."} Sincronize até 24 h
                 após o fim.
               </small>
               {b.support && (
