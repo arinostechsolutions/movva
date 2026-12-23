@@ -11,7 +11,7 @@ export async function growth(day = today()) {
       (select count(*)::int from athletes where email is not null) accounts,
       (select count(*)::int from ambassadors where active) ambassadors,
       (select count(*)::int from community_offers o join contact_requests r on r.id=o.request_id where o.active and o.until>=${day} and r.sponsor_id is null) community,
-      (select count(*)::int from teams t join ambassadors a on a.athlete=t.owner_id where a.active) teams,
+      (select count(*)::int from visible_teams t) teams,
       (select count(*)::int from connect_members where active) connectors,
       (select count(*)::int from connect_referrals where not rejected) referrals,
       (select count(distinct referral)::int from connect_receipts where period>=date_trunc('month',${day}::date)::date) paying_connect,

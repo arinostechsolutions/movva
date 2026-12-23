@@ -45,7 +45,7 @@ export async function battle(
   b: Record<string, unknown>,
   me: string,
 ) {
-  const mine = sql`select t.id,t.name,(t.owner_id=${me} or coalesce(m.manager,false)) as captain from teams t join ambassadors a on a.athlete=t.owner_id and a.active
+  const mine = sql`select t.id,t.name,(t.owner_id=${me} or coalesce(m.manager,false)) as captain from visible_teams t
  left join team_members m on m.team=t.id and m.athlete=${me} and m.approved where t.owner_id=${me} or m.team is not null`;
   const leaders = sql`select id from (${mine}) groups_ where captain`;
   if (action === "battleCreate") {
@@ -66,7 +66,7 @@ export async function battle(
     const result = await one(sql`with created as (
    insert into battles(creator,title,days,home,away,metric,support)
    select ${me}::uuid,${title},${days},${home}::uuid,${away}::uuid,${metric},${sponsored ? randomBytes(16).toString("hex") : null}::text
-   where ${!home} or (${home} in (${leaders}) and exists(select 1 from teams t join ambassadors a on a.athlete=t.owner_id and a.active where t.id=${away}))
+   where ${!home} or (${home} in (${leaders}) and exists(select 1 from visible_teams t where t.id=${away}))
    returning id)
    insert into battle_members(battle,athlete,side) select id,${me},1 from created returning battle as id`);
     check(result, "Somente responsáveis podem desafiar outra equipe.");
@@ -157,7 +157,7 @@ export async function battle(
     const search = z.string().trim().min(2).max(60).parse(b.search);
     return {
       teams: await q(
-        sql`select t.id,t.name,t.city from teams t join ambassadors a on a.athlete=t.owner_id and a.active where strpos(lower(t.name),lower(${search}))>0 order by t.name,t.id limit 20`,
+        sql`select t.id,t.name,t.city from visible_teams t where strpos(lower(t.name),lower(${search}))>0 order by t.name,t.id limit 20`,
       ),
     };
   }

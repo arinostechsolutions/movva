@@ -1,4 +1,6 @@
 "use client";
+import {Ranking,type Metric} from "../Ranking";
+import "../ranking.css";
 import { teamUrl } from "../../lib/public-links";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -37,6 +39,8 @@ type Run = {
 };
 type Detail = Team & {
   leader: string;
+  ranking: Metric;
+  ambassador:boolean;
   owner: boolean;
   tag: string;
   story: string;
@@ -244,7 +248,7 @@ export default function TeamsPage() {
         files = (f.getAll("gallery") as File[]).filter((x) => x.size);
       if (files.length + (team?.gallery.length || 0) - removed.length > 6)
         throw Error("Escolha até seis fotos no total.");
-      const source = id ? { team: id } : "ambassador";
+      const source = { team: id || "" };
       const media: Record<string, string | null> = {};
       for (const k of ["photo", "cover"]) {
         const file = f.get(k) as File;
@@ -446,8 +450,9 @@ export default function TeamsPage() {
                 <strong>
                   {[team.kind, team.institution].filter(Boolean).join(" · ")}
                 </strong>
-                <p>Por {team.leader} · Embaixador MOVVA</p>
+                <p>Por {team.leader}{team.ambassador && " · Embaixador MOVVA"}</p>
                 <div className="teamStory">{team.story}</div>
+                {(team.owner||team.approved)&&<Ranking key={team.id} id={team.id} initial={team.ranking} owner={team.owner} call={api}/> }
                 {!!team.gallery.length && (
                   <div className="teamPhotos">
                     {team.gallery.map((src, i) => (

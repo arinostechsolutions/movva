@@ -1,3 +1,4 @@
+import {ranking} from "./ranking";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { q, one } from "./db";
@@ -13,7 +14,7 @@ const time = z.iso.time({ precision: -1 });
 const monday = (day: string) =>
   dateAdd(day, -((new Date(day).getUTCDay() + 6) % 7));
 const image = (id: string) => (id ? logoUrl(id, true) : "");
-const visible = sql`from teams t join ambassadors m on m.athlete=t.owner_id and m.active`;
+const visible = sql`from visible_teams t`;
 const limit = 25;
 export async function teams(
   action: string,
@@ -24,6 +25,11 @@ export async function teams(
   const now = clockRJ(),
     current = monday(now.slice(0, 10));
   const page = z.number().int().min(0).max(10000).default(0).parse(b.page);
+  if(action==="teamRankWindows"){
+    check(me,"Entre na sua conta.")
+    return {windows:await q(sql`select r.team as id,r.since_at as starts,'ranking' as metric from rank_members r join visible_teams t on t.id=r.team
+      where r.athlete=${me} and (t.owner_id=${me} or exists(select from team_members m where m.team=t.id and m.athlete=${me} and approved))`)}
+  }
   if (action === "teamList") {
     const search = z.string().trim().max(80).default("").parse(b.search);
     const rows =
@@ -32,26 +38,19 @@ export async function teams(
  where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind))>0
  order by mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
     return {
-      create:
-        !!me &&
-        !!(await one(
-          sql`select 1 from ambassadors where active and athlete=${me}`,
-        )),
+      create: !!me,
       more: rows.length > 12,
       items: rows
         .slice(0, 12)
         .map((t) => ({ ...t, photo: image(t.photo), cover: image(t.cover) })),
     };
   }
+  if(action==="teamSign"&&!b.id){
+    check(me,"Entre na sua conta.");
+    return sign("amb-"+me,true)
+  }
   if (action === "teamSave") {
-    check(
-      me &&
-        (b.id ||
-          (await one(
-            sql`select 1 from ambassadors where active and athlete=${me}`,
-          ))),
-      "Exclusivo para embaixadores ativos.",
-    );
+    check(me,"Entre na sua conta.");
     const { name, city, story } = z
       .object({
         name: place.max(60),
@@ -98,14 +97,14 @@ export async function teams(
           sql`update teams set kind=${kind},institution=${institution},name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and (owner_id=${me} or exists(select 1 from team_members where team=${old.id} and athlete=${me} and approved and manager)) returning id`,
         )
       : await one(
-          sql`insert into teams(owner_id,kind,institution,name,city,story,photo,cover,gallery) values(${me},${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
+          sql`insert into teams(owner_id,ambassador_led,kind,institution,name,city,story,photo,cover,gallery) values(${me},exists(select from ambassadors where athlete=${me} and active),${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
         );
     check(saved, "Não foi possível salvar.");
     return saved;
   }
   const id = uuid.parse(b.id);
   const t = await one(
-    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,a.name as leader,u.approved,u.manager ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
+    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,a.name as leader,exists(select from ambassadors x where x.athlete=t.owner_id and x.active) as ambassador,u.approved,u.manager ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
   );
   check(t, "Equipe indisponível.");
   const owner = t.owner_id === me;
@@ -143,12 +142,20 @@ export async function teams(
     };
   }
   check(me, "Entre na sua conta.");
+  if(action.startsWith("teamRank")){
+    check(owner||t.approved,"Apenas membros aprovados.");
+    return ranking(action,b,id,me,owner)
+  }
   if (action === "teamJoin" || action === "teamLeave") {
     check(
       !owner && (!mine || action === "teamLeave"),
       "Você já administra esta comunidade.",
     );
-    if (action === "teamJoin")
+    if(action.startsWith("teamRank")){
+    check(owner||t.approved,"Apenas membros aprovados.");
+    return ranking(action,b,id,me,owner)
+  }
+  if (action === "teamJoin")
       await q(
         sql`insert into team_members(team,athlete,shared_with_managers) values(${id},${me},${b.shareManagement===true}) on conflict do nothing`,
       );
