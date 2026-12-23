@@ -65,7 +65,14 @@ export async function ranking(
    insert into rank_sessions(team,athlete,started,ended,meters,seconds,walk)
    select team,athlete,s,e,${r.meters},${r.seconds},${r.walk} from reserved
    returning team`);
-    return { counted: !!hit };
+    const state=await one(sql`with times as (select to_timestamp(${r.start}::double precision/1000) s,to_timestamp(${r.end}::double precision/1000) e),
+      logs as (select started,ended,(started at time zone 'America/Sao_Paulo')::date d from rank_sessions where team=${id} and athlete=${me})
+      select m.goal,case when s<m.since_at then 'before' when e>now() then 'future'
+       when exists(select from logs where started=s and ended=e) then 'saved' else 'overlap' end reason,
+       (select count(distinct d)::int from logs where date_trunc('week',d::timestamp)=date_trunc('week',s at time zone 'America/Sao_Paulo')) days,
+       exists(select from logs where started<>s and d=(s at time zone 'America/Sao_Paulo')::date) same_day
+       from rank_members m,times where m.team=${id} and m.athlete=${me}`);
+    return { counted: !!hit, reason:state?.reason??"left", goal:state?.goal,days:state?.days,sameDay:state?.same_day };
   }
   check(action === "teamRank", "Ranking inválido.");
   const order = metric.parse(b.metric);
