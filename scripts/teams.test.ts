@@ -180,6 +180,28 @@ test("Equipes • aprovação, ajuste semanal, presença única, histórico e ac
   );
   await call("End", owner, ref);
   assert.equal((await call("Detail", owner, { offset: 1 })).runs.length, 0);
+  const people=await pg.query<{username:string}>("insert into athletes(name,full_name) values ('Afonso','Afonso Oliveira'),('Afonso Oliveira',null),('João Sá',null) returning username")
+  const names=people.rows.map(p=>p.username)
+  assert.match(names[0],/^afonso_oliveira_\d{3,}$/)
+  assert.match(names[2],/^joao_sa_\d{3,}$/)
+  assert.equal(new Set(names).size,3)
+  const group=await teams("teamSave",{...input,name:"Aberta",access:"public"},owner)
+  const groupCall=(action:string,u:string,data:object={})=>teams("team"+action,{id:group.id,...data},u)
+  await groupCall("Join",member)
+  assert.equal((await groupCall("Detail",member)).approved,true)
+  assert.equal((await groupCall("Detail",owner)).members,2)
+  await groupCall("Run",owner,{weekday:4,time:"07:00",place:"Praça"})
+  await groupCall("Save",owner,{...input,name:"Fechada",access:"private"})
+  assert.equal((await groupCall("Detail",other)).runs.length,0)
+  await assert.rejects(groupCall("Join",other,{approved:true}))
+  const username=(await pg.query<{username:string}>("select username from athletes where id=$1",[other])).rows[0].username
+  await assert.rejects(groupCall("Invite",member,{username}))
+  await groupCall("Invite",owner,{username:"@"+username})
+  assert.equal((await groupCall("List",other)).items[0].invited,true)
+  await groupCall("Join",other)
+  assert.equal((await groupCall("Detail",other)).members,3)
+  await groupCall("Leave",other)
+  await assert.rejects(groupCall("Join",other))
   await pg.query("update ambassadors set active=false where athlete=$1", [
     owner,
   ]);

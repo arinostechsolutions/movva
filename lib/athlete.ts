@@ -58,7 +58,7 @@ const form = z.object({
 });
 
 async function mine(me: string) {
-  const r = await one(sql`select a.name,p.code,coalesce(p.public,false) as public,
+  const r = await one(sql`select a.name,a.username,p.code,coalesce(p.public,false) as public,
     coalesce(p.show_days,false) as "showDays",coalesce(p.blocked,false) as blocked,
     coalesce(p.bio,'') as bio,coalesce(p.city,'') as city,coalesce(p.links,'{}') as links,
     p.photo,coalesce(p.days,'{}')::text[] as days

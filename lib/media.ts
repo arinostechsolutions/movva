@@ -131,6 +131,12 @@ export function story(name: string, km: number, logo?: string) {
     ],
   });
 }
+export async function teamImage(jpeg:string, me:string) {
+  const r=await client().uploader.upload("data:image/jpeg;base64,"+jpeg,{
+    public_id:"movva/amb-"+me+"/"+randomUUID(),type:"upload",overwrite:false,allowed_formats:["jpg"],
+  });
+  return {asset:r.public_id};
+}
 export async function saveAthletePhoto(jpeg: string, name: string) {
   check(
     process.env.CLOUDINARY_CLOUD_NAME &&

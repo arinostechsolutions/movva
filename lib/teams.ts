@@ -6,7 +6,7 @@ import { check, dateAdd } from "./shared";
 import { clockRJ } from "./races";
 import { communityKinds } from "./community-types";
 import { impactReport } from "./impact";
-import { sign, verify, logoUrl } from "./media";
+import { sign, verify, logoUrl, teamImage } from "./media";
 
 const uuid = z.uuid();
 const place = z.string().trim().min(2).max(120);
@@ -30,19 +30,26 @@ export async function teams(
     return {windows:await q(sql`select r.team as id,r.since_at as starts,'ranking' as metric from rank_members r join visible_teams t on t.id=r.team
       where r.athlete=${me} and (t.owner_id=${me} or exists(select from team_members m where m.team=t.id and m.athlete=${me} and approved))`)}
   }
+  const directory=sql`t.access_mode as access,a.name as leader,
+    (1+(select count(*)::int from team_members m where m.team=t.id and m.approved and m.athlete<>t.owner_id)) as members,
+    exists(select from team_invitations i where i.team=t.id and i.athlete=${me} and i.expires>now()) as invited`;
+  if (action === "teamImage") {
+    check(me,"Entre na sua conta.");
+    return teamImage(z.string().max(22000).regex(/^\/9j\/[A-Za-z0-9+/]+={0,2}$/).parse(b.jpeg),me);
+  }
   if (action === "teamList") {
     const search = z.string().trim().max(80).default("").parse(b.search);
     const rows =
-      await q(sql`select t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved
- ${visible} left join team_members u on u.team=t.id and u.athlete=${me}
+      await q(sql`select ${directory},t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved
+ ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me}
  where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind))>0
- order by mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
+ order by invited desc,mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
     return {
       create: !!me,
       more: rows.length > 12,
       items: rows
         .slice(0, 12)
-        .map((t) => ({ ...t, photo: image(t.photo), cover: image(t.cover) })),
+        .map((t) => ({ ...t, photo: t.photo ? logoUrl(t.photo) : "", cover: image(t.cover) })),
     };
   }
   if(action==="teamSign"&&!b.id){
@@ -65,6 +72,10 @@ export async function teams(
         )
       : null;
     check(!b.id || old, "Equipe indisponível.");
+    const access = b.access === undefined
+      ? (old?.access_mode ?? "approval")
+      : z.enum(["public","private"]).parse(b.access);
+    if(old && access!==old.access_mode)check(old.owner_id===me,"Só o responsável altera a entrada.");
     const kind = z
       .enum(communityKinds)
       .parse(b.kind ?? old?.kind ?? communityKinds[0]);
@@ -94,26 +105,26 @@ export async function teams(
       cover = await media("cover");
     const saved = old
       ? await one(
-          sql`update teams set kind=${kind},institution=${institution},name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and (owner_id=${me} or exists(select 1 from team_members where team=${old.id} and athlete=${me} and approved and manager)) returning id`,
+          sql`update teams set access_mode=${access},kind=${kind},institution=${institution},name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and (owner_id=${me} or exists(select 1 from team_members where team=${old.id} and athlete=${me} and approved and manager)) returning id`,
         )
       : await one(
-          sql`insert into teams(owner_id,ambassador_led,kind,institution,name,city,story,photo,cover,gallery) values(${me},exists(select from ambassadors where athlete=${me} and active),${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
+          sql`insert into teams(access_mode,owner_id,ambassador_led,kind,institution,name,city,story,photo,cover,gallery) values(${access},${me},exists(select from ambassadors where athlete=${me} and active),${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
         );
     check(saved, "Não foi possível salvar.");
     return saved;
   }
   const id = uuid.parse(b.id);
   const t = await one(
-    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,a.name as leader,exists(select from ambassadors x where x.athlete=t.owner_id and x.active) as ambassador,u.approved,u.manager ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
+    sql`select t.*,left(md5(t.id::text||u.athlete::text),6) as tag,${directory},exists(select from ambassadors x where x.athlete=t.owner_id and x.active) as ambassador,u.approved,u.manager ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me} where t.id=${id}`,
   );
   check(t, "Equipe indisponível.");
   const owner = t.owner_id === me;
-  const mine = owner || !!t.manager;
+  const mine = owner || !!(t.manager && t.approved);
   if (action === "teamDetail") {
     const delta = z.number().int().min(-520).max(12).default(0).parse(b.offset);
     const week = dateAdd(current, 7 * delta);
-    const runs =
-      await q(sql`with days as (select r.id,r.campaign,r.purpose,${mine ? sql`r.outcome,` : sql.empty()}r.weekday,to_char(r.at_time,'HH24:MI') as time,r.place as usual,
+    const restricted=t.access==="private"&&!mine&&!t.approved;
+    const runs = restricted ? [] : await q(sql`with days as (select r.id,r.campaign,r.purpose,${mine ? sql`r.outcome,` : sql.empty()}r.weekday,to_char(r.at_time,'HH24:MI') as time,r.place as usual,
  coalesce(d.starts,${week}::date+r.weekday+r.at_time) as start_at,coalesce(d.place,r.place) as place,d.cancelled,
  d.starts is not null and (d.starts<>${week}::date+r.weekday+r.at_time or d.place<>r.place) as changed,r.last_week is not null as ending
  from team_runs r left join team_dates d on d.run=r.id and d.week=${week}
@@ -127,15 +138,15 @@ export async function teams(
           sql`select count(*) filter(where approved)::int as members,count(*) filter(where not approved)::int as pending from team_members where team=${id}`,
         )
       : null;
-    const { owner_id, ...info } = t;
+    const { owner_id, access_mode, ...info } = t;
     return {
       ...info,
       owner,
       mine,
       logged: !!me,
-      photo: image(t.photo),
+      photo: t.photo ? logoUrl(t.photo) : "",
       cover: image(t.cover),
-      gallery: t.gallery.map(image),
+      gallery: restricted ? [] : t.gallery.map(image),
       week,
       runs,
       stats,
@@ -146,22 +157,38 @@ export async function teams(
     check(owner||t.approved,"Apenas membros aprovados.");
     return ranking(action,b,id,me,owner)
   }
+  if(action==="teamInvite"){
+    check(mine && t.access==="private","Convite indisponível.");
+    const username=z.string().trim().max(45).parse(b.username).replace(/^@/,"").toLowerCase();
+    const invited=await one(sql`with locked as (select id,owner_id from teams where id=${id} and access_mode='private' for update)
+      insert into team_invitations(team,athlete,expires)
+      select l.id,a.id,now()+interval '7 days' from locked l join athletes a on a.username=${username}
+      where a.id<>l.owner_id and not exists(select from team_members where team=l.id and athlete=a.id and approved)
+      on conflict(team,athlete) do update set expires=excluded.expires returning team`);
+    check(invited,"Confira o usuário ou se já participa.");
+    return {ok:true};
+  }
   if (action === "teamJoin" || action === "teamLeave") {
     check(
       !owner && (!mine || action === "teamLeave"),
       "Você já administra esta comunidade.",
     );
-    if(action.startsWith("teamRank")){
-    check(owner||t.approved,"Apenas membros aprovados.");
-    return ranking(action,b,id,me,owner)
-  }
-  if (action === "teamJoin")
-      await q(
-        sql`insert into team_members(team,athlete,shared_with_managers) values(${id},${me},${b.shareManagement===true}) on conflict do nothing`,
-      );
-    else
-      await q(sql`delete from team_members where team=${id} and athlete=${me}`);
-    return {};
+    if (action === "teamJoin") {
+      const joined=await one(sql`with locked as (
+        select id,access_mode from teams where id=${id} for update
+      ), invitation as (
+        delete from team_invitations where team in (select id from locked) and athlete=${me} and expires>now() returning team
+      )
+      insert into team_members(team,athlete,approved,shared_with_managers)
+        select id,${me},access_mode<>'approval',${b.shareManagement===true} from locked
+        where access_mode<>'private' or exists(select from invitation)
+        on conflict(team,athlete) do update set approved=team_members.approved or excluded.approved
+        returning approved`);
+      check(joined,"Entrada somente por convite.");
+      return {ok:true,approved:joined.approved};
+    }
+    await q(sql`delete from team_members where team=${id} and athlete=${me}`);
+    return {ok:true};
   }
   const stale = "Atualize a equipe e tente novamente.";
   if (action === "teamCheck") {
@@ -248,7 +275,7 @@ export async function teams(
     const athlete = uuid.parse(b.athlete);
     const result = z.boolean().parse(b.accept)
       ? await one(
-          sql`update team_members set approved=true where athlete=${athlete} and team=${id} and not approved and (${owner} or shared_with_managers) returning team`,
+          sql`update team_members set approved=true where athlete=${athlete} and team=${id} and not approved and exists(select from teams where id=${id} and access_mode='approval') and (${owner} or shared_with_managers) returning team`,
         )
       : await one(
           sql`delete from team_members where athlete=${athlete} and team=${id} and approved=${z.boolean().parse(b.member)} and not manager and (${owner} or shared_with_managers) returning team`,
