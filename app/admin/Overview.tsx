@@ -22,7 +22,7 @@ import { api, type Data } from "../../lib/shared";
 import {
   devices,
   sources,
-  firstPaths, stages, blockers, labels,
+  firstPaths, stages, blockers, labels, runBands,
   pages,
   type Metric,
   type Metrics,
@@ -154,7 +154,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
   const by = (screen: boolean) =>
     groups.filter(
       (r) =>
-        !r.k.startsWith("funnel") && !returns.includes(r.k) && !devices.includes(r.k) &&
+        !Object.hasOwn(runBands,r.k) && !r.k.startsWith("funnel") && !returns.includes(r.k) && !devices.includes(r.k) &&
         !sources.includes(r.k) &&
         pages.includes(r.k) === screen,
     );
@@ -172,7 +172,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
         .filter(
           (r) =>
             r.day === day &&
-            !r.metric.startsWith("funnel") && !returns.includes(r.metric) && !devices.includes(r.metric) &&
+            !Object.hasOwn(runBands,r.metric) && !r.metric.startsWith("funnel") && !returns.includes(r.metric) && !devices.includes(r.metric) &&
             !sources.includes(r.metric) &&
             pages.includes(r.metric) === screen,
         )
@@ -360,6 +360,8 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
             </div>
           </div>
           <div className="deskGrid equal">
+            {bars("Corridas · contribuições voluntárias",(Object.keys(runBands) as Metric[]).map(key=>[labels[key],count(key)]))}
+            <p>Cada envio resume até 28 dias de corridas sincronizadas. São contagens de envios, sem identificação do atleta. A elevação é opcional.</p>
             {bars("Primeiro acesso e retorno", returns.map(key=>[labels[key], groups.find(g=>g.k===key)?.hits||0]))}
             <div className="deskBox"><h3>Como interpretar</h3><p>Contagens por navegador neste período. O retorno é registrado somente no 7º ou no 30º dia após a primeira visita medida. Trocar de dispositivo ou limpar os dados inicia uma nova contagem. Os totais não representam contas únicas.</p></div>
           </div>

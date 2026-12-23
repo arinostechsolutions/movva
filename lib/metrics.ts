@@ -15,7 +15,16 @@ export const blockers = {
   funnelError:"Erro após envio",
   funnelLogin:"Optou por entrar",
 };
+export const runBands = {
+  runPace1:"Ritmo abaixo de 5 min/km",
+  runPace2:"Ritmo de 5 a menos de 7 min/km",
+  runPace3:"Ritmo de 7 min/km ou mais",
+  runHill1:"Subida abaixo de 10 m/km",
+  runHill2:"Subida de 10 a menos de 25 m/km",
+  runHill3:"Subida de 25 m/km ou mais",
+};
 export const labels = {
+  ...runBands,
   ...stages,...blockers,
   instagram: "Instagram",
   whatsapp: "WhatsApp",

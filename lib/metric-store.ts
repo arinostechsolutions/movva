@@ -1,11 +1,16 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { q, one } from "./db";
-import { firstPaths, labels, type Metric } from "./metrics";
+import { firstPaths, runBands, labels, type Metric } from "./metrics";
 import { sponsorSubject } from "./pricing";
 import { today, dateAdd } from "./shared";
+export const runReport = z.object({
+  consent:z.literal(true),
+  pace:z.enum(["runPace1","runPace2","runPace3"]),
+  hill:z.enum(["runHill1","runHill2","runHill3"]).optional(),
+}).strict();
 export const batch = z
-  .array(z.enum(Object.keys(labels) as [Metric, ...Metric[]]))
+  .array(z.enum(Object.keys(labels).filter(key=>!Object.hasOwn(runBands,key)) as [Metric, ...Metric[]]))
   .min(1)
   .max(30);
 export async function recordMetrics(events: Metric[]) {
