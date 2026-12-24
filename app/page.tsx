@@ -267,6 +267,7 @@ export default function Home() {
     }
     if (data.profile || data.name || tab !== 0 || modal) return;
     if (new URLSearchParams(location.search).has("criar")) {show("register");return}
+    if (new URLSearchParams(location.search).has("entrar")) {show("join");return}
     if(new URLSearchParams(location.search).has("equipe")) {show("join");return}
     if(new URLSearchParams(location.search).has("amigo") || new URLSearchParams(location.search).has("convite")) {show("register");return}
   }, [data, tab, modal]);
