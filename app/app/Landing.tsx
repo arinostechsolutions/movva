@@ -560,7 +560,6 @@ export default function Landing() {
           <a href="/termos">Termos</a>
           <a href="/privacidade">Privacidade</a>
           <a href="/contato">Contato</a>
-          <a href="/app/creditos.txt">Créditos</a>
         </span>
       </div>
     </div>
