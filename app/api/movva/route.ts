@@ -8,7 +8,7 @@ import { useInvite } from "../../../lib/amb-invites";
 import {racePrep} from "../../../lib/race-prep";
 import {teams} from "../../../lib/teams";
 import {athlete} from "../../../lib/athlete";
-import {batch,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
+import {batch,runReport,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
 import {territory} from "../../../lib/territory";
 import { office } from "../../../lib/office";
 import { activity } from "../../../lib/activity";
@@ -108,6 +108,12 @@ async function handle(b: any) {
     const file=await one(sql`select story as content from creative_organic where n=${z.number().int().min(1).max(30).parse(b.n)}`);
     check(file,"Story indisponível.");
     return file;
+  }
+  if(action==="runReport"){
+    const {pace,hill}=runReport.parse(b.request);
+    await quota("metrics-total",30000);
+    await recordMetrics(hill?[pace,hill]:[pace]);
+    return {};
   }
   if (action === "track") {
     const events = batch.parse(b.events)
