@@ -2,6 +2,7 @@
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { cities } from "../../lib/shared";
+import type { Stage } from "./stage";
 
 const join = "/?criar=1";
 const chapters = [
@@ -36,17 +37,31 @@ const chapters = [
     text: "Data, cidade, valor de referência e a avaliação de quem já correu.",
   },
 ];
+// A ordem segue a costa: é o caminho que a câmera percorre no relevo.
+const coast: [string, number, number][] = [
+  ["Saquarema", -22.93, -42.51],
+  ["Araruama", -22.87, -42.34],
+  ["Iguaba Grande", -22.84, -42.23],
+  ["São Pedro da Aldeia", -22.84, -42.1],
+  ["Cabo Frio", -22.88, -42.02],
+  ["Arraial do Cabo", -22.97, -42.03],
+  ["Búzios", -22.75, -41.88],
+  ["Rio das Ostras", -22.53, -41.95],
+  ["Casimiro de Abreu", -22.48, -42.2],
+];
 const manifesto = "Ninguém começa correndo dez quilômetros. Começa calçando o tênis.".split(" ");
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-function Clip({ name, eager }: { name: string; eager?: boolean }) {
+// flat: vídeo usado só na versão sem 3D.
+function Clip({ name, flat }: { name: string; flat?: boolean }) {
   return (
     <video
       data-clip
+      data-flat={flat || undefined}
       muted
       loop
       playsInline
-      preload={eager ? "auto" : "none"}
+      preload="none"
       poster={`/app/${name}.jpg`}
       src={`/app/${name}.mp4`}
       aria-hidden="true"
@@ -60,6 +75,7 @@ export default function Landing() {
   const [step, setStep] = useState(0);
   const [still, freeze] = useState(false);
   const paused = useRef(false);
+  const stage = useRef<Stage | null>(null);
 
   // Uma leitura de rolagem por quadro. Cada cena recebe o próprio progresso em --p.
   useEffect(() => {
@@ -67,6 +83,32 @@ export default function Landing() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = [...page.querySelectorAll<HTMLElement>("[data-scene]")];
     const lights = [...page.querySelectorAll<HTMLElement>("[data-light]")];
+    // Sem WebGL 2, com movimento reduzido ou economia de dados, fica a versão em HTML.
+    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let alive = true,
+      progress: WeakMap<Element, number> | undefined;
+    const film = page.querySelector<HTMLVideoElement>("[data-film]")!;
+    const deep = !calm.matches && !saver && !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    if (deep) {
+      page.dataset.gl = "wait";
+      film.src = "/app/corredora.mp4";
+      film.play().catch(() => {});
+      import("./stage")
+        .then(async (m) => {
+          const made = await m.createStage(page, chapters.map((c) => c.screen), () => {
+            if (alive) page.dataset.gl = "on";
+          });
+          if (!alive) return made.dispose();
+          stage.current = made;
+          progress = m.progress;
+          measure();
+          for (const b of boxes) progress.set(b.el, clamp((y - b.top) / b.run));
+        })
+        .catch((e) => {
+          console.warn("Versão 3D indisponível", e);
+          if (alive) delete page.dataset.gl;
+        });
+    }
     let boxes: { el: HTMLElement; top: number; run: number; through: boolean }[] = [];
     let total = 1,
       y = scrollY,
@@ -94,6 +136,7 @@ export default function Landing() {
         const p = (y - b.top) / b.run;
         if (p < -0.4 || p > 1.4) continue;
         b.el.style.setProperty("--p", clamp(p).toFixed(4));
+        progress?.set(b.el, clamp(p));
         if (b.el.dataset.steps) {
           const next = Math.min(chapters.length - 1, Math.floor(clamp(p) * chapters.length));
           if (next !== shown) setStep((shown = next));
@@ -123,6 +166,7 @@ export default function Landing() {
         for (const e of list) {
           const clip = e.target as HTMLVideoElement;
           clip.dataset.near = e.isIntersecting ? "1" : "";
+          if (clip.dataset.flat && page.dataset.gl) continue;
           if (e.isIntersecting && !paused.current) clip.play().catch(() => {});
           else clip.pause();
         }
@@ -147,6 +191,9 @@ export default function Landing() {
     page.dataset.live = "1";
     measure();
     return () => {
+      alive = false;
+      stage.current?.dispose();
+      stage.current = null;
       cancelAnimationFrame(frame);
       resize.disconnect();
       watch.disconnect();
@@ -160,14 +207,22 @@ export default function Landing() {
   function toggle() {
     paused.current = !still;
     freeze(!still);
+    stage.current?.pause(paused.current);
     root.current!.querySelectorAll<HTMLVideoElement>("[data-clip]").forEach((v) => {
       if (paused.current) v.pause();
+      else if (v.dataset.flat && root.current!.dataset.gl) return;
       else if (v.dataset.near) v.play().catch(() => {});
     });
   }
 
   return (
-    <div className="lp" ref={root}>
+    <div
+      className="lp"
+      ref={root}
+      data-places={coast.map((c) => c[0]).join(";")}
+      data-spots={coast.map((c) => c[1] + "," + c[2]).join(";")}
+    >
+      <video className="lpFilm" data-film muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
       <div className="lpTop">
         <a href="/" aria-label="MOVVA, página inicial">
           <img src="/movva.svg?v=5" alt="" width={116} />
@@ -189,8 +244,9 @@ export default function Landing() {
         <section className="lpHero" data-scene="pin">
           <div className="lpStick">
             <div className="lpFrame">
-              <Clip name="ponte" eager />
+              <Clip name="ponte" flat />
             </div>
+            <canvas className="lpView" data-view="hero" aria-hidden="true" />
             <h1>
               <span className="lpLine">
                 <span>SEU RITMO.</span>
@@ -214,6 +270,7 @@ export default function Landing() {
 
         <section className="lpWords" data-scene="pin">
           <div className="lpStick">
+            <canvas className="lpView" data-view="runner" aria-hidden="true" />
             <svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
               <path
                 pathLength={1}
@@ -228,7 +285,7 @@ export default function Landing() {
               ))}
             </h2>
             <div className="lpShoe">
-              <Clip name="pista" />
+              <Clip name="pista" flat />
             </div>
           </div>
         </section>
@@ -248,6 +305,7 @@ export default function Landing() {
                 {c.word}
               </div>
             ))}
+            <canvas className="lpView" data-view="phone" aria-hidden="true" />
             <div className="lpDevice" data-phone>
               <div className="lpBody">
                 <div className="lpGlass">
@@ -282,6 +340,7 @@ export default function Landing() {
         </section>
 
         <section className="lpWatch" data-scene="through">
+          <canvas className="lpView" data-view="watch" aria-hidden="true" />
           <div className="lpWrist" aria-hidden="true">
             <div className="lpBand" />
             <div className="lpCase">
@@ -325,8 +384,17 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lpCities" data-light aria-label="Cidades onde a MOVVA começa">
-          <p data-in>Começamos em casa, na Região dos Lagos.</p>
+        <section className="lpCities" data-scene="pin" aria-label="Cidades onde a MOVVA começa">
+          <div className="lpLand">
+            <canvas className="lpView" data-view="land" aria-hidden="true" />
+            <p>Começamos em casa, na Região dos Lagos.</p>
+            <div className="lpPlace" aria-hidden="true">
+              <span>
+                <b data-index>01</b> / {String(coast.length).padStart(2, "0")}
+              </span>
+              <strong data-place>{coast[0][0]}</strong>
+            </div>
+          </div>
           <div className="lpBelt" data-still={still || undefined}>
             {[0, 1].map((n) => (
               <ul key={n} aria-hidden={n === 1 || undefined}>
@@ -361,7 +429,7 @@ export default function Landing() {
           <a href="/privacidade">Privacidade</a>
           <a href="/contato">Contato</a>
         </span>
-        <span>Telas com dados de demonstração. Vídeos: Mixkit.</span>
+        <span>Telas com dados de demonstração. Vídeos: Mixkit. Relevo: Mapzen, com dados SRTM (NASA/USGS) e ETOPO1 (NOAA).</span>
       </div>
     </div>
   );
