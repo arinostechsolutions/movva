@@ -157,6 +157,14 @@ export async function dropAthletePhoto(id: string) {
     .uploader.destroy(id, { type: "authenticated", invalidate: true })
     .catch(() => console.warn("Foto antiga não removida"));
 }
+export async function dropMedia(list: { id: string; private: boolean }[]) {
+  if (!list.length || !process.env.CLOUDINARY_API_SECRET) return;
+  const api = client();
+  for (const m of list)
+    await api.uploader
+      .destroy(m.id, { type: m.private ? "authenticated" : "upload", invalidate: true })
+      .catch(() => console.error("Imagem de conta excluída não removida do Cloudinary"));
+}
 export function athletePhotoUrl(id: string) {
   return client().url(id, {
     type: "authenticated",

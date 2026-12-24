@@ -107,6 +107,10 @@ export default function Admin() {
             Senha
             <input name="password" type="password" required />
           </label>
+          <label>
+            Código do autenticador (se ativado)
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
+          </label>
           <button className="cta" disabled={busy}>
             Entrar
           </button>

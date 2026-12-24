@@ -77,14 +77,14 @@ export async function socialLogin(raw:unknown,session:string,quota:(k:string,n:n
   let account;
   if(user){
     if(!password)return {needs:"link"};
-    await quota("signin:"+digest(email),12);
-    await quota("signin-total",600);
+    await quota("signin:"+digest(email),50);
+    await quota("signin-total",6000);
     await verifyPassword(password,user.password_hash);
     account=sql`select id from athletes where id=${user.id} and email=${email} and password_hash=${user.password_hash} for update`;
   }else{
     if(termsVersion!==version || !full_name || password)return {needs:"register"};
     const full=person.parse(full_name);
-    await quota("register",80);
+    await quota("register",5000);
     account=sql`insert into athletes(name,full_name,email,terms_version,accepted_at,prep_ai_v1_at,founding_member_at)
       values(${publicName(full)},${full},${email},${version},now(),case when ${prepAIv1===true} then now() end,case when ${founderEnrollmentOpen()} then now() end) returning id`;
   }

@@ -30,7 +30,7 @@ export async function requestCode(
 ) {
   const email = emailSchema.parse(raw);
   const { key, from } = config();
-  await quota("recovery-total", 200);
+  await quota("recovery-total", 600);
   await quota("recovery:" + digest(email), 4);
   // Mesma resposta e mesmo caminho HTTP para todos os endereços.
   defer(async () => {

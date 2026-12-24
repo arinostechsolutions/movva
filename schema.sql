@@ -710,3 +710,45 @@ begin
 end $$;
 create or replace trigger clear_community_link after update of access_mode on teams
  for each row when (old.access_mode is distinct from new.access_mode) execute function clear_community_link();
+
+-- Exclusão de conta. Uma transação só. Devolve as imagens que devem sair do Cloudinary.
+create or replace function delete_athlete(me uuid) returns jsonb language plpgsql as $$
+declare
+ media jsonb;
+ item record;
+ heir uuid;
+begin
+ perform 1 from athletes where id=me for update;
+ -- A comunidade continua com um administrador ou com o membro aprovado mais antigo.
+ for item in select id,name from teams where owner_id=me for update loop
+  select m.athlete into heir from team_members m
+   where m.team=item.id and m.approved and m.athlete<>me
+   and not exists(select from teams t where t.owner_id=m.athlete and t.name=item.name)
+   order by m.manager desc,m.requested,m.athlete limit 1;
+  if heir is not null then
+   update teams set owner_id=heir,
+    ambassador_led=ambassador_led and exists(select from ambassadors where athlete=heir and active) where id=item.id;
+   delete from team_members where team=item.id and athlete=heir;
+  end if;
+ end loop;
+ update battles b set creator=(select athlete from battle_members where battle=b.id and athlete<>me order by side,athlete limit 1)
+  where creator=me and exists(select from battle_members where battle=b.id and athlete<>me);
+ select coalesce(jsonb_agg(jsonb_build_object('id',x.id,'private',x.private)),'[]'::jsonb) into media from (
+  select image as id,true as private from submissions where athlete=me
+  union select photo,true from athlete_profiles where athlete=me
+  union select info->>'photo',false from ambassadors where athlete=me
+  union select info->>'cover',false from ambassadors where athlete=me
+  union select photo,false from teams where owner_id=me
+  union select cover,false from teams where owner_id=me
+  union select jsonb_array_elements_text(gallery),false from teams where owner_id=me
+ ) x where x.id like 'movva/%';
+ delete from ambassador_applications where lower(email)=(select lower(email) from athletes where id=me);
+ delete from submissions where athlete=me;
+ delete from coupon_claims where athlete=me;
+ delete from event_reviews where athlete=me;
+ delete from community_uses where athlete=me;
+ delete from connect_referrals where athlete=me;
+ delete from connect_members where athlete=me;
+ delete from athletes where id=me;
+ return media;
+end $$;
