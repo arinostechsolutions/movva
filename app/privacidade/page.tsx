@@ -147,7 +147,10 @@ export default function Privacy() {
         Mantemos dados de conta e histórico enquanto necessários ao serviço.
         Avaliações, treinos, imagens, registros de uso e solicitações não têm
         exclusão automática ao fim do mês. O encerramento da sessão não apaga
-        esses dados. Ao receber um pedido de exclusão, avaliamos o que pode ser
+        esses dados. Você pode excluir sua conta no perfil, em Excluir minha
+        conta. Isso apaga perfil, fotos, treinos enviados, avaliações, cupons e
+        participações. Comunidades com outros membros passam para outro
+        responsável. Ao receber um pedido de exclusão, avaliamos o que pode ser
         apagado ou anonimizado e o que precisa ser preservado por obrigação
         legal ou exercício de direitos. Cópias de segurança seguem os ciclos dos
         prestadores.

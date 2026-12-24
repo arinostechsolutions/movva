@@ -2,6 +2,7 @@ import { track,step,creativeSource,registeredVia } from "./CountActions";
 import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
+import DeleteAccount from "./DeleteAccount";
 import { useRef, useState, useEffect, FormEvent } from "react";
 import {
   ArrowLeft,
@@ -13,6 +14,7 @@ import {
   KeyRound,
   ChevronRight,
   Flag,
+  Trash2,
 } from "lucide-react";
 import { version } from "../lib/legal";
 import {
@@ -24,7 +26,7 @@ import {
   passwordMin,
 } from "../lib/shared";
 type Mode =
-  "signIn" | "register" | "profile" | "password" | "edit" | "forgot" | "reset";
+  "signIn" | "register" | "profile" | "password" | "edit" | "forgot" | "reset" | "delete";
 function Password({
   current = false,
   title = "Senha",
@@ -238,7 +240,7 @@ export default function Account({
 }) {
   const legacy = !!p && !p.email;
   const [mode, screen] = useState<Mode>(
-    p?.email ? "profile" : legacy || registerFirst ? "register" : "signIn",
+    p?.email ? (new URLSearchParams(location.search).get("conta") === "excluir" ? "delete" : "profile") : legacy || registerFirst ? "register" : "signIn",
   );
   const [draft, save] = useState<Record<string, string>>({});
   const [choices, select] = useState(p?.activities || []);
@@ -401,7 +403,14 @@ export default function Account({
             <LogOut />
             Sair da conta
           </button>
+          <button className="line" onClick={() => go("delete")}>
+            <Trash2 />
+            Excluir minha conta
+            <ChevronRight />
+          </button>
         </>
+      ) : mode === "delete" && p ? (
+        <DeleteAccount back={() => go("profile")} done={done} />
       ) : (
         <form key={mode} onSubmit={submit}
           onInput={registering&&!legacy?()=>step("funnelStart"):undefined}

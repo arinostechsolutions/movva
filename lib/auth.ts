@@ -119,8 +119,8 @@ export async function authenticate(
   try {
     if (action === "signIn") {
       const email = emailSchema.parse(raw.email);
-      await quota("signin:" + digest(email), 12);
-      await quota("signin-total", 600);
+      await quota("signin:" + digest(email), 50);
+      await quota("signin-total", 6000);
       const a = await one(
         sql`select id,password_hash from athletes where email=${email}`,
       );
@@ -146,7 +146,7 @@ export async function authenticate(
         emailSchema.safeParse(raw.email_confirm).data === email,
         "Os e-mails não conferem. Digite o mesmo e-mail nos dois campos.",
       );
-      await quota("register", 80);
+      await quota("register", 5000);
       const encoded = await encode(raw.password);
       const legacy = existingSession ? digest(existingSession) : null;
       const prepAt=raw.prepAIv1===true?sql`now()`:sql`null`;

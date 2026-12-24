@@ -37,6 +37,9 @@ import {
 } from "../../../lib/auth";
 import { subjects, promoteSubject } from "../../../lib/legal";
 import { cookies } from "next/headers";
+import { addressKey, perAddress, validTotp } from "../../../lib/guard";
+import { deleteAccount, deleteOptions } from "../../../lib/account-delete";
+import { dropMedia } from "../../../lib/media";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
 import { personal } from "../../../lib/personal";
@@ -86,7 +89,7 @@ async function quoteRequest(id: string) {
   );
   return quote;
 }
-async function handle(b: any) {
+async function handle(b: any, headers: Headers) {
   const jar = await cookies();
   const pass = process.env.ADMIN_PASSWORD;
   const [expires, mac] = jar.get("admin")?.value.split(".") || [];
@@ -95,6 +98,10 @@ async function handle(b: any) {
     Number(expires) > Date.now() &&
     mac === hash("movva-admin:" + expires + ":" + pass);
   const action = z.string().parse(b.action);
+  if (Object.hasOwn(perAddress, action)) {
+    const address = addressKey(headers);
+    if (address) await quota("ip:" + action + ":" + address, perAddress[action]);
+  }
   if (action.startsWith("application"))
     return applications(action, b, admin, quota, after);
   if(action==="organicMetric"){
@@ -165,7 +172,7 @@ async function handle(b: any) {
     return {};
   }
   if (action === "login") {
-    await quota("login", 15);
+    await quota("login", 100);
     check(
       pass &&
         timingSafeEqual(
@@ -174,6 +181,8 @@ async function handle(b: any) {
         ),
       "Senha inválida ou ADMIN_PASSWORD ausente.",
     );
+    if (process.env.ADMIN_TOTP_SECRET)
+      check(validTotp(process.env.ADMIN_TOTP_SECRET, b.code), "Confira o código do autenticador.");
     const end = Date.now() + 28800000;
     jar.set("admin", end + "." + hash("movva-admin:" + end + ":" + pass), {
       ...cookie,
@@ -254,6 +263,15 @@ async function handle(b: any) {
     if(action==="battleCreate") await quota("battle-create:"+a.id,10);
     return battle(action,b,a.id);
   }
+  if (action === "deleteOptions" || action === "deleteAccount") {
+    check(a?.email, "Entre novamente.");
+    await quota(action + ":" + a.id, action === "deleteAccount" ? 8 : 60);
+    if (action === "deleteOptions") return deleteOptions(a.id);
+    const { password, confirm } = b;
+    const result = await deleteAccount(a.id, { password, confirm }, async (media) => after(() => dropMedia(media)));
+    jar.delete("athlete");
+    return result;
+  }
   if (action === "mobileOnboarded") {
     check(a?.email, "Entre novamente.");
     await q(sql`update athletes set mobile_onboarded_at=now() where id=${a.id} and mobile_onboarded_at is null`);
@@ -261,7 +279,7 @@ async function handle(b: any) {
   }
   if (action === "mobileChallenge" || action === "mobileSocial") {
     check(!a,"Você já está conectado.");
-    await quota(action,600);
+    await quota(action,6000);
     if (action === "mobileChallenge") return challenge(b.provider);
     const token = secret();
     const result = await socialLogin(b,token,quota);
@@ -621,7 +639,7 @@ export async function POST(req: Request) {
       Number(req.headers.get("content-length")) < 24000,
       "Dados muito grandes.",
     );
-    return Response.json(await handle(await req.json()), {
+    return Response.json(await handle(await req.json(), req.headers), {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (e: any) {
