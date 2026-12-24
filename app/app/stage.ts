@@ -28,7 +28,7 @@ const small = () => innerWidth <= 760 || (innerWidth <= 1000 && innerHeight > in
 export async function createStage(page: HTMLElement, screens: string[], onReady: () => void): Promise<Stage> {
   const gl = document.createElement("canvas");
   const renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMapping = T.NeutralToneMapping;
   renderer.setClearColor(0, 0);
   let ratio = Math.min(devicePixelRatio || 1, small() ? 1.75 : 1.6);
   const loader = new T.TextureLoader();
@@ -329,98 +329,239 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
     const { canvas, section, near } = slot("watch");
     const scene = new T.Scene();
     scene.environment = reflections;
-    const camera = new T.PerspectiveCamera(28, 1, 0.1, 60);
+    const camera = new T.PerspectiveCamera(24, 1, 0.1, 60);
     const watch = new T.Group();
-    const box = (w: number, h: number, r: number) => {
-      const s = new T.Shape(),
-        n = 72;
-      // Superelipse: cantos contínuos, sem a quebra de um arco comum.
-      for (let i = 0; i <= n; i++) {
-        const a = (i / n) * Math.PI * 2,
-          c = Math.cos(a),
-          q = Math.sin(a);
-        const x = (Math.sign(c) * Math.abs(c) ** (2 / r) * w) / 2,
-          y = (Math.sign(q) * Math.abs(q) ** (2 / r) * h) / 2;
-        if (i) s.lineTo(x, y);
-        else s.moveTo(x, y);
-      }
-      return s;
+    // Superelipse: cantos contínuos, como os da caixa real.
+    const squircle = (w: number, h: number, a: number, n = 4.4): [number, number] => {
+      const c = Math.cos(a),
+        s = Math.sin(a);
+      return [(Math.sign(c) * Math.abs(c) ** (2 / n) * w) / 2, (Math.sign(s) * Math.abs(s) ** (2 / n) * h) / 2];
     };
-    const steel = new T.MeshPhysicalMaterial({ color: "#2a2c2f", metalness: 1, roughness: 0.3 });
-    const body = new T.Mesh(new T.ExtrudeGeometry(box(0.94, 1.12, 4.6), { depth: 0.16, bevelEnabled: true, bevelSize: 0.045, bevelThickness: 0.06, bevelSegments: 8 }), steel);
-    body.position.z = -0.12;
-    const dome = new T.Mesh(new T.ShapeGeometry(box(0.98, 1.16, 4.6)), new T.MeshPhysicalMaterial({ color: "#000", roughness: 0.05, clearcoat: 1 }));
-    dome.position.z = 0.1012;
-    const crown = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.07, 36), steel);
-    crown.rotation.z = Math.PI / 2;
-    crown.position.set(0.55, 0.2, -0.03);
+    // Costura anéis em uma superfície lisa. Cada anel é uma lista de pontos.
+    const skin = (rings: T.Vector3[][], cap: boolean) => {
+      const n = rings[0].length,
+        pos: number[] = [],
+        idx: number[] = [];
+      for (const ring of rings) for (const q of ring) pos.push(q.x, q.y, q.z);
+      for (let r = 0; r < rings.length - 1; r++)
+        for (let i = 0; i < n; i++) {
+          const a = r * n + i,
+            b = r * n + ((i + 1) % n);
+          idx.push(a, b, a + n, b, b + n, a + n);
+        }
+      if (cap) {
+        const last = (rings.length - 1) * n,
+          mid = pos.length / 3;
+        const c = rings[rings.length - 1].reduce((s, q) => s.add(q), new T.Vector3()).divideScalar(n);
+        pos.push(c.x, c.y, c.z);
+        for (let i = 0; i < n; i++) idx.push(last + i, last + ((i + 1) % n), mid);
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    };
+    const CW = 1.0,
+      CH = 1.2,
+      N = 128;
+    const loft = (profile: [number, number][], cap: boolean) =>
+      skin(
+        profile.map(([z, inset]) =>
+          Array.from({ length: N }, (_, i) => {
+            const [x, y] = squircle(CW - inset * 2, CH - inset * 2, (i / N) * Math.PI * 2);
+            return new T.Vector3(x, y, z);
+          }),
+        ),
+        cap,
+      );
+    const arc = (z: number, dz: number, inset: number, from: number, to: number, steps: number): [number, number][] =>
+      Array.from({ length: steps + 1 }, (_, i) => {
+        const a = mix(from, to, i / steps);
+        return [z + Math.sin(a) * dz, inset * (1 - Math.cos(a))];
+      });
+    const alloy = new T.MeshPhysicalMaterial({ color: "#3a3d41", metalness: 1, roughness: 0.32, envMapIntensity: 1.25 });
+    const crystal = new T.MeshPhysicalMaterial({ color: "#020203", roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
+    watch.add(new T.Mesh(loft([...arc(-0.06, 0.12, 0.13, -Math.PI / 2, 0, 12), ...arc(0.03, 0.06, 0.03, 0, Math.PI / 2, 8)], false), alloy));
+    const glass: [number, number][] = [[0.085, 0.026], [0.1, 0.03], [0.116, 0.042], [0.129, 0.064], [0.138, 0.1], [0.143, 0.16], [0.145, 0.24]];
+    watch.add(new T.Mesh(loft(glass, true), crystal));
+    // Coroa serrilhada e botão lateral.
+    const gear = new T.Shape();
+    for (let i = 0; i <= 120; i++) {
+      const a = (i / 120) * Math.PI * 2,
+        r = i % 2 ? 0.092 : 0.086;
+      if (i) gear.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      else gear.moveTo(r, 0);
+    }
+    const crown = new T.Mesh(new T.ExtrudeGeometry(gear, { depth: 0.045, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.01, bevelSegments: 3 }), alloy);
+    crown.rotation.y = Math.PI / 2;
+    crown.position.set(CW / 2 - 0.004, 0.23, -0.02);
+    const side = new T.Mesh(new T.CapsuleGeometry(0.032, 0.24, 6, 16), alloy);
+    side.position.set(CW / 2 - 0.006, -0.17, -0.02);
+    side.scale.set(0.6, 1, 1);
+    watch.add(crown, side);
+
+    // Pulseira: volta no pulso, com a largura no eixo certo e afinando para trás.
+    const wrist = new T.CatmullRomCurve3(
+      [[0.52, -0.05], [0.66, -0.075], [0.86, -0.2], [0.99, -0.46], [1.0, -0.8], [0.86, -1.14], [0.5, -1.36], [0, -1.42], [-0.5, -1.36], [-0.86, -1.14], [-1.0, -0.8], [-0.99, -0.46], [-0.86, -0.2], [-0.66, -0.075], [-0.52, -0.05]].map(([y, z]) => new T.Vector3(0, y, z)),
+    );
+    const outward = (t: number) => {
+      const d = wrist.getTangentAt(t);
+      return new T.Vector3(0, -d.z, d.y).multiplyScalar(-1);
+    };
+    const STEPS = 140;
+    const band = skin(
+      Array.from({ length: STEPS + 1 }, (_, k) => {
+        const t = k / STEPS,
+          c = wrist.getPointAt(t),
+          up = outward(t);
+        const back = Math.sin(t * Math.PI);
+        const w = mix(0.8, 0.6, ease(0.05, 0.6, back)),
+          thick = mix(0.105, 0.075, back);
+        return Array.from({ length: 40 }, (_, i) => {
+          const [x, y] = squircle(w, thick, (-i / 40) * Math.PI * 2, 3.2);
+          return c.clone().addScaledVector(up, y).setX(x);
+        });
+      }),
+      false,
+    );
+    const rubber = new T.MeshPhysicalMaterial({ color: LIME, roughness: 0.62, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide });
+    watch.add(new T.Mesh(band, rubber));
+    const hole = new T.CircleGeometry(0.026, 24),
+      dark = new T.MeshBasicMaterial({ color: "#566000", side: T.DoubleSide });
+    for (let i = 0; i < 6; i++) {
+      const t = 0.8 + i * 0.026,
+        up = outward(t);
+      const dot = new T.Mesh(hole, dark);
+      dot.position.copy(wrist.getPointAt(t)).addScaledVector(up, 0.0465);
+      dot.lookAt(dot.position.clone().add(up));
+      watch.add(dot);
+    }
+
+    // Tela: as mesmas informações do app no Apple Watch. Rolar passa das métricas para o percurso.
+    const FW = 640,
+      FH = 780;
     const face = document.createElement("canvas");
-    face.width = 512;
-    face.height = 608;
+    face.width = FW;
+    face.height = FH;
     const dial = new T.CanvasTexture(face);
     dial.colorSpace = T.SRGBColorSpace;
     dial.anisotropy = 8;
-    const screen = new T.Mesh(new T.PlaneGeometry(0.8, 0.95), new T.MeshBasicMaterial({ map: dial, toneMapped: false, transparent: true }));
-    screen.position.z = 0.103;
-    const loop = new T.CatmullRomCurve3(
-      Array.from({ length: 60 }, (_, i) => {
-        const a = 0.42 + (i / 59) * (Math.PI * 2 - 0.84);
-        return new T.Vector3(0, Math.sin(a) * 1.02, Math.cos(a) * 0.98 - 0.98);
-      }),
-    );
-    const strap = new T.Shape();
-    strap.absellipse(0, 0, 0.035, 0.36, 0, Math.PI * 2, false, 0);
-    const band = new T.Mesh(new T.ExtrudeGeometry(strap, { steps: 90, extrudePath: loop }), new T.MeshPhysicalMaterial({ color: LIME, roughness: 0.55, sheen: 1, sheenColor: new T.Color("#fff"), sheenRoughness: 0.5 }));
-    watch.add(body, dome, crown, screen, band);
-    scene.add(watch, new T.HemisphereLight("#fff", "#222", 1.4));
-    const key = new T.DirectionalLight("#fff", 2.2);
-    key.position.set(-2, 3, 4);
-    scene.add(key);
-    let second = -1;
-    function paint(s: number, done: number) {
+    const SW = CW - 0.17,
+      SH = CH - 0.17;
+    const pane = new T.Shape(Array.from({ length: 96 }, (_, i) => new T.Vector2(...squircle(SW, SH, (i / 96) * Math.PI * 2))));
+    const sheet = new T.ShapeGeometry(pane);
+    const at = sheet.attributes.position,
+      uv = sheet.attributes.uv;
+    for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / SW + 0.5, at.getY(i) / SH + 0.5);
+    const screen = new T.Mesh(sheet, new T.MeshBasicMaterial({ map: dial, toneMapped: false }));
+    screen.position.z = 0.1475;
+    watch.add(screen);
+    scene.add(watch);
+    const key = new T.DirectionalLight("#fff", 1.5);
+    key.position.set(-2.5, 3, 5);
+    const fill = new T.DirectionalLight("#fff", 0.7);
+    fill.position.set(4, -1, 3);
+    scene.add(key, fill);
+
+    const route = Array.from({ length: 90 }, (_, i) => {
+      const a = (i / 89) * 5.3,
+        r = 1 + 0.22 * Math.sin(3 * a + 0.6) + 0.12 * Math.cos(5 * a);
+      return [FW * 0.5 + Math.cos(a + 0.5) * r * 168, FH * 0.5 + Math.sin(a + 0.5) * r * 176];
+    });
+    let stamp = "";
+    function paint(s: number, slide: number) {
       const c = face.getContext("2d")!;
-      const say = (t: string, x: number, y: number, size: number, color: string, weight = 700, align: CanvasTextAlign = "left") => {
+      const say = (t: string, x: number, y: number, size: number, color: string, weight = 700, align: CanvasTextAlign = "center") => {
         c.font = `${weight} ${size}px "Manrope Variable",sans-serif`;
         c.fillStyle = color;
         c.textAlign = align;
         c.fillText(t, x, y);
       };
+      const clock = (v: number) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
       c.fillStyle = "#000";
-      c.fillRect(0, 0, 512, 608);
-      say("Corrida leve · 2/3", 40, 128, 38, "#fff");
-      say(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, 34, 278, 146, LIME, 800);
-      c.fillStyle = "#2a2c2e";
+      c.fillRect(0, 0, FW, FH);
+      c.save();
+      c.translate(0, -slide * FH);
+      say("Correr · 2/3", FW / 2, 158, 45, LIME, 750);
+      say(clock(752 - s), FW / 2, 338, 184, "#fff", 800);
+      const km = (2.27 + s * 0.0031).toFixed(2).replace(".", ",");
+      for (const [v, u, x] of [[km, "km", 0.2], ["5:19", "média /km", 0.5], [String(142 + (s % 4)), "bpm", 0.8]] as const) {
+        say(v, FW * x, 462, 68, "#fff", 700);
+        say(u, FW * x, 506, 32, "#9a9da2", 600);
+      }
+      say("Ritmo confortável", FW / 2, 596, 42, "#fff", 650);
+      say(clock(724 + s), FW / 2, 660, 34, "#9a9da2", 600);
+      // Percurso
+      c.translate(0, FH);
       c.beginPath();
-      c.roundRect(40, 322, 432, 14, 7);
-      c.fill();
-      c.fillStyle = LIME;
+      c.rect(0, 0, FW, FH);
+      c.clip();
+      c.lineCap = c.lineJoin = "round";
+      c.strokeStyle = "#1c2420";
+      c.lineWidth = 15;
+      for (let i = -3; i < 9; i++) {
+        c.beginPath();
+        c.moveTo(-20, i * 118 + 20);
+        c.lineTo(FW + 20, i * 118 + 190);
+        c.moveTo(i * 124, -10);
+        c.lineTo(i * 124 - 130, FH + 10);
+        c.stroke();
+      }
+      const done = Math.max(2, Math.floor(clamp((slide - 0.35) / 0.65) * route.length));
+      c.strokeStyle = LIME;
+      c.lineWidth = 17;
       c.beginPath();
-      c.roundRect(40, 322, 432 * done, 14, 7);
-      c.fill();
-      say((2.27 + (s - 768) * 0.0031).toFixed(2).replace(".", ","), 40, 432, 62, "#fff", 800);
-      say("km", 40, 474, 32, "#b9bcc0");
-      say(String(142 + (s % 5)), 472, 432, 62, "#fff", 800, "right");
-      say("bpm", 472, 474, 32, "#b9bcc0", 700, "right");
+      route.slice(0, done).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.stroke();
+      const [hx, hy] = route[done - 1];
+      for (const [r, color] of [[25, "#000"], [17, LIME]] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(hx, hy, r, 0, 7);
+        c.fill();
+      }
+      const pill = (t: string, y: number, color: string) => {
+        c.font = '700 38px "Manrope Variable",sans-serif';
+        const w = c.measureText(t).width + 48;
+        c.fillStyle = "#000";
+        c.beginPath();
+        c.roundRect(FW / 2 - w / 2, y - 44, w, 64, 32);
+        c.fill();
+        say(t, FW / 2, y, 38, color);
+      };
+      pill(km + " km", 104, "#fff");
+      pill("Subida 14 m", FH - 76, LIME);
+      c.restore();
       dial.needsUpdate = true;
     }
+    const home = new T.Vector3();
     views.push({
       canvas, section, near, scene, camera,
       resize(w, h) {
+        const m = small(),
+          z = m ? 9.6 : 7.6,
+          half = Math.tan((12 * Math.PI) / 180) * z;
         camera.aspect = w / h;
-        const m = small();
-        const z = m ? 9.4 : 7.2;
         camera.position.set(0, 0, z);
         camera.updateProjectionMatrix();
-        const half = Math.tan((14 * Math.PI) / 180) * z;
-        watch.position.set(m ? 0 : -half * camera.aspect * 0.46, m ? half * 0.36 : 0, 0);
-        watch.userData.y = watch.position.y;
-        watch.scale.setScalar(m ? 1.12 : 1.45);
+        home.set(m ? 0 : -half * Math.min(camera.aspect, 1.9) * 0.44, m ? half * 0.4 : 0, 0);
+        watch.scale.setScalar(m ? 1.08 : 1.56);
       },
       update(p, time) {
-        watch.rotation.set(mix(0.5, -0.32, p) - pointer.y * 0.12, mix(-1.5, 0.75, ease(0, 1, p)) + pointer.x * 0.25, mix(0.32, -0.12, p));
-        watch.position.y = watch.userData.y + mix(-0.5, 0.4, p);
-        const now = 768 + Math.floor(time) % 120;
-        if (now !== second) paint((second = now), clamp(0.2 + ((now - 768) / 120) * 0.7));
+        // Entra de lado, mostrando coroa e pulseira, e para quase de frente.
+        const turn = ease(0, 0.42, p),
+          rest = ease(0.8, 1, p);
+        watch.rotation.set(
+          mix(0.42, 0.1, turn) - pointer.y * 0.1,
+          mix(-1.12, -0.34, turn) + rest * 0.5 + pointer.x * 0.2 + Math.sin(time * 0.6) * 0.03,
+          mix(0.3, 0.06, turn),
+        );
+        watch.position.set(home.x, home.y + (1 - turn) * -0.25 + Math.sin(time * 0.9) * 0.015, (1 - turn) * 0.5);
+        const second = Math.floor(time) % 300,
+          slide = ease(0.5, 0.74, p);
+        const next = second + "|" + slide.toFixed(3);
+        if (next !== stamp) paint(second, slide), (stamp = next);
       },
     });
   }
