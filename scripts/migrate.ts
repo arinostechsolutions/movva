@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { importClubs } from "./clubs";
 import { importZip } from "./zip";
+import { importBrasil } from "./brasil";
 import { readFileSync } from "node:fs";
 async function main() {
   if (!process.env.DATABASE_URL) throw Error("DATABASE_URL ausente");
@@ -16,6 +17,7 @@ async function main() {
         return;
       await importClubs(tx);
       await importZip(tx);
+      await importBrasil(tx);
       const batch =
         await tx`insert into radar_imports(batch) values('lagos-20261215') on conflict do nothing returning batch`;
       const reportsPatch =
