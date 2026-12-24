@@ -39,7 +39,6 @@
 .lpLine.two{translate:calc(var(--p)*34vw) 0;color:var(--lime)}
 .lpLine>span{display:block;white-space:nowrap}
 .lpLead{position:absolute;left:var(--side);right:var(--side);bottom:calc(40px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:20px 40px;opacity:calc(1 - var(--p)*2.6)}
-.lpLead p{max-width:24em}
 .lp .lpStill{position:absolute;right:var(--side);top:calc(80px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:#fff;opacity:calc(.85 - var(--p)*3)}
 
 /* 2. Manifesto: as palavras acendem e a rota se desenha. */
@@ -121,7 +120,7 @@
 @media(max-width:760px),(max-width:1000px) and (orientation:portrait){
  .lpRun{right:12px;height:24vh}
  .lpRun span{display:none}
- .lpHero h1{bottom:clamp(222px,31svh,280px);font-size:min(20.6vw,20vh)}
+ .lpHero h1{bottom:clamp(136px,19svh,180px);font-size:min(20.6vw,20vh)}
  .lpLead{flex-direction:column;align-items:stretch}
  .lpFrame{clip-path:inset(calc(var(--p)*20%) calc(var(--p)*12%) round calc(var(--p)*28px))}
  .lpWords .lpStick{align-items:start;padding-top:15svh}
