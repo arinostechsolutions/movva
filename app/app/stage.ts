@@ -30,12 +30,12 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
   const renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.setClearColor(0, 0);
-  let ratio = Math.min(devicePixelRatio || 1, small() ? 2 : 1.6);
+  let ratio = Math.min(devicePixelRatio || 1, small() ? 1.75 : 1.6);
   const loader = new T.TextureLoader();
   const picture = async (url: string) => {
     const t = await loader.loadAsync(url);
     t.colorSpace = T.NoColorSpace;
-    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    t.anisotropy = Math.min(small() ? 4 : 16, renderer.capabilities.getMaxAnisotropy());
     return t;
   };
   const pointer = new T.Vector2(),
@@ -248,7 +248,11 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
     const plane = new T.PlaneGeometry(1, 1);
     const sheets = screens.map((name, chapter) => {
       const map = { value: null as T.Texture | null };
-      picture(`/app/${name}-camadas.webp`).then((t) => (map.value = t));
+      picture(`/app/${name}-camadas.webp`).then((t) => {
+        // Sobe para a placa já, e não no quadro em que a tela aparece.
+        renderer.initTexture(t);
+        map.value = t;
+      });
       return (atlas as unknown as Record<string, number[][]>)[name].map(([x, y, w, h, ax, ay, aw, ah], i, all) => {
         const u = {
           uMap: map,
@@ -305,11 +309,12 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
             const show = enter * (1 - leave),
               on = show > 0.002 && !!s.u.uMap.value;
             s.sheet.visible = on;
-            s.shade.visible = on;
+            s.shade.visible = false;
             if (!on) continue;
             const open = ease(first ? 0.42 : 0.24, 0.56, l) * (1 - (last ? 0 : ease(0.7, 0.9, l)));
             const lift = open * (0.2 + s.wave * 0.2) + (1 - enter) * 0.7;
             s.u.uLift.value = clamp(open * 1.2);
+            s.shade.visible = open > 0.01;
             s.u.uAlpha.value = show;
             s.sheet.position.set(s.px * (1 + open * 0.12), s.py * (1 + open * (small() ? 0.06 : 0.1)) - leave * 0.12, 0.004 + lift);
             s.sheet.renderOrder = 3 + s.chapter * 2 + lift;
@@ -610,6 +615,12 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
   views.forEach(fit);
   // Compila antes de aparecer, sem travar a rolagem.
   await Promise.all(views.map((v) => renderer.compileAsync(v.scene, v.camera).catch(() => {})));
+  // Um quadro de cada cena fora da vista: geometria e texturas sobem de uma vez.
+  for (const v of views) {
+    v.update(0.3, 0, 0);
+    draw(v);
+    await new Promise((r) => setTimeout(r));
+  }
   const watchView = new IntersectionObserver((list) => {
     for (const e of list) {
       const v = views.find((x) => x.canvas === e.target);
