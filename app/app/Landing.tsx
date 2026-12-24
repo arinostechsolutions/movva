@@ -339,12 +339,13 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lpWatch" data-scene="through">
+        <section className="lpWatch" data-scene="pin">
+          <div className="lpStick lpWatchIn">
           <canvas className="lpView" data-view="watch" aria-hidden="true" />
           <div className="lpWrist" aria-hidden="true">
             <div className="lpBand" />
             <div className="lpCase">
-              <span>Corrida leve · 2/3</span>
+              <span>Correr · 2/3</span>
               <b>12:48</b>
               <i>
                 <u />
@@ -369,6 +370,7 @@ export default function Landing() {
               EM CASA.
             </h2>
             <p>Envie o treino ao Apple Watch e siga cada etapa no pulso. Na volta, ele se junta ao seu histórico.</p>
+          </div>
           </div>
         </section>
 

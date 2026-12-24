@@ -75,7 +75,8 @@
 .lpDots i[data-on]{opacity:1}
 
 /* 4. Relógio. */
-.lpWatch{position:relative;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:40px;min-height:120vh;padding:10vh var(--side);overflow:clip;background:var(--black)}
+.lpWatch{height:200vh;background:var(--black)}
+.lpWatchIn{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:40px;padding:0 var(--side)}
 .lpWatch h2{font-size:min(10vw,20vh)}
 .lpWatch p{max-width:25em;margin-top:28px}
 .lpWrist{position:relative;justify-self:center;width:min(30vw,390px);translate:0 calc((.5 - var(--p))*46vh);rotate:calc((var(--p) - .5)*-26deg)}
@@ -131,12 +132,13 @@
  .lpSay article{right:var(--side);width:auto;bottom:calc(52px + env(safe-area-inset-bottom))}
  .lpSay p{font-size:16px}
  .lpDots{bottom:calc(26px + env(safe-area-inset-bottom))}
- .lpWatch{grid-template-columns:1fr;gap:0;padding-top:0}
+ .lpWatchIn{grid-template-columns:1fr;align-content:end;gap:0;padding-bottom:9svh}
  .lpWrist{width:58vw}
  .lpCase{font-size:15px}
- .lpBand{height:24vh}
- .lpWatch h2{font-size:21vw}
- .lpWatchSay{padding-top:6vh}
+ .lpBand{height:12vh}
+ .lpWatch h2{font-size:min(18vw,11svh)}
+ .lpWatch p{margin-top:16px}
+ .lpWatchSay{padding-top:3vh}
  .lpWindow{clip-path:inset(calc((1 - var(--o))*32%) calc((1 - var(--o))*20%) round calc((1 - var(--o))*28px))}
  .lpGrow h2{font-size:min(25vw,20vh)}
  .lpEnd h2{font-size:15vw}
@@ -185,10 +187,11 @@
 .lp[data-gl] .lpWords{height:340vh}
 .lp[data-gl] .lpWords h2{max-width:min(11em,64vw)}
 .lp[data-gl] .lpWords h2{font-size:min(8.4vw,17vh)}
-.lp[data-gl] .lpWatch{min-height:150vh}
+.lp[data-gl] .lpWatch{height:320vh}
 .lpWatchSay{position:relative}
+/* O produto primeiro; o texto entra quando o relógio termina o giro. */
+.lp[data-gl] .lpWatchSay{opacity:clamp(0,calc((var(--p) - .2)*7),1);translate:0 calc((1 - clamp(0,calc((var(--p) - .2)*7),1))*40px)}
 @media(max-width:760px),(max-width:1000px) and (orientation:portrait){
  .lp[data-gl] .lpWords h2{max-width:none;font-size:min(15.4vw,10svh)}
  .lpPlace strong{font-size:17.5vw}
- .lp[data-gl] .lpWatch{min-height:125svh;align-content:end;padding-bottom:9vh}
 }
