@@ -62,9 +62,9 @@ export async function challenge(raw:unknown) {
   return {nonce};
 }
 export async function socialLogin(raw:unknown,session:string,quota:(k:string,n:number)=>Promise<void>){
-  const {provider:p,nonce,idToken,full_name,termsVersion,password}=z.object({
+  const {provider:p,nonce,idToken,full_name,termsVersion,password,prepAIv1}=z.object({
     provider,nonce:z.string().regex(/^[a-f0-9]{64}$/),idToken:z.string().min(50).max(12000),
-    full_name:z.string().optional(),termsVersion:z.string().optional(),password:z.string().max(128).optional()
+    prepAIv1:z.boolean().optional(),full_name:z.string().optional(),termsVersion:z.string().optional(),password:z.string().max(128).optional()
   }).parse(raw);
   check(await one(sql`delete from mobile_challenges where provider=${p} and nonce_hash=${digest(nonce)} and expires>now() returning provider`),failed);
   const claims=await identity(p,idToken,nonce);
@@ -85,8 +85,8 @@ export async function socialLogin(raw:unknown,session:string,quota:(k:string,n:n
     if(termsVersion!==version || !full_name || password)return {needs:"register"};
     const full=person.parse(full_name);
     await quota("register",80);
-    account=sql`insert into athletes(name,full_name,email,terms_version,accepted_at,founding_member_at)
-      values(${publicName(full)},${full},${email},${version},now(),case when ${founderEnrollmentOpen()} then now() end) returning id`;
+    account=sql`insert into athletes(name,full_name,email,terms_version,accepted_at,prep_ai_v1_at,founding_member_at)
+      values(${publicName(full)},${full},${email},${version},now(),case when ${prepAIv1===true} then now() end,case when ${founderEnrollmentOpen()} then now() end) returning id`;
   }
   try {
     check(await one(sql`with account as (${account}), onboarding as (

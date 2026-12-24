@@ -8,6 +8,7 @@ alter table athletes
  add column if not exists email text,
  add column if not exists password_hash text,
  add column if not exists mobile_onboarded_at timestamptz,
+ add column if not exists prep_ai_v1_at timestamptz,
  add column if not exists full_name text,
  add column if not exists birth_date date,
  add column if not exists gender text,

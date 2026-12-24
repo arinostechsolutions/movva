@@ -230,8 +230,16 @@ async function handle(b: any) {
     return {};
   }
   const a = await signedIn(session);
-  if(action==="racePrep"){
+  if(action==="prepPermission"){
     check(a?.email,"Entre na sua conta.");
+    await quota("prepPermission:"+a.id,30);
+    const enabled=z.boolean().parse(b.prepAIv1);
+    await q(sql`update athletes set prep_ai_v1_at=case when ${enabled} then now() else null end where id=${a.id}`);
+    return {prepAIv1:enabled};
+  }
+  if(action==="racePrep"||action==="accountPrep"){
+    check(a?.email,"Entre na sua conta.");
+    if(action==="accountPrep"&&!a.prep_ai_v1_at)return {localOnly:true};
     await quota("racePrep:"+a.id,8);
     return racePrep(b.request);
   }
@@ -393,6 +401,7 @@ async function handle(b: any) {
         !panel && a
           ? {
               onboarded: Boolean(a.mobile_onboarded_at),
+              prepAIv1:Boolean(a.prep_ai_v1_at),
               name: a.name,
               email: a.email,
               ambassadorBadge: a.ambassador?.badge,
