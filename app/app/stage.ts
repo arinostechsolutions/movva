@@ -25,7 +25,7 @@ const ease = (a: number, b: number, v: number) => {
 const LIME = "#e3ff00";
 const small = () => innerWidth <= 760 || (innerWidth <= 1000 && innerHeight > innerWidth);
 
-export async function createStage(page: HTMLElement, screens: string[], onReady: () => void): Promise<Stage> {
+export async function createStage(page: HTMLElement, screens: { phone: string[]; group: string[] }, onReady: () => void): Promise<Stage> {
   const gl = document.createElement("canvas");
   const renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping;
@@ -194,8 +194,10 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
   }
 
   // ---------- 3. Telefone: a interface sai do vidro em camadas ----------
-  {
-    const { canvas, section, near } = slot("phone");
+  const mark = await picture("/app/marca.webp");
+  const phoneScene = (name: "phone" | "group", screens: string[]) => {
+    const crowd = name === "group";
+    const { canvas, section, near } = slot(name);
     const scene = new T.Scene();
     scene.environment = reflections;
     const camera = new T.PerspectiveCamera(26, 1, 0.1, 60);
@@ -237,7 +239,6 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
       add(lens, metal, 0.31, y, -0.145);
       add(new T.CircleGeometry(0.068, 40), ink, 0.31, y, -0.1712).rotation.y = Math.PI;
     }
-    const mark = await picture("/app/marca.webp");
     const logo = add(new T.PlaneGeometry(0.62, 0.62 * (mark.image.height / mark.image.width)), new T.MeshBasicMaterial({ map: mark, transparent: true, toneMapped: false }), 0, -0.02, -0.1245);
     logo.rotation.y = Math.PI;
     add(new T.ShapeGeometry(outline(W, H, R), 20), new T.MeshBasicMaterial({ color: new T.Color().setRGB(0.965, 0.965, 0.969, T.SRGBColorSpace), toneMapped: false }), 0, 0, -0.008);
@@ -276,7 +277,11 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
       });
     });
     // giro x, y, z | posição x, y | escala
-    const poses = small()
+    const poses = crowd
+      ? small()
+        ? [[0.12, 0.42, -0.04, 0, -0.17, 1], [0.2, -0.5, 0.05, 0, -0.17, 1], [0.14, 0.46, -0.04, 0, -0.17, 1], [0.2, -0.46, 0.05, 0, -0.17, 1], [0.1, 0.36, -0.03, 0, -0.17, 1]]
+        : [[0.14, -0.5, 0.05, 1.12, 0, 1.02], [0.3, -0.68, 0.1, 1.05, 0, 1.06], [0.12, 0.5, -0.06, 1.12, 0, 1.02], [0.32, -0.62, 0.09, 1.08, 0, 1.05], [0.1, 0.4, -0.04, 1.12, 0, 1.03]]
+      : small()
       ? [[0.1, -0.5, 0.05, 0, 0.1, 1], [0.24, 0.55, -0.06, 0, 0.1, 1], [0.06, -0.42, 0.04, 0, 0.1, 1], [0.28, 0.5, -0.05, 0, 0.1, 1], [0.16, -0.46, 0.05, 0, 0.1, 1]]
       : [[0.14, -0.62, 0.07, 0.1, 0, 1.02], [0.34, 0.68, -0.12, 0.15, 0, 1.08], [0.08, -0.55, 0.05, 0.1, 0, 1.02], [0.38, 0.6, -0.1, 0.12, 0, 1.06], [0.2, -0.64, 0.08, 0.1, 0, 1.04]];
     views.push({
@@ -294,9 +299,10 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
         const next = Math.min(n - 1, i + 1),
           turn = ease(0.72, 1, local);
         const pose = poses[i].map((v, k) => mix(v, poses[next][k], turn));
-        const flip = 1 - ease(0, 0.42, at);
-        phone.rotation.set(pose[0] + pointer.y * -0.1, pose[1] + pointer.x * 0.22 - flip * Math.PI * 1.15, pose[2] + Math.sin(time * 0.7) * 0.012);
-        phone.position.set(pose[3], pose[4] + (small() ? 0.22 : 0.02) - flip * 0.5 + Math.sin(time * 0.9) * 0.018, 0);
+        const flip = crowd ? 0 : 1 - ease(0, 0.42, at),
+          rise = crowd ? 1 - ease(0, 0.3, at) : 0;
+        phone.rotation.set(pose[0] + pointer.y * -0.1, pose[1] + pointer.x * 0.22 - flip * Math.PI * 1.15 + rise * 0.9, pose[2] + Math.sin(time * 0.7) * 0.012);
+        phone.position.set(pose[3], pose[4] + (small() ? (crowd ? 0.2 : 0.22) : 0.02) - flip * 0.5 - rise * 0.55 + Math.sin(time * 0.9) * 0.018, 0);
         phone.scale.setScalar(pose[5] * (1 - flip * 0.12));
         for (const list of sheets)
           for (const s of list) {
@@ -311,7 +317,7 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
             s.sheet.visible = on;
             s.shade.visible = false;
             if (!on) continue;
-            const open = ease(first ? 0.42 : 0.24, 0.56, l) * (1 - (last ? 0 : ease(0.7, 0.9, l)));
+            const open = ease(first ? (crowd ? 0.3 : 0.42) : 0.24, 0.56, l) * (1 - (last ? 0 : ease(0.7, 0.9, l)));
             const lift = open * (0.2 + s.wave * 0.2) + (1 - enter) * 0.7;
             s.u.uLift.value = clamp(open * 1.2);
             s.shade.visible = open > 0.01;
@@ -322,7 +328,9 @@ export async function createStage(page: HTMLElement, screens: string[], onReady:
           }
       },
     });
-  }
+  };
+  phoneScene("phone", screens.phone);
+  phoneScene("group", screens.group);
 
   // ---------- 4. Relógio ----------
   {

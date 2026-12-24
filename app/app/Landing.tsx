@@ -5,6 +5,13 @@ import { cities } from "../../lib/shared";
 import type { Stage } from "./stage";
 
 const join = "/?criar=1";
+const login = "/?entrar=1";
+const menu = [
+  ["recursos", "O app"],
+  ["relogio", "Relógio"],
+  ["comunidades", "Comunidades"],
+  ["regiao", "Região"],
+];
 const chapters = [
   {
     word: "TREINE",
@@ -35,6 +42,38 @@ const chapters = [
     screen: "radar",
     title: "As provas perto de você.",
     text: "Data, cidade, valor de referência e a avaliação de quem já correu.",
+  },
+];
+const crowd = [
+  {
+    tab: "Crie",
+    screen: "g-inicio",
+    title: "Crie a sua comunidade",
+    text: "Dê nome, foto e cidade. Escolha se ela é aberta, com aprovação ou só por convite.",
+  },
+  {
+    tab: "Engaje",
+    screen: "g-mural",
+    title: "Engaje seus amigos",
+    text: "Treinos, conquistas e avisos no mural. Um toque em apoiar e a turma segue junto.",
+  },
+  {
+    tab: "Dispute",
+    screen: "g-ranking",
+    title: "Entre no ranking",
+    text: "Vale quem cumpre a própria meta da semana, e não só quem corre mais.",
+  },
+  {
+    tab: "Marque",
+    screen: "g-agenda",
+    title: "Marque o próximo treino",
+    text: "Dia, hora e lugar combinados. Quem vai confirma presença no app.",
+  },
+  {
+    tab: "Convide",
+    screen: "g-convite",
+    title: "Chame todo mundo",
+    text: "Mande o convite por link ou mostre o QR Code no fim do treino.",
   },
 ];
 // A ordem segue a costa: é o caminho que a câmera percorre no relevo.
@@ -70,9 +109,47 @@ function Clip({ name, flat }: { name: string; flat?: boolean }) {
   );
 }
 
+// Telefone em HTML, usado quando não há 3D.
+function Device({ screens, step }: { screens: string[]; step: number }) {
+  return (
+    <div className="lpDevice" data-phone>
+      <div className="lpBody">
+        <div className="lpGlass">
+          {screens.map((name, i) => (
+            <img
+              key={name}
+              src={`/app/${name}.webp`}
+              alt=""
+              width={603}
+              height={1311}
+              decoding="async"
+              loading="lazy"
+              data-at={i === step ? "on" : i < step ? "past" : "next"}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+function Soon({ store, path }: { store: string; path: string }) {
+  return (
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={path} />
+      </svg>
+      <span>
+        <em>Em breve na</em>
+        {store}
+      </span>
+    </li>
+  );
+}
+
 export default function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
+  const [group, setGroup] = useState(0);
   const [still, freeze] = useState(false);
   const paused = useRef(false);
   const stage = useRef<Stage | null>(null);
@@ -95,7 +172,7 @@ export default function Landing() {
       film.play().catch(() => {});
       import("./stage")
         .then(async (m) => {
-          const made = await m.createStage(page, chapters.map((c) => c.screen), () => {
+          const made = await m.createStage(page, { phone: chapters.map((c) => c.screen), group: crowd.map((c) => c.screen) }, () => {
             if (alive) page.dataset.gl = "on";
           });
           if (!alive) return made.dispose();
@@ -112,8 +189,8 @@ export default function Landing() {
     let boxes: { el: HTMLElement; top: number; run: number; through: boolean }[] = [];
     let total = 1,
       y = scrollY,
-      frame = 0,
-      shown = -1;
+      frame = 0;
+    const shown: Record<string, number> = {};
     function measure() {
       total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       boxes = scenes.map((el) => {
@@ -137,14 +214,16 @@ export default function Landing() {
         if (p < -0.4 || p > 1.4) continue;
         b.el.style.setProperty("--p", clamp(p).toFixed(4));
         progress?.set(b.el, clamp(p));
-        if (b.el.dataset.steps) {
-          const next = Math.min(chapters.length - 1, Math.floor(clamp(p) * chapters.length));
-          if (next !== shown) setStep((shown = next));
+        const kind = b.el.dataset.steps;
+        if (kind) {
+          const n = kind === "phone" ? chapters.length : crowd.length;
+          const next = Math.min(n - 1, Math.floor(clamp(p) * n));
+          if (next !== shown[kind]) (kind === "phone" ? setStep : setGroup)((shown[kind] = next));
         }
       }
       // Logo escuro quando a cena no topo da tela tem fundo claro.
       const top = lights.find((l) => l.getBoundingClientRect().top <= 40 && l.getBoundingClientRect().bottom > 40);
-      page.dataset.ink = top && !(top.dataset.steps && shown === 1) ? "dark" : "light";
+      page.dataset.ink = top && !(top.dataset.steps === "phone" && shown.phone === 1) ? "dark" : "light";
       const done = clamp(y / total);
       page.style.setProperty("--run", done.toFixed(4));
       const km = page.querySelector("[data-km]");
@@ -181,11 +260,13 @@ export default function Landing() {
     page.querySelectorAll("[data-in]").forEach((v) => reveal.observe(v));
 
     // O telefone acompanha o cursor. Só onde existe cursor.
-    const phone = page.querySelector<HTMLElement>("[data-phone]");
+    const phones = page.querySelectorAll<HTMLElement>("[data-phone]");
     function tilt(e: PointerEvent) {
       if (e.pointerType !== "mouse" || calm.matches) return;
-      phone?.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
-      phone?.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3));
+      phones.forEach((phone) => {
+        phone.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
+        phone.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3));
+      });
     }
     addEventListener("pointermove", tilt, { passive: true });
     page.dataset.live = "1";
@@ -204,6 +285,15 @@ export default function Landing() {
     };
   }, []);
 
+  // Leva ao ponto da rolagem em que a aba está aberta.
+  function open(i: number) {
+    const el = root.current!.querySelector<HTMLElement>(".lpGroup")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({
+      top: el.getBoundingClientRect().top + scrollY + ((i + 0.5) / crowd.length) * (el.offsetHeight - innerHeight),
+      behavior: calm ? "auto" : "smooth",
+    });
+  }
   function toggle() {
     paused.current = !still;
     freeze(!still);
@@ -227,9 +317,19 @@ export default function Landing() {
         <a href="/" aria-label="MOVVA, página inicial">
           <img src="/movva.svg?v=5" alt="" width={116} />
         </a>
-        <a className="lpPill" href={join}>
-          Criar conta
-        </a>
+        <div className="lpNav">
+          <div>
+            {menu.map(([id, name]) => (
+              <a key={id} href={"#" + id}>
+                {name}
+              </a>
+            ))}
+          </div>
+          <a href={login}>Entrar</a>
+          <a className="lpPill" href={join}>
+            Criar conta
+          </a>
+        </div>
       </div>
       <div className="lpRun" aria-hidden="true">
         <i>
@@ -293,7 +393,8 @@ export default function Landing() {
         <section
           className="lpPhone"
           data-scene="pin"
-          data-steps="1"
+          id="recursos"
+          data-steps="phone"
           data-light
           data-step={step}
           style={{ "--count": chapters.length } as CSSProperties}
@@ -306,23 +407,7 @@ export default function Landing() {
               </div>
             ))}
             <canvas className="lpView" data-view="phone" aria-hidden="true" />
-            <div className="lpDevice" data-phone>
-              <div className="lpBody">
-                <div className="lpGlass">
-                  {chapters.map((c, i) => (
-                    <img
-                      key={c.screen}
-                      src={`/app/${c.screen}.webp`}
-                      alt=""
-                      width={603}
-                      height={1311}
-                      decoding="async"
-                      data-at={i === step ? "on" : i < step ? "past" : "next"}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+            <Device screens={chapters.map((c) => c.screen)} step={step} />
             <div className="lpSay">
               {chapters.map((c, i) => (
                 <article key={c.word} data-on={i === step || undefined}>
@@ -339,7 +424,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lpWatch" data-scene="pin">
+        <section className="lpWatch" id="relogio" data-scene="pin">
           <div className="lpStick lpWatchIn">
           <canvas className="lpView" data-view="watch" aria-hidden="true" />
           <div className="lpWrist" aria-hidden="true">
@@ -374,6 +459,40 @@ export default function Landing() {
           </div>
         </section>
 
+        <section
+          className="lpGroup"
+          id="comunidades"
+          data-scene="pin"
+          data-steps="group"
+          data-light
+          style={{ "--count": crowd.length } as CSSProperties}
+        >
+          <div className="lpStick">
+            <canvas className="lpView" data-view="group" aria-hidden="true" />
+            <Device screens={crowd.map((c) => c.screen)} step={group} />
+            <div className="lpGroupSay">
+              <h2>
+                Crie comunidades.
+                <br />
+                Engaje seus amigos.
+              </h2>
+              <ul>
+                {crowd.map((c, i) => (
+                  <li key={c.tab} data-on={i === group || undefined}>
+                    <button type="button" aria-current={i === group ? "step" : undefined} onClick={() => open(i)}>
+                      <span>{c.tab}</span>
+                      <b>{c.title}</b>
+                    </button>
+                    <div>
+                      <p>{c.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         <section className="lpGrow" data-scene="pin">
           <div className="lpStick">
             <div className="lpWindow">
@@ -386,7 +505,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lpCities" data-scene="pin" aria-label="Cidades onde a MOVVA começa">
+        <section className="lpCities" id="regiao" data-scene="pin" aria-label="Cidades onde a MOVVA começa">
           <div className="lpLand">
             <canvas className="lpView" data-view="land" aria-hidden="true" />
             <p>Começamos em casa, na Região dos Lagos.</p>
@@ -421,7 +540,19 @@ export default function Landing() {
             <a className="lpCta" href={join}>
               Criar minha conta <ArrowRight size={20} />
             </a>
-            <p>É a mesma conta do app. Janeiro de 2027, para iPhone e Apple Watch.</p>
+            <p>
+              Enquanto o app não chega às lojas, use a MOVVA pelo navegador. <a href={login}>Entrar na minha conta</a>
+            </p>
+            <ul className="lpStores">
+              <Soon
+                store="App Store"
+                path="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+              />
+              <Soon
+                store="Google Play"
+                path="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"
+              />
+            </ul>
           </div>
         </section>
       </main>
@@ -430,8 +561,8 @@ export default function Landing() {
           <a href="/termos">Termos</a>
           <a href="/privacidade">Privacidade</a>
           <a href="/contato">Contato</a>
+          <a href="/app/creditos.txt">Créditos</a>
         </span>
-        <span>Telas com dados de demonstração. Vídeos: Mixkit. Relevo: Mapzen, com dados SRTM (NASA/USGS) e ETOPO1 (NOAA).</span>
       </div>
     </div>
   );

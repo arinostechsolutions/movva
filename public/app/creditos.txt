@@ -1,0 +1,6 @@
+﻿MOVVA · Créditos da página do app
+
+Telas do app com dados de demonstração.
+Vídeos: Mixkit (https://mixkit.co/license/).
+Relevo: Mapzen Terrain Tiles, com dados SRTM (NASA/USGS) e ETOPO1 (NOAA).
+3D: Three.js (licença MIT). Ícones das lojas: Simple Icons. As marcas pertencem à Apple e ao Google.
