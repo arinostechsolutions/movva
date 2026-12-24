@@ -4,6 +4,10 @@ process.env.APP_VERSION ||=
 
 export default {
   devIndicators: false,
+  // The folder cannot be app/app: Railway builds in /app and Next then serves that page at "/".
+  async rewrites() {
+    return [{ source: "/app", destination: "/aplicativo" }];
+  },
   async headers() {
     return [
       {
