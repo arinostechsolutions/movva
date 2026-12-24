@@ -356,7 +356,6 @@ export default function Landing() {
               </span>
             </h1>
             <div className="lpLead">
-              <p>O app de corrida e caminhada da MOVVA chega em janeiro de 2027.</p>
               <a className="lpCta" href={join}>
                 Criar minha conta <ArrowRight size={20} />
               </a>

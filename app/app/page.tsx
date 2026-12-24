@@ -3,7 +3,7 @@ import Landing from "./Landing";
 
 const title = "MOVVA · Seu ritmo. Sua região.";
 const description =
-  "O app de corrida e caminhada que ajusta o treino ao seu dia, conecta você à sua comunidade e mostra as provas da região. Janeiro de 2027.";
+  "O app de corrida e caminhada que ajusta o treino ao seu dia, conecta você à sua comunidade e mostra as provas da região.";
 export const metadata = {
   metadataBase: new URL("https://movvaaplicativo.com.br"),
   title,
