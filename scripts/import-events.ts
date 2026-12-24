@@ -5,6 +5,7 @@ import postgres from "postgres";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { today } from "../lib/shared";
+import { importInfo } from "../lib/event-place";
 import { parseAgent, linkKey, titleKey } from "../lib/agent";
 import { eventInput, datesOk, datesMessage, EventInput } from "../lib/reviews";
 
@@ -139,7 +140,7 @@ async function main() {
     await db.begin(async (tx) => {
       for (const e of inserts)
         await tx`insert into radar_events(title,city,sport,place,starts,kind,details,organizer,price,registration,website,opens,closes,ends,checked,info)
-          values(${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day},${JSON.stringify(highlights.get(e) ? { highlight: highlights.get(e), highlightAi: true } : {})}::jsonb)`;
+          values(${e.title},${e.city},${e.sport},${e.place},${e.starts},${e.kind},${e.details},${e.organizer},${e.price},${e.registration},${e.website},${e.opens},${e.closes},${e.ends},${day},${JSON.stringify(importInfo(e, highlights.get(e)))}::jsonb)`;
       for (const [id, e] of updates)
         await tx`update radar_events set title=${e.title},place=${e.place},starts=${e.starts},ends=${e.ends},price=${e.price},registration=${e.registration},
           opens=${e.opens},closes=${e.closes},details=${e.details},organizer=${e.organizer},checked=${day} where id=${id}`;
