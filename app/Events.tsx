@@ -19,6 +19,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import { api, cities, fmt, EventItem } from "../lib/shared";
+import { eventUf, stateName, stateOptions, BRASIL } from "../lib/event-place";
 import { clockRJ, cost, finished, stage, Opinion, Race } from "../lib/races";
 import Feedback, { type Evidence } from "./Feedback";
 
@@ -112,8 +113,9 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Events({
-  city, locate, open, preferredCity, interests = [], plan, firstRace=false,
+  uf, setUf, city, locate, open, preferredCity, interests = [], plan, firstRace=false,
 }: {
+  uf: string; setUf: (uf: string) => void;
   city: string; locate: (city: string) => void;
   firstRace?:boolean; plan?:Plan; preferredCity?: string; interests?: string[];
   open: (e: Race) => void;
@@ -258,7 +260,7 @@ export function Events({
         }
       });
   }
-  useEffect(() => show(PAGE), [period, city, price, term, special, series, km, weekend, saved]);
+  useEffect(() => show(PAGE), [period, uf, city, price, term, special, series, km, weekend, saved]);
   useEffect(() => {
     if (period === "Histórico" && !past) loadPast();
   }, [period, past, retry, now.slice(0, 10)]);
@@ -273,6 +275,7 @@ export function Events({
   const matches = (orgs ?? [])
     .filter((o) => normalize(o.name).includes(normalize(query.trim())))
     .map((o) => [o.name.toLowerCase(), o] as const);
+  const inState = (e: Race) => uf === BRASIL || eventUf(e.city) === uf;
   const inPeriod = races.filter((e) => {
     const status = stage(e, now);
     return (
@@ -281,6 +284,7 @@ export function Events({
         : period === "Inscrições abertas"
           ? status === "Inscrições abertas"
           : !finished(e, now)) &&
+      inState(e) &&
       (!city || eventCity(e.city) === city) &&
       normalize(
         [e.title, e.city, e.place, e.organizer, e.sport, e.info?.highlight, e.info?.highlightType, e.info?.circuit?.name, e.info?.circuit?.stage].join(" "),
@@ -372,13 +376,18 @@ export function Events({
                 onChange={(e) => search(e.target.value)}
               />
             </label>
+            <select aria-label="Estado dos eventos" value={uf} onChange={(e) => setUf(e.target.value)}>
+              {stateOptions(races, uf).map(([value, count]) => (
+                <option key={value} value={value}>{stateName(value)} ({count})</option>
+              ))}
+            </select>
             <select
               data-metric="city" aria-label="Cidade dos eventos"
               value={city}
               onChange={(e) => locate(e.target.value)}
             >
               <option value="">Todas as cidades</option>
-              {[...new Set([...cities, city, ...races.map(r => eventCity(r.city))].filter(Boolean))].sort().map((v) => (
+              {[...new Set([...(uf === "RJ" || uf === BRASIL ? cities : []), city, ...races.filter(inState).map(r => eventCity(r.city))].filter(Boolean))].sort().map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
@@ -470,6 +479,7 @@ export function Events({
           ) : !results.length && (period === "Histórico" ? pastError : msg) ? null
           : !results.length ? (
             <div className="panel">Nenhum evento encontrado nesta seleção.
+            {uf !== BRASIL && <button className="moreRadar" onClick={() => setUf(BRASIL)}>Buscar no Brasil todo</button>}
             <button className="moreRadar" onClick={()=>{filterRunning(false);week(false);favorites(false);distance("");pick("");locate("");filterSeries(false);highlight(false);search("");choose("Próximas")}}>Limpar filtros</button></div>
           ) : (
             <div className="raceGrid">

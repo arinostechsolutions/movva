@@ -218,7 +218,7 @@ export async function run(only?: string) {
         price: number | null;
         registration: string;
       })[]
-    >`select id,title,city,kind,website,organizer,price,registration,info->>'whatsapp' as whatsapp,to_char(starts,'YYYY-MM-DD"T"HH24:MI') as starts from radar_events where not sample and starts>=${day}::date order by starts,id`;
+    >`select id,title,city,kind,website,organizer,price,registration,info->>'whatsapp' as whatsapp,to_char(starts,'YYYY-MM-DD"T"HH24:MI') as starts from radar_events where not sample and city !~ '[(][A-Z]{2}[)]$' and starts>=${day}::date order by starts,id`;
     const index = Math.floor(Date.parse(day) / 86400000);
     const full = schedule(day, races);
     const plan = economy(day, full);
@@ -501,7 +501,7 @@ export async function run(only?: string) {
       failures,
     );
     const history =
-      await db`select id,title,city,organizer from radar_events where starts<${day}::date and starts>=${day}::date-interval '24 months' and not coalesce((info->>'unconfirmed')::boolean,false) order by starts desc,id`;
+      await db`select id,title,city,organizer from radar_events where city !~ '[(][A-Z]{2}[)]$' and starts<${day}::date and starts>=${day}::date-interval '24 months' and not coalesce((info->>'unconfirmed')::boolean,false) order by starts desc,id`;
     for (const [i, pool] of [races, history].entries()) {
       if (!only && i !== plan.social) continue;
       if (!pool.length) continue;

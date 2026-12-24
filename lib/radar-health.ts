@@ -11,7 +11,7 @@ export async function radarHealth(day: string) {
  ), tasks as (
  select task from log union select task from radar_tasks where (started at time zone 'America/Sao_Paulo')::date =${day}::date
  union select 'alert:'||id||':'||${day}::text from radar_events
- where not sample and kind<>'Treino' and starts>=${day}::date and starts<${day}::date+7
+ where not sample and city !~ '[(][A-Z]{2}[)]$' and kind<>'Treino' and starts>=${day}::date and starts<${day}::date+7
  and not exists(select 1 from log where task='plan')
  and exists(select 1 from radar_daily_mail where day=${day})
  )

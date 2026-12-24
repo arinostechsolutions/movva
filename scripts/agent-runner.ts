@@ -58,7 +58,7 @@ export async function brief(
       sql`select payload->'leads' leads from growth_jobs where kind='Pesquisa' and payload is not null and day<${day} order by day desc limit 90`,
     );
     const [race] =
-      await q(sql`select title,city,to_char(starts,'DD/MM') as date from radar_events where kind='Prova' and registration<>'Cancelado' and not coalesce((info->>'unconfirmed')::boolean,false)
+      await q(sql`select title,city,to_char(starts,'DD/MM') as date from radar_events where kind='Prova' and city !~ '[(][A-Z]{2}[)]$' and registration<>'Cancelado' and not coalesce((info->>'unconfirmed')::boolean,false)
     and starts>=${day}::date and starts<${day}::date+8 order by starts limit 1`);
     const result = await search(
       day,
@@ -131,15 +131,11 @@ export async function brief(
     const research = await one(
       sql`select payload from growth_jobs where day=${day} and kind='Pesquisa'`,
     );
-    const late = s.current.radar_sent !== day;
     const lines = [
       formatReport(s),
       await osBrief().catch(()=>"MOVVA OS indisponível."),
       queue,
       priority,
-      late
-        ? "Verificar o Radar no Railway. Ainda sem aceite do relatório de hoje."
-        : "",
       "Ontem · acessos atribuídos ao Instagram: " +
         (y.metrics?.instagram ?? "sem medição") +
         ". WhatsApp: " +
@@ -152,7 +148,7 @@ export async function brief(
       body: lines.filter(Boolean).join("\n\n"),
       priority,
       partial:
-        partial || late || !research?.payload || research.payload.partial,
+        partial || !research?.payload || research.payload.partial,
       numbers: indicators(s),
     };
   }

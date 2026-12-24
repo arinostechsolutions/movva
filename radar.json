@@ -1,7 +1,6 @@
 {
   "deploy": {
-    "startCommand": "npm run radar",
-    "cronSchedule": "0 10 * * *",
+    "startCommand": "echo Radar diario desligado",
     "restartPolicyType": "NEVER"
   }
 }

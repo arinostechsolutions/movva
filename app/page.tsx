@@ -9,6 +9,7 @@ import {Inbox,NextUp,Progress,Regional,SaveRace,Schedule,changeFavorite,notices}
 import {clockRJ,stage as raceStage} from "../lib/races";
 import CancelledBadge from "./CancelledBadge";
 import AmbassadorStrip from "./AmbassadorStrip";
+import { states, eventUf, stateName, BRASIL } from "../lib/event-place";
 import { eventCity, priority } from "../lib/event-priority";
 import Discovery, { readPreferences, rememberPreferences, type Preferences } from "./Discovery";
 import Directory from "./equipes/Directory";
@@ -219,6 +220,7 @@ export default function Home() {
   const [tab, select] = useState(0),
     [city, locate] = useState<string>(cities[0]),
     [filter, filterBy] = useState("Todas as cidades"),
+    [uf, setUf] = useState("RJ"),
     [sport, choose] = useState("Modalidades");
   const [data, set] = useState<Data>(),
     [modal, show] = useState<EventItem | "join" | "register" | "profile" | null>(null),
@@ -309,9 +311,11 @@ export default function Home() {
       const saved = stored?.city || localStorage.getItem("city") || "";
       const selected = localStorage.getItem("eventCity") || saved;
       if (isCity(saved)) locate(saved);
+      const place = localStorage.getItem("eventUf") || "RJ";
+      if (place === BRASIL || place in states) setUf(place);
       if (isCity(selected)) {
         locate(selected);
-        filterBy(selected);
+        if (place === BRASIL || place === "RJ") filterBy(selected);
       }
     } catch {
       locate(cities[0]);
@@ -380,12 +384,21 @@ export default function Home() {
       localStorage.setItem("eventCity", value);
     } catch { /* Session only */ }
   }
-  const cityOptions = [...new Set(["Todas as cidades", ...cities, filter,
-    ...(data?.events.map(e => eventCity(e.city)) ?? [])])];
+  function selectState(value: string) {
+    setUf(value);
+    selectCity("Todas as cidades");
+    try {
+      localStorage.setItem("eventUf", value);
+    } catch { /* Session only */ }
+  }
+  const inState = (e: { city: string }) => uf === BRASIL || eventUf(e.city) === uf;
+  const cityOptions = [...new Set(["Todas as cidades", ...(uf === "RJ" || uf === BRASIL ? cities : []), filter,
+    ...(data?.events.filter(inState).map(e => eventCity(e.city)) ?? [])])];
   const highlight = data?.slots[0];
   const sponsor = data?.partners.find(p => p.id === highlight?.sponsor);
   const events = data?.events.filter(
     (e) =>
+      inState(e) &&
       (filter === "Todas as cidades" || eventCity(e.city) === filter) &&
       (sport === "Modalidades" ||
         (sport === "Minhas modalidades" &&
@@ -477,7 +490,7 @@ export default function Home() {
         ) : (
           <div ref={screen} className="movvaScreen">
             {tab === 3 ? (
-              <Events city={filter === "Todas as cidades" ? "" : filter}
+              <Events uf={uf} setUf={selectState} city={filter === "Todas as cidades" ? "" : filter}
                 locate={x => selectCity(x || "Todas as cidades")}
                 key={destination} firstRace={destination==="race"} plan={data.plan} open={show} preferredCity={prefs?.city} interests={interests} />
             ) : tab === 4 ? (
@@ -518,6 +531,12 @@ export default function Home() {
                   <div className="spread agenda">
                     <h2>Agenda da semana</h2>
                     <div className="row">
+                      <Filter
+                        label="Estado da agenda"
+                        value={stateName(uf)}
+                        items={[stateName(BRASIL), ...Object.values(states)]}
+                        set={(name) => selectState(Object.keys(states).find((k) => states[k] === name) ?? BRASIL)}
+                      />
                       <Filter
                         label="Cidade da agenda"
                         value={filter}
