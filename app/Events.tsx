@@ -776,8 +776,8 @@ export function RaceDetails({
           rel="noopener noreferrer"
           href={e.website}
         >
-          {status === "Inscrições abertas"
-            ? "Consultar inscrição"
+          {!e.info?.unconfirmed && ["Inscrições abertas", "A confirmar"].includes(status)
+            ? e.price === 0 ? "Ver inscrição" : "Ver ingressos e preços"
             : "Página da prova"}
           <ArrowUpRight />
         </a>
