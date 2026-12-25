@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { version } from "./legal";
+import { acceptedVersions } from "./legal";
 import { validPost } from "./creative";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -138,9 +138,10 @@ export async function authenticate(
     const p = { full_name: n.full_name, name: publicName(n.full_name, n.name) };
     if (action === "register") {
       check(
-        raw.termsVersion === version,
+        acceptedVersions.includes(raw.termsVersion),
         "Leia e aceite os Termos de Uso atuais antes de continuar.",
       );
+      const version = String(raw.termsVersion);
       const email = emailSchema.parse(raw.email);
       check(
         emailSchema.safeParse(raw.email_confirm).data === email,

@@ -85,6 +85,36 @@ export default function Privacy() {
         comercial, descrição e arte da campanha. Não use dados pessoais de
         terceiros nessas imagens.
       </p>
+      <h2 id="ia">Coach e treinos com inteligência artificial</h2>
+      <p>
+        O coach e a preparação para provas do aplicativo usam o Claude, da
+        Anthropic. Ao conversar com o coach, enviamos sua mensagem, sua meta,
+        seu nível e o assunto anterior. Ao preparar uma prova, enviamos
+        distância, modalidade, nível, minutos por treino, dias até a prova e um
+        resumo dos seus últimos 28 dias, que pode incluir treinos lidos do Apple
+        Saúde: quantidade, tempo, distância, ritmo, subida e quantos foram
+        pesados.
+      </p>
+      <p>
+        Não enviamos seu nome, e-mail, rota, sono, batimentos, peso ou altura.
+        Treinos do Garmin ficam fora do resumo. Evite escrever dados pessoais ou
+        de saúde na conversa. Guardamos o consumo de cada consulta, sem o texto.
+        A conversa fica no seu aparelho e pode ser apagada no próprio chat.
+      </p>
+      <p>
+        Pedimos sua permissão no aceite do cadastro e avisamos ao lado do botão
+        de envio. Você pode usar o aplicativo sem esses recursos e revogar a
+        permissão pelo <a href="/contato">canal de privacidade</a>.
+      </p>
+      <h2 id="saude">Dados do Apple Saúde</h2>
+      <p>
+        Com sua permissão no iPhone, o aplicativo lê treinos, sono, batimentos
+        em repouso, variação entre batimentos, passos, altura e peso para
+        ajustar a sugestão do dia. Esses dados ficam no aparelho, exceto o
+        resumo descrito acima e o que você enviar a batalhas, rankings ou ao
+        perfil público. Não os usamos em publicidade. Você muda o acesso quando
+        quiser nos Ajustes do iPhone.
+      </p>
       <h2>Redes sociais e inteligência artificial</h2>
       <p>
         Para resumir comentários públicos sobre provas, a equipe deve retirar
@@ -161,7 +191,8 @@ export default function Privacy() {
         serviço solicitado, no cumprimento de obrigações legais, no exercício
         regular de direitos ou em interesse legítimo, quando cabível e
         respeitados os direitos das pessoas. Onde for necessário consentimento
-        específico, o aceite dos termos não o substitui. O tratamento de dados
+        específico, nós o pedimos de forma destacada, como no uso de
+        inteligência artificial. O tratamento de dados
         de crianças e adolescentes deve respeitar seu melhor interesse.
       </p>
       <p>

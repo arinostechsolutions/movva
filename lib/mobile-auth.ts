@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { digest, emailSchema, founderEnrollmentOpen, person, publicName, verifyPassword } from "./auth";
 import { one, q } from "./db";
-import { version } from "./legal";
+import { acceptedVersions } from "./legal";
 import { check, Notice } from "./shared";
 
 const providers = {
@@ -82,11 +82,11 @@ export async function socialLogin(raw:unknown,session:string,quota:(k:string,n:n
     await verifyPassword(password,user.password_hash);
     account=sql`select id from athletes where id=${user.id} and email=${email} and password_hash=${user.password_hash} for update`;
   }else{
-    if(termsVersion!==version || !full_name || password)return {needs:"register"};
+    if(!acceptedVersions.includes(termsVersion) || !full_name || password)return {needs:"register"};
     const full=person.parse(full_name);
     await quota("register",5000);
     account=sql`insert into athletes(name,full_name,email,terms_version,accepted_at,prep_ai_v1_at,founding_member_at)
-      values(${publicName(full)},${full},${email},${version},now(),case when ${prepAIv1===true} then now() end,case when ${founderEnrollmentOpen()} then now() end) returning id`;
+      values(${publicName(full)},${full},${email},${termsVersion},now(),case when ${prepAIv1===true} then now() end,case when ${founderEnrollmentOpen()} then now() end) returning id`;
   }
   try {
     check(await one(sql`with account as (${account}), onboarding as (

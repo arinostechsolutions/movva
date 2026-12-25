@@ -248,7 +248,11 @@ async function handle(b: any, headers: Headers) {
   }
   if(action==="racePrep"||action==="accountPrep"){
     check(a?.email,"Entre na sua conta.");
-    if(action==="accountPrep"&&!a.prep_ai_v1_at)return {localOnly:true};
+    // O app atual mostra o aviso ao lado do botão. As versões antigas dependem da opção do perfil.
+    if(action==="accountPrep"&&!a.prep_ai_v1_at){
+      if(b.aiNotice!==true)return {localOnly:true};
+      await q(sql`update athletes set prep_ai_v1_at=now() where id=${a.id}`);
+    }
     await quota("racePrep:"+a.id,8);
     return racePrep(b.request);
   }

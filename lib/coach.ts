@@ -84,10 +84,13 @@ export async function haiku({
     answer,
   };
 }
+// Franquia de toda conta cadastrada. Zero é o registro antigo de quem só tinha o bônus.
+const base = 100;
+const credits = sql`coalesce(nullif(m.credits,0),${base}::int)`;
 export async function balance(me: string) {
-  return one(sql`select coalesce(m.enabled,true) and (coalesce(m.credits,0)>0 or coalesce(r.expires_at>now(),false)) as enabled,
-    coalesce(m.credits,0)+case when r.expires_at>now() then 100 else 0 end as credits,
-    greatest(m.credits-m.used+m.gift_used,0)+coalesce(r.remaining,0) as remaining,
+  return one(sql`select coalesce(m.enabled,true) as enabled,
+    ${credits}+case when r.expires_at>now() then 100 else 0 end as credits,
+    greatest(${credits}-coalesce(m.used,0)+coalesce(m.gift_used,0),0)+coalesce(r.remaining,0) as remaining,
     coalesce(m.brl>=2,false) as paused,m.period::text as period,
     coalesce(r.registrations,0) as friends,r.expires_at as "giftUntil",coalesce(r.remaining,0) as "giftLeft"
     from (select ${me}::uuid as athlete) viewer
@@ -110,8 +113,8 @@ export async function askCoach(
     check(process.env.ANTHROPIC_API_KEY, "Coach indisponível.");
   // Nunca sobrescrever bloqueio ou créditos definidos pelo administrador.
   await q(sql`insert into coach_months(athlete,period,credits)
-    select athlete,${month},0 from friend_rewards where athlete=${me} and remaining>0
-    on conflict(athlete,period) do nothing`);
+    values(${me},${month},${base})
+    on conflict(athlete,period) do update set credits=excluded.credits where coach_months.credits=0`);
   // Consumir primeiro a cota mensal e registrar a origem para estornos.
   const gift = sql`(used-gift_used>=credits)`;
   const refund = sql`coalesce((receipts->${id}::text->>'gift')::boolean,false)::int`;

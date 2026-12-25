@@ -34,7 +34,7 @@ test("Apple e Google no banco local, sem rede", async t => {
   assert.deepEqual(await socialLogin(first,secret(),quota),{needs:"register"});
   await assert.rejects(socialLogin(first,secret(),quota));
   const session=secret();
-  await socialLogin({...await request(),termsVersion:version,prepAIv1:true,full_name:"Teste Local"},session,quota);
+  await socialLogin({...await request(),termsVersion:"2026-12-20.1",prepAIv1:true,full_name:"Teste Local"},session,quota);
   const a=await signedIn(session);
   assert.equal(a.email,"qa@example.test");
   await q(sql`update athletes set mobile_onboarded_at=now() where id=${a.id}`);

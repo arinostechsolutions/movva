@@ -30,7 +30,17 @@ test("Coach mensal isolado", async () => {
   };
   const access = (credits: number, enabled = true) =>
     coachAdmin("coachAccess", { credits, enabled, email });
-  assert.equal((await askCoach(id, request(), provider)).status, "blocked");
+  // Toda conta começa com 100 perguntas, sem liberação manual.
+  const fresh = await one(sql`insert into athletes(name,email) values ('Nova','nova@example.test') returning id`);
+  assert.deepEqual([(await balance(fresh.id)).enabled, (await balance(fresh.id)).remaining], [true, 100]);
+  assert.equal((await askCoach(fresh.id, request(), provider)).status, "ok");
+  assert.equal((await balance(fresh.id)).remaining, 99);
+  await q(sql`update coach_months set credits=0,used=0 where athlete=${fresh.id}`);
+  assert.equal((await balance(fresh.id)).remaining, 100);
+  assert.equal((await askCoach(fresh.id, request(), provider)).status, "ok");
+  assert.equal((await balance(fresh.id)).remaining, 99);
+  await q(sql`delete from coach_months where athlete=${fresh.id}`);
+  hits = 0;
   await access(1);
   await assert.rejects(
     askCoach(id, { ...request(), consent: false }, provider),
@@ -76,7 +86,7 @@ test("Coach mensal isolado", async () => {
   await q(
     sql`update coach_months set period=period-interval '1 month' where athlete=${id}`,
   );
-  assert.equal((await balance(id)).enabled, false);
+  assert.equal((await balance(id)).remaining, 100);
   await access(100);
   assert.equal((await balance(id)).remaining, 100);
 });

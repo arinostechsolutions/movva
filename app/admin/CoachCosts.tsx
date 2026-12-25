@@ -160,7 +160,7 @@ export default function CoachCosts({ full }: { full: boolean }) {
           )}
           {!month && (
             <details>
-              <summary>Gerenciar acesso piloto neste mês</summary>
+              <summary>Bloquear conta ou mudar a franquia deste mês</summary>
               <p>
                 Válido até o fim do mês. Alterar a franquia preserva o consumo.
                 Sem cobrança ou renovação automática.
