@@ -61,35 +61,47 @@ window.leaveAccount=async()=>{
  try{
   const reply=await bridgeAccount({op:'logout'})
   if(!reply.ok)throw Error()
+  localStorage.removeItem(offlineName)
   location.reload()
- }catch{alert('Não foi possível sair. Confira a conexão e tente novamente.')}
+ }catch{alert(window.movvaWeb?'Não foi possível sair. Confira a conexão e tente de novo.':'Não foi possível sair. Confira a conexão e tente novamente.')}
  finally{signing=false}
 }
+// Última conta aberta neste aparelho: serve só para entrar sem internet e ver ou salvar treinos.
+const offlineName='movva-offline-v1'
+const keepFlag=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
+function openOffline(){
+ try{return connectMember({...JSON.parse(localStorage.getItem(offlineName)),offline:true},true)}catch{return false}
+}
 async function startLocal(){
- sessionStorage.removeItem(sessionName)
+ try{sessionStorage.removeItem(sessionName)}catch{}
  window.ghostStart()
  try{
   const r=await bridgeAccount({op:'resume'})
   if(r.guest){
-   localStorage.setItem('movva-inside','0')
+   keepFlag('movva-inside','0');try{localStorage.removeItem(offlineName)}catch{}
    if(r.error||localStorage.getItem('movva-returning-v2')){go(7);document.querySelector('[role=alert]').textContent=r.error||''}
    else go(0)
    return
   }
+  if(r.retry&&openOffline())return
   if(!connectMember(r,true))gate('Não foi possível validar sua conta. Confira a conexão.',true)
- }catch{gate('Não foi possível abrir sua conta. Confira a conexão.',true)}
+ }catch{if(!window.movvaMember&&openOffline())return
+  gate('Não foi possível abrir sua conta. Confira a conexão.',true)}
 }
 function connectMember(r,returning){
  if(!/^[a-f0-9]{64}$/.test(r.key||'')||!r.email||!r.name)return false
  sessionStorage.setItem(sessionName,'server-v2-'+r.key)
- localStorage.setItem('movva-returning-v2','1')
+ keepFlag('movva-returning-v2','1')
+ if(!r.offline)keepFlag(offlineName,JSON.stringify(r))
  member=window.movvaMember=r
  // Quem entrou numa conta antiga depois de escolher a cidade leva a escolha para a conta.
  if(!r.homeCity&&bio.homeCity)bridgeAccount({op:'homeCity',uf:bio.uf,homeCity:bio.homeCity}).then(x=>{if(x?.ok){Object.assign(r,{uf:bio.uf||x.uf,homeCity:x.homeCity});window.dispatchEvent(new Event('movva-home'))}}).catch(()=>{})
  let old
  try{old=JSON.parse(localStorage.getItem(window.profileKey()))?.profile}catch{}
  member.savedPlan=!!old?.ready
- localStorage.setItem('movva-inside',old?.ready||r.onboarded?'1':'0')
+ keepFlag('movva-inside',old?.ready||r.onboarded?'1':'0')
+ // Acabou de montar o plano e entrou numa conta que já existia: fica com o plano novo.
+ if(!returning&&!old?.ready){finishWeek();return true}
  if(old?.ready||r.onboarded){
   signals=null;runList=[];launch()
  }else if(returning){
@@ -254,7 +266,7 @@ function bindAccount(page,returning){
    el.closest('label').hidden=el.disabled
   }
   form.querySelector('.accountTabs')?.setAttribute('hidden','')
-  help.textContent=linking?'Já existe uma conta com esse e-mail. Confirme a senha da MOVVA para vincular '+service+'.':'Confirme seu nome e aceite os termos para criar uma conta com '+service+'.'
+  help.textContent=linking?'Já existe uma conta com esse e-mail. Confirme a senha da MOVVA para vincular '+service+'. Sem senha? Entre como fazia antes ou toque em Esqueci ou não tenho senha.':'Confirme seu nome e aceite os termos para criar uma conta com '+service+'.'
   submit.textContent=linking?'Vincular e entrar com '+service:'Criar conta com '+service
   social.forEach(b=>b.hidden=true)
   cancel.hidden=false
@@ -262,7 +274,7 @@ function bindAccount(page,returning){
  }
  const cancel=document.createElement('button')
  cancel.type='button';cancel.textContent='Escolher outra forma de acesso';cancel.className='newAthlete'
- cancel.onclick=()=>mode(false);form.append(cancel)
+ cancel.onclick=()=>mode(!returning);form.append(cancel)
  social.forEach(b=>b.onclick=()=>send({op:'social',provider:b.dataset.id}))
  f.full_name.value=nickname
  function mode(create){
@@ -285,7 +297,8 @@ function bindAccount(page,returning){
  form.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();window.webkit.messageHandlers.openMovva.postMessage('https://movvaaplicativo.com.br'+a.getAttribute('href'))})
  // Quem entrou no iPhone com Apple ou Google cria uma senha por e-mail para usar no navegador.
  page.querySelector('[data-forgot]').onclick=()=>recoverAccess(page,returning,f.email.value.trim())
- mode(false)
+ // Quem acabou de responder as perguntas está chegando agora.
+ mode(!returning)
  form.onsubmit=async e=>{
   e.preventDefault()
   if(signing)return
@@ -308,7 +321,13 @@ function bindAccount(page,returning){
   const label=submit.textContent
   submit.textContent='Conectando…'
   try{
-   const r=await bridgeAccount(input),kind=input.op==='social'?input.provider:input.op
+   let r=await bridgeAccount(input)
+   // A conta pode ter sido aceita e só a resposta ter se perdido.
+   if(r.retry||r.error){
+    const inside=await bridgeAccount({op:'resume'}).catch(()=>null)
+    if(inside?.key&&(input.op==='social'||inside.email===input.email))r=inside
+   }
+   const kind=input.op==='social'?input.provider:input.op
    movvaLog('auth',kind+':'+(r.cancelled?'cancelou':r.retry?'conexao':r.needs?'falta-dado':r.error?movvaReason(r.error):'ok'))
    if(r.cancelled)return
    if(r.retry){alertBox.textContent='Não foi possível conectar. Tente novamente.';return}

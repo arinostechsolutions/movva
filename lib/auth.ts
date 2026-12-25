@@ -102,6 +102,11 @@ export async function signedIn(token?: string) {
   return one(sql`select a.id,a.mobile_onboarded_at,a.prep_ai_v1_at,a.founding_member_at,(select jsonb_build_object('badge',badge,'published',published,'photo',info->>'photo','cover',info->>'cover') from ambassadors where athlete=a.id and active) as ambassador,a.name,a.full_name,a.email,to_char(a.birth_date,'YYYY-MM-DD') birth_date,a.gender,a.activities,a.whatsapp,a.uf,a.home_city
  from athletes a where (a.email is null and a.session_hash=${key}) or a.id=(select athlete from athlete_sessions where token_hash=${key} and expires>now())`);
 }
+// Quem usa a MOVVA continua conectado. O prazo só vence para quem fica 30 dias sem abrir.
+export async function renewSession(token: string) {
+  return !!(await one(sql`update athlete_sessions set expires=now()+interval '30 days'
+    where token_hash=${digest(token)} and expires>now() and expires<now()+interval '23 days' returning athlete`));
+}
 export async function endSession(token: string) {
   const key = digest(token);
   await q(

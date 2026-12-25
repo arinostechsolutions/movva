@@ -41,7 +41,8 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
     [place, locate] = useState(""),
     [step, move] = useState(-1),
     [reply, set] = useState<Reply | null>(null),
-    [old, list] = useState<Item[] | null>(null);
+    [old, list] = useState<Item[] | null>(null),
+    [offline, lost] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
     run = useRef(0);
   const busy = step >= 0;
@@ -55,7 +56,8 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
     let live = true;
     // O botão da IA só volta depois que a busca na MOVVA responder.
     list(null);
-    const timer = setTimeout(() => call("racePast", { search: (term + " " + local).trim() }).then((r) => live && list(r.items), () => live && list([])), term ? 300 : 0);
+    lost(false);
+    const timer = setTimeout(() => call("racePast", { search: (term + " " + local).trim() }).then((r) => live && list(r.items), () => { if (live) { lost(true); list([]); } }), term ? 300 : 0);
     return () => { live = false; clearTimeout(timer); };
   }, [past, shown, term, local]);
   function start() {
@@ -103,7 +105,7 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
       if (!live()) return;
       set(r);
     } catch (e) {
-      if (live()) set({ status: /Entre na sua conta/.test((e as Error)?.message) ? "login" : "error" });
+      if (live()) set({ status: /Entre (na sua conta|novamente)/.test((e as Error)?.message) ? "login" : "error" });
     } finally {
       if (live()) move(-1);
     }
@@ -164,9 +166,9 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
                 </button>
               ))}
               {(!past || term.length > 2) && <>
-              {past && <b className="frAsk">{!old ? "Procurando na MOVVA…" : old.length ? "Não é nenhuma destas?" : "Ainda não temos essa prova."}</b>}
+              {past && <b className="frAsk">{!old ? "Procurando na MOVVA…" : offline ? "Não deu para procurar agora. Confira a conexão e digite de novo." : old.length ? "Não é nenhuma destas?" : "Ainda não temos essa prova."}</b>}
               <label>Cidade ou estado (opcional)<input value={place} onChange={(e) => locate(e.target.value)} maxLength={60} placeholder="Ex. Niterói, RJ" enterKeyHint="search" /></label>
-              <button className="frMain" disabled={term.length < 3 || (past && !old)}>{past ? "Procurar com a IA" : "Procurar"}</button>
+              <button className="frMain" disabled={term.length < 3 || (past && (!old || offline))}>{past ? "Procurar com a IA" : "Procurar"}</button>
               <small>O que você escrever aqui vai para a IA da Anthropic, que faz a busca.</small>
               </>}
             </form>

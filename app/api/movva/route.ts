@@ -32,7 +32,7 @@ import {
 import {
   founderEnrollmentOpen,
   signedIn,
-  endSession,
+  renewSession, endSession,
   authenticate,
   changePassword,
   editProfile,
@@ -306,7 +306,7 @@ async function handle(b: any, headers: Headers) {
       if((b.request as {consent?:unknown}|undefined)?.consent!==true)return {localOnly:true};
       await q(sql`update athletes set prep_ai_v1_at=now() where id=${a.id}`);
     }
-    await quota("racePrep:"+a.id,8);
+    await quota("racePrep:"+a.id,20);
     return racePrep(b.request);
   }
   if(action==="coachAsk"||action==="coachBalance"){
@@ -448,6 +448,8 @@ async function handle(b: any, headers: Headers) {
     return rate(b, a.id);
   }
   if (action === "load") {
+    if (a && session && !b.panel && (await renewSession(session)))
+      jar.set("athlete", session, { ...cookie, maxAge: lifetime });
     const panel = !!b.panel && admin;
     if (b.panel && !panel) return { admin: false };
     const reportMonth =

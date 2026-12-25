@@ -682,6 +682,8 @@ create table if not exists rank_sessions (
 );
 create or replace function exit_ranking() returns trigger language plpgsql as $$
 begin
+ -- Quem herda a comunidade deixa a lista de membros, mas continua nela.
+ if exists(select from teams where id=old.team and owner_id=old.athlete) then return old; end if;
  delete from rank_members where team=old.team and athlete=old.athlete;
  return old;
 end $$;
@@ -739,6 +741,7 @@ create table if not exists community_tags (
 );
 create or replace function clear_community_member() returns trigger language plpgsql as $$
 begin
+ if exists(select from teams where id=old.team and owner_id=old.athlete) then return old; end if;
  delete from community_settings where team=old.team and athlete=old.athlete;
  delete from community_answers a using team_runs r where a.run=r.id and r.team=old.team and a.athlete=old.athlete;
  delete from community_cheers c using community_posts p where c.post=p.id and p.team=old.team and c.athlete=old.athlete;

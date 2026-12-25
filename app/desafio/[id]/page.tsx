@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { challengeUrl, publicOrigin } from "../../../lib/public-links";
 import { sharedChallenge } from "../../../lib/share";
+import "../../equipes/public.css";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -23,49 +24,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Landing page for a shared link: shows the challenge and opens it in the app.
+// Página pública do link compartilhado. O botão abre o desafio no app.
 export default async function SharedChallengePage({ params }: Props) {
   const c = await sharedChallenge((await params).id);
   if (!c) notFound();
   return (
-    <main className="wrap sharedChallenge">
-      <a href="/" className="sharedBrand">
-        <img src="/movva.svg?v=5" alt="MOVVA" height={28} />
+    <main className="clubPage">
+      <a className="clubBrand" href="/">
+        <img src="/movva.svg?v=5" alt="MOVVA" height={22} />
       </a>
-      <article className="campaign">
-        {c.banner && (
-          <div className="cover">
-            <img
-              src={c.banner}
-              alt={c.sponsor ? "Banner de " + c.sponsor : ""}
-            />
-          </div>
-        )}
-        <div className="inner">
-          <div className="campaignBadges">
-            {c.sport && <span>{c.sport}</span>}
-            {c.sponsor && <span>{c.sponsor}</span>}
-            <span>Grátis</span>
-          </div>
-          <h1>{c.title}</h1>
-          <p>{c.text}</p>
-          {c.benefit && (
-            <p>
-              <b>Benefício:</b> {c.benefit}
-            </p>
-          )}
-          <a className="cta" href={"/?desafio=" + encodeURIComponent(c.id)}>
-            Participar na MOVVA
-          </a>
-          <a className="counter" href="/">
-            Ver todos os desafios
-          </a>
+      {c.banner && (
+        <div className="clubCover goalCover">
+          <img src={c.banner} alt={c.sponsor ? "Banner de " + c.sponsor : ""} />
         </div>
-      </article>
-      <p className="fine">
-        MOVVA · treinos, provas e desafios na Região dos Lagos. Participar é
-        grátis.
-      </p>
+      )}
+      <div>
+        <p className="clubKind">{["Desafio", c.sport, c.sponsor].filter(Boolean).join(" · ")}</p>
+        <h1>{c.title}</h1>
+      </div>
+      <p className="clubStory">{c.text}</p>
+      {c.benefit && (
+        <section className="clubMeetings">
+          <h2>Benefício</h2>
+          <div>
+            <b>{c.benefit}</b>
+          </div>
+        </section>
+      )}
+      <div className="clubAction">
+        <a className="clubJoin" target="_top" href={"/m?desafio=" + encodeURIComponent(c.id)}>
+          Participar grátis
+        </a>
+        <p>Abre no navegador, sem baixar nada. Use sua conta MOVVA ou crie uma.</p>
+      </div>
     </main>
   );
 }

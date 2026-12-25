@@ -42,9 +42,10 @@ export async function teams(
   if (action === "teamList") {
     const search = z.string().trim().max(80).default("").parse(b.search);
     const rows =
-      await q(sql`select ${directory},t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved
+      await q(sql`select ${directory},t.id,t.name,t.city,t.kind,t.institution,t.founding,t.photo,t.cover,(t.owner_id=${me} or coalesce(u.manager,false)) as mine,u.approved,
+ case when t.owner_id=${me} or coalesce(u.manager,false) then (select count(*)::int from team_members m where m.team=t.id and not m.approved and (t.owner_id=${me} or m.shared_with_managers)) else 0 end as pending
  ${visible} join athletes a on a.id=t.owner_id left join team_members u on u.team=t.id and u.athlete=${me}
- where position(lower(${search}) in lower(t.name||' '||t.city||' '||t.institution||' '||t.kind||' '||coalesce((select array_to_string(tags,' ') from community_tags where team=t.id),'')))>0
+ where position(translate(lower(${search}::text),'áàâãäéèêëíìîïóòôõöúùûüçñ','aaaaaeeeeiiiiooooouuuucn') in translate(lower(t.name||' '||t.city||' '||t.institution||' '||t.kind||' '||coalesce((select array_to_string(tags,' ') from community_tags where team=t.id),'')),'áàâãäéèêëíìîïóòôõöúùûüçñ','aaaaaeeeeiiiiooooouuuucn'))>0
  order by invited desc,mine desc nulls last,u.approved desc nulls last,t.name,t.id limit 13 offset ${page * 12}`);
     return {
       create: !!me,
@@ -106,13 +107,17 @@ export async function teams(
     ]);
     const photo = await media("photo"),
       cover = await media("cover");
-    const saved = old
-      ? await one(
+    const repeated = (e: any) => {
+      check((e.cause?.code || e.code) !== "23505", "Você já tem uma comunidade com esse nome.");
+      throw e;
+    };
+    const saved = await (old
+      ? one(
           sql`update teams set access_mode=${access},kind=${kind},institution=${institution},name=${name},city=${city},story=${story},photo=${photo},cover=${cover},gallery=${gallery}::jsonb where id=${old.id} and (owner_id=${me} or exists(select 1 from team_members where team=${old.id} and athlete=${me} and approved and manager)) returning id`,
         )
-      : await one(
+      : one(
           sql`insert into teams(access_mode,owner_id,ambassador_led,kind,institution,name,city,story,photo,cover,gallery) values(${access},${me},exists(select from ambassadors where athlete=${me} and active),${kind},${institution},${name},${city},${story},${photo},${cover},${gallery}::jsonb) returning id`,
-        );
+        )).catch(repeated);
     check(saved, "Não foi possível salvar.");
     return saved;
   }
@@ -141,7 +146,7 @@ export async function teams(
  from days order by start_at,id`);
     const stats = mine
       ? await one(
-          sql`select count(*) filter(where approved)::int as members,count(*) filter(where not approved)::int as pending from team_members where team=${id}`,
+          sql`select count(*) filter(where approved)::int as members,count(*) filter(where not approved)::int as pending,count(*) filter(where not shared_with_managers)::int as hidden from team_members where team=${id}`,
         )
       : null;
     const { owner_id, access_mode, ...info } = t;
