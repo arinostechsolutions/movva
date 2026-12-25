@@ -108,7 +108,7 @@ export function organizers() {
 async function catalog(
   where: SQL = sql`true`,
   order: SQL = sql`e.starts,e.id`,
-  limit = 2000,
+  limit = 10000,
 ) {
   return q(sql`select ${recommended} as recommended,e.id,e.title,e.place,e.city,e.sport,e.kind,e.organizer,e.details,e.price,e.website,e.registration,e.opens,e.closes,e.ends,e.sample,e.checked::text as checked,e.info-'reports'-'summary'-'editorial'-'insightVersion' as info,
  case when not coalesce((e.info->>'unconfirmed')::boolean,false) then

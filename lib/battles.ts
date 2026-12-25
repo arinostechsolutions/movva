@@ -131,14 +131,14 @@ export async function battle(
         const entry=await one(sql`update walk_entries e set days=array_append(e.days,${day})
           from challenge_slots t join challenges ch on ch.id=t.challenge join coupons c on c.id=t.coupon
           where e.slot=${id} and t.id=e.slot and e.athlete=${me} and t.walk_goal and t.status='approved' and c.active
-          and ${start}>=e.joined and ${end}<=now() and ${day} between coalesce(t.starts_on,ch.month) and coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
+          and ${start}>=e.joined and ${end}<=now()+interval '2 minutes' and ${day} between coalesce(t.starts_on,ch.month) and coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
           and (now() at time zone 'America/Sao_Paulo')::date <= coalesce(t.ends_on,(ch.month+interval '1 month - 1 day')::date)
           and cardinality(e.days)<5 and not (${day}=any(e.days)) returning e.slot`);
         return {counted:!!entry};
       }
       const member=await one(sql`update battle_members m set active_days=array_append(m.active_days,${day})
         from battles b where m.battle=${id} and b.id=m.battle and m.athlete=${me} and b.metric='days' and not b.cancelled
-        and ${start}>=b.starts and ${end}<=least(b.ends,now()) and now()<b.ends+interval '24 hours'
+        and ${start}>=b.starts and ${end}<=least(b.ends,now()+interval '2 minutes') and now()<b.ends+interval '24 hours'
         and cardinality(m.active_days)<b.days and not (${day}=any(m.active_days)) returning m.side`);
       return {counted:!!member};
     }
@@ -147,7 +147,7 @@ export async function battle(
     const result =
       await one(sql`update battle_members m set runs=m.runs || ${JSON.stringify([r])}::jsonb
    from battles b where b.metric='distance' and b.id=m.battle and b.id=${z.uuid().parse(b.id)} and m.athlete=${me} and not b.cancelled
-   and to_timestamp(${r.start}::double precision/1000)>=b.starts and to_timestamp(${r.end}::double precision/1000)<=least(b.ends,now())
+   and to_timestamp(${r.start}::double precision/1000)>=b.starts and to_timestamp(${r.end}::double precision/1000)<=least(b.ends,now()+interval '2 minutes')
    and b.ends+interval '24 hours'>now() and jsonb_array_length(m.runs)<300
    and not exists(select from jsonb_to_recordset(m.runs) x(start bigint,"end" bigint) where x.start<${r.end} and x."end">${r.start})
    returning m.side`);

@@ -104,3 +104,20 @@
     font-size: 13px;
   }
 }
+
+/* Páginas de leitura claras, como o app */
+body:has(.legalPage, .athletePage) { background: #f6f6f7; }
+.legalPage, .athletePage { color-scheme: light; --ink: #171917; --muted: #565c54; --line: #e3e4e6; --panel: #fff; --raised: #eef0ea; --paper: #f6f6f7; color: var(--ink); }
+.legalPage :is(h1, h2, h3, p, li, label, .over, small), .athletePage :is(h1, .athleteCity, article p) { color: var(--ink); background: none; }
+.legalPage h1 { font: normal 800 30px/1.15 "Manrope Variable", sans-serif; letter-spacing: -.02em; text-transform: none; }
+.legalPage h2 { font: normal 800 21px/1.25 "Manrope Variable", sans-serif; text-transform: none; }
+.legalPage a, .legalLinks a { color: #171917; }
+.legalPage .lead { background: var(--raised); }
+.legalPage .spread { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.legalBrand, .athletePage > a:first-child { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: #171917; }
+.legalBrand img, .athletePage > a:first-child img { height: 22px; width: auto; }
+.legalPage :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea) { background: #eaeaed; color: #171917; border: 0; border-radius: 14px; font-size: 16px; }
+.legalPage form :is(button[type=submit], .cta) { background: #e3ff00; color: #171917; border: 0; border-radius: 18px; }
+.legalPage .legalLinks { color: #565c54; }
+.athletePage .athleteReport { color: #565c54; }
+.athletePage > .cta { background: #e3ff00; color: #171917; border-radius: 20px; font: 800 18px/1.2 "Manrope Variable", sans-serif; text-transform: none; letter-spacing: 0; }

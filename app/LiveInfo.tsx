@@ -46,7 +46,7 @@ export function LiveInfo<T>({ call, event, update }: Props<T>) {
     try {
       set(await call("raceLive", { event, consent: true }));
     } catch (e) {
-      const login = /Entre na sua conta/.test((e as Error)?.message);
+      const login = /Entre (na sua conta|novamente)/.test((e as Error)?.message);
       set({ status: "idle" });
       fail(login ? "Entre na sua conta para buscar. É grátis." : "A busca falhou, desculpa. Tente de novo em instantes.");
     }

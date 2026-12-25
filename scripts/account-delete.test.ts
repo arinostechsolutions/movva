@@ -89,7 +89,8 @@ test("chave da conexão não revela o IP e o código do painel segue a RFC 6238"
   assert.equal(addressKey(h("1.2.3.4")), addressKey(h("1.2.3.4")));
   assert.notEqual(addressKey(h("1.2.3.4")), addressKey(h("1.2.3.5")));
   assert.ok(!addressKey(h("1.2.3.4"))!.includes("1.2.3"));
-  assert.ok(perAddress.register < 80);
+  // Uma única conexão não pode consumir o limite geral de cadastros (5000) nem o de entradas (6000).
+  assert.ok(perAddress.register * 10 <= 5000 && perAddress.signIn * 10 <= 6000);
   // Vetor da RFC: "12345678901234567890" em base32, instante 59 s, 94287082.
   const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
   assert.equal(totp(secret, 59000), "287082");

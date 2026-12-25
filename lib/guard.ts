@@ -2,12 +2,13 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 // Limites por hora e por conexão. Os limites gerais continuam como freio de emergência.
 export const perAddress: Record<string, number> = {
-  register: 40,
-  signIn: 120,
-  mobileChallenge: 120,
-  mobileSocial: 120,
-  forgotPassword: 10,
-  resetPassword: 30,
+  // Um evento inteiro pode estar no mesmo Wi-Fi ou na mesma operadora. Os limites por e-mail seguem apertados.
+  register: 300,
+  signIn: 600,
+  mobileChallenge: 600,
+  mobileSocial: 600,
+  forgotPassword: 60,
+  resetPassword: 120,
   login: 10,
   journey: 3000,
 };

@@ -1,4 +1,5 @@
 import { version } from "../lib/legal";
+import OpenApp from "./OpenApp";
 export function LegalLinks() {
   return (
     <footer className="legalLinks">
@@ -24,10 +25,10 @@ export function LegalPage({
   return (
     <main className="legalPage">
       <div className="spread">
-        <a href="/">
+        <a className="legalBrand" href="/">
           <img className="brand" src="/movva.svg?v=5" alt="MOVVA" />
         </a>
-        <a href="/">Voltar ao Radar</a>
+        <OpenApp />
       </div>
       <article>
         {title !== "Fale com a MOVVA" && (
