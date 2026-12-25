@@ -16,7 +16,7 @@ Inscrições abertas até ${br(end)}. Lote 1: R$ 59,90 esgotado. Lote 2: R$ 89,9
 A prova tem corrida infantil gratuita para crianças de 4 a 12 anos. Percursos de 5km e 10km. Realização Duna Eventos.`;
 const live = (x: Partial<Live> = {}): Live => ({
   found: true, url, time: "06:30", venue: "Praça do Marco", organizer: "Duna Eventos", distances: ["5 km", "10 km", "21 km"],
-  registration: "Inscrições abertas até " + br(end), closes: end,
+  registration: "Inscrições abertas até " + br(end), closes: end, notice: "", newDate: "",
   lots: [
     { name: "Lote 1", audience: "", price: "R$ 59,90", until: "", current: false },
     { name: "Lote 2", audience: "", price: "R$ 89,90", until: end, current: true },
@@ -61,6 +61,42 @@ test("não confunde lote com inscrição nem troca dado já confirmado", () => {
   const kept = verify({ ...base, price: 5000, registration: "Esgotado", website: "https://oficial.example/", organizer: "Outra", info: { distance: "8 km" } }, found())!;
   assert.deepEqual([kept.price, kept.registration, kept.website, kept.organizer, kept.starts, kept.info.distance], [undefined, undefined, undefined, undefined, undefined, undefined]);
   assert.equal(verify({ ...base, city: "Araruama" }, found())!.info.highlight, undefined);
+});
+
+test("atualiza preço, lote e prazo só pela página oficial", () => {
+  const now = { ...base, website: url, price: 5990, registration: "Inscrições encerradas" as const, info: { deadline: dateAdd(today, 5), kits: [{ name: "Lote 1", audience: "", value: 59.9, fee: null, total: null, lot: "", items: "" }] } };
+  const p = verify(now, found())!;
+  assert.deepEqual([p.price, p.registration, p.info.deadline], [8990, "Inscrições abertas", end]);
+  assert.equal((p.info.kits as unknown[]).length, 2);
+  assert.ok(p.filled.some((f) => /^preço \(antes R\$\s59,90\)$/.test(f)));
+  const other = verify({ ...now, website: "https://oficial.example/" }, found())!;
+  assert.deepEqual([other.price, other.registration, other.info.kits], [undefined, undefined, undefined]);
+  const kids = verify(base, found({ lots: [{ name: "Infantil", audience: "", price: "R$ 30,00", until: "", current: true }, { name: "Lote 2", audience: "", price: "R$ 89,90", until: "", current: true }] }, body + " Infantil R$ 30,00"))!;
+  assert.equal(kids.price, 8990);
+});
+
+test("cancela ou muda a data só com aviso literal da organização", () => {
+  const known = { ...base, website: url }, moved = dateAdd(today, 90);
+  const say = (notice: string, x: Partial<Live> = {}, e = known) => verify(e, found({ notice, ...x }, body + "\n" + notice))!;
+  const off = say("Comunicamos que a prova foi cancelada pela organização.");
+  assert.equal(off.registration, "Cancelado");
+  assert.deepEqual(off.info.cancellation, { notice: "Comunicamos que a prova foi cancelada pela organização.", url });
+  for (const s of ["Em caso de evento cancelado, o valor será devolvido.", "A prova poderá ser cancelada por mau tempo.", "Inscrição cancelada não dá direito a reembolso na prova.", "O evento não foi cancelado e segue confirmado."])
+    assert.notEqual(say(s).registration, "Cancelado");
+  assert.notEqual(say("Comunicamos que a prova foi cancelada pela organização.", {}, { ...base, website: "https://oficial.example/" }).registration, "Cancelado");
+  assert.notEqual(verify(known, found({ notice: "Comunicamos que a prova foi cancelada pela organização." }))!.registration, "Cancelado");
+  const later = say(`A corrida foi adiada para ${br(moved)}.`, { newDate: moved });
+  assert.equal(later.starts, moved + "T00:00");
+  assert.notEqual(say("A corrida foi adiada para breve.", { newDate: moved }).starts, moved + "T00:00");
+});
+
+test("entrega o cancelamento a quem acompanhava a busca", async () => {
+  const [event, me] = [await race(), await person()];
+  await q(sql`update radar_events set website=${url} where id=${event}`);
+  const notice = "Comunicamos que a prova foi cancelada pela organização.";
+  await ((await startLive(me, event, async () => found({ notice }, body + "\n" + notice))) as Started).work;
+  const r = await liveStatus(event);
+  assert.ok(r.status === "done" && "item" in r && r.item!.registration === "Cancelado");
 });
 
 test("roda uma vez por prova e todos acompanham a mesma busca", async () => {

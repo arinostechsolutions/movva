@@ -68,7 +68,7 @@ export function LiveInfo<T>({ call, event, update }: Props<T>) {
   if (reply.status === "done")
     return <p className="liveDone" role="status">Atualizado pela IA em {reply.day}{reply.filled?.length ? ": " + list(reply.filled) : ""}. Confirme com a organização.</p>;
   if (reply.status === "none")
-    return <p className="liveDone" role="status">{mine ? "Desculpa, não achamos novidades desta prova. Uma nova busca libera em alguns dias." : `Busca feita em ${reply.day}, sem novidades desta prova.`}</p>;
+    return <p className="liveDone" role="status">{mine ? "Desculpa, não achamos mudanças nesta prova. Uma nova busca libera em alguns dias." : `Busca feita em ${reply.day}, sem mudanças nesta prova.`}</p>;
   if (reply.status === "error")
     return <p className="liveDone" role="alert">A busca falhou, desculpa. Tente de novo em 10 minutos.</p>;
   if (reply.status === "limit")
@@ -76,7 +76,7 @@ export function LiveInfo<T>({ call, event, update }: Props<T>) {
   return (
     <section className="liveInfo">
       <button type="button" onClick={start}>Buscar mais informações em tempo real</button>
-      <small>A IA procura preço, lotes e inscrições na internet.</small>
+      <small>A IA confere preço, lotes, inscrições e se a prova mudou.</small>
       {error && <small role="alert">{error}</small>}
     </section>
   );
