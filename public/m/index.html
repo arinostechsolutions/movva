@@ -189,7 +189,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>MOVVA</title>
 <meta name="description" content="Corrida, caminhada e provas do Brasil em um só lugar."><meta name="theme-color" content="#f6f6f7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MOVVA">
 <link rel="canonical" href="https://movvaaplicativo.com.br/"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="/180.png?v=5">
-<script>window.movvaBuild="82f1eaaea6a0"</script><script src="/m/a/751689405917.js"></script><style>@font-face{font-family:M;src:url(/m/a/299e1e8dca22.woff2);font-weight:200 1000}@font-face{font-family:Ink;src:url(/m/a/cf83733c4a84.woff2);font-weight:400 700}
+<script>window.movvaBuild="d39386838fa4"</script><script src="/m/a/6da3b6b3164d.js"></script><style>@font-face{font-family:M;src:url(/m/a/299e1e8dca22.woff2);font-weight:200 1000}@font-face{font-family:Ink;src:url(/m/a/cf83733c4a84.woff2);font-weight:400 700}
 *{box-sizing:border-box}body{margin:0;background:#edeFEB; color-scheme:light;color:#151614;font:600 16px/1.35 M,sans-serif;--lime:#e3ff00;--ease:cubic-bezier(.17,.84,.24,1);--spring:cubic-bezier(.2,1.28,.38,1)}
 main{width:min(100%,440px);margin:auto;overflow:hidden;position:relative;background:#fafbf9}section{background:#fafbf9;position:relative;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center;overflow:hidden;isolation:isolate;--dir:1}
 .opening header g{fill:#111410}.opening .pen{stroke:#bfd500;stroke-width:3}.opening .welcome .note{box-shadow:0 8px 26px #18230814,0 0 0 1px #1517160d}.opening .welcome .note:not(.aim){background:white}
@@ -3386,6 +3386,42 @@ dialog.prepLoading svg{display:block;width:min(82vw,340px,64vh);height:auto;marg
  .shell .journey .wkStrip{gap:0;margin-inline:-8px}
 }
 .shell .stateSelect{width:100%;min-height:48px;margin:0 0 10px;padding:0 14px;border:0;border-radius:16px;background:#ecedef;color:#171917;font:750 15px Round,sans-serif}
+
+/* Comunidade: fotos, selos e gestão */
+.clubBadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.clubBadges span{background:var(--lime);color:#181a17;border-radius:20px;padding:5px 11px;font:800 12px/1.2 Round,sans-serif}
+.clubPhotos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;min-width:0}
+.clubPhotos::-webkit-scrollbar{display:none}
+.shell .groupDetail .clubPhotos button{flex:0 0 min(44%,190px);aspect-ratio:4/3;padding:0;border:0;border-radius:16px;overflow:hidden;background:#e9eaec;scroll-snap-align:start}
+.clubPhotos img{width:100%;height:100%;object-fit:cover;display:block}
+.shell .clubViewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:#0b0d0bf5;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.shell .clubViewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+.clubViewer>img{width:100%;height:100%;object-fit:contain;min-height:0}
+.clubViewer>div{display:flex;align-items:center;justify-content:center;gap:22px}
+.shell .groupDetail .clubViewer .tap{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#ffffff24;color:#fff}
+.clubViewer>.tap{justify-self:end}
+.clubShots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.clubShots>*{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden}
+.clubShots img{width:100%;height:100%;object-fit:cover;display:block}
+.shell .mvCommunity .clubShots label{display:grid;place-items:center;align-content:center;gap:5px;margin:0;background:#e9eaec;font-size:12px;font-weight:800;text-align:center}
+.clubShots input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.shell .clubShots button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;display:grid;place-items:center}
+.clubShots button svg{background:#000a;border-radius:50%;padding:4px;box-sizing:content-box}
+.clubPeople{display:grid;gap:8px;padding-top:6px}
+.clubPeople>div:not(.between,.ecoStatus){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;border-top:1px solid #e8e9eb;padding-top:8px;overflow-wrap:anywhere}
+.clubPeople>div>div{display:flex;gap:6px}
+.shell .groupDetail .clubPeople button{width:auto;padding-inline:12px;font-size:13px}
+.clubManage summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:14px;cursor:pointer}
+.clubManage summary::-webkit-details-marker{display:none}
+.clubManage summary:after{content:"+"}
+.clubManage[open]>summary:after,.clubManage details[open]>summary:after{content:"−"}
+.clubManage form{display:grid;gap:10px;margin-bottom:8px}
+.clubManage label{display:grid;gap:4px;font-size:13px;font-weight:700;min-width:0}
+.clubManage input{width:100%;min-width:0;box-sizing:border-box;appearance:none;background:#f1f2f4;border:0;border-radius:14px;padding:10px;min-height:48px;font:500 16px/1.3 Round,sans-serif;color:#181a19}
+.shell .groupDetail .groupAgenda .clubManage,.shell .groupDetail .clubManage :is(details,form){background:none;border:0;border-radius:0;padding:0}
+.shell .groupDetail .groupAgenda .clubManage{border-top:1px solid var(--group-line);margin-top:6px}
+.shell .clubManage .deckPair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:0;padding:0;background:none}
+.clubManage input:is([type=date],[type=time]){font-size:16px;padding-inline:8px}
 .athCard{margin:12px 0;padding:22px 18px 14px;border-radius:24px;background:#eaeaec;text-align:center;overflow-wrap:anywhere}
 .athCard h2{margin:10px 0 2px;font:900 26px/1.15 Round,sans-serif}
 .athCard p{margin:6px 0;color:#4c4f53;font-size:15px}
@@ -3583,4 +3619,4 @@ window.ghostStart=()=>{
  else document.querySelector('main').replaceChildren()
 }
 window.ghostStart()
-</script><script src="/m/a/0fdde16ac79d.js"></script><script src="/m/a/d004eb1ec018.js"></script><script src="/m/a/9b084f1042d6.js"></script>
+</script><script src="/m/a/0fdde16ac79d.js"></script><script src="/m/a/cde96f4d134c.js"></script><script src="/m/a/9b084f1042d6.js"></script>

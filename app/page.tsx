@@ -756,7 +756,7 @@ export default function Home() {
                   return;
                 }
                 const team = new URLSearchParams(location.search).get("equipe");
-                if(team && /^[a-f0-9-]{36}$/.test(team)){location.assign("/equipes?id="+team); return}
+                if(team && /^[a-f0-9-]{36}$/.test(team)){location.assign("/m?comunidade="+team); return}
                 if(saveAfterLogin && returnRace){
                   queueSave(false);
                   try {await changeFavorite(returnRace.id,true);message="Evento salvo na sua agenda. Isso não confirma inscrição."}
