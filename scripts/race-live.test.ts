@@ -7,6 +7,7 @@ import { readFacts } from "../lib/page-facts";
 import { liveStatus, perDay, startLive, verify, type Live } from "../lib/race-live";
 import { clockRJ } from "../lib/races";
 import { dateAdd } from "../lib/shared";
+import { sportsGroups, sportsTickets, summary, symplaTickets } from "../lib/tickets";
 import type { Research } from "../lib/web-research";
 
 const today = clockRJ().slice(0, 10), day = dateAdd(today, 60), end = dateAdd(today, 40);
@@ -103,6 +104,28 @@ test("lê a situação nos dados do site de inscrição", () => {
   assert.equal(readFacts("<html></html>"), null);
   const pitch = "O evento foi pensado para proporcionar muito mais que uma experiência esportiva.";
   assert.equal(verify(base, found({ highlight: pitch, highlightType: "Experiência" }, body + "\n" + pitch))!.info.highlight, undefined);
+});
+
+test("preenche preço e ingressos com os dados da plataforma", () => {
+  const t = (name: string, cents: number, status = "STARTED", x = {}) => ({ name, status, show: true, isPrivate: false, endDate: end + " 20:00:00", netValueMonetary: { integer: cents }, feeMonetary: { integer: cents / 10 }, ...x });
+  const facts = { day, cancelled: false, open: null };
+  const list = symplaTickets({ tickets: [t("Lote 1", 6000, "CLOSED"), t("Lote 2", 9000), t("Infantil", 3000), t("Camisa", 0), t("Oculto", 100, "STARTED", { isPrivate: true })], groups: [{ tickets: [t("Kit premium", 14000)] }] });
+  const p = verify({ ...base, website: url }, { ...found({ found: false }), facts, tickets: list })!;
+  assert.deepEqual([p.price, p.registration, p.filled], [9000, "Inscrições abertas", ["inscrições", "preço", "ingressos"]]);
+  assert.deepEqual((p.info.kits as { name: string; total: number }[]).map((k) => [k.name, k.total]), [["Lote 2", 99], ["Kit premium", 154], ["Infantil", 33]]);
+  const same = { ...base, website: url, price: 9000, registration: "Inscrições abertas" as const, info: { ...base.info, kits: p.info.kits as never } };
+  assert.equal(verify(same, { ...found({ found: false }), facts, tickets: list }), null);
+  assert.equal(verify({ ...base, starts: dateAdd(day, 1) + "T00:00" }, { ...found({ found: false }), facts, tickets: list }), null);
+  assert.equal(verify({ ...base, website: url }, { ...found(), facts, tickets: list })!.price, 9000);
+  assert.equal(summary(symplaTickets({ tickets: [t("Lote 1", 6000, "SOLD_OUT"), t("PCD", 3000)] }), today)!.registration, "Esgotado");
+  assert.equal(summary(symplaTickets({ tickets: [t("5 km", 0)] }), today)!.price, 0);
+  assert.equal(summary(symplaTickets({ tickets: [t("Camisa", 0)] }), today), null);
+
+  assert.deepEqual(sportsGroups('<div data-id="12" role="button"><span class="titulo-categoria-menor" > INSCREVA-SE -  KIT &amp; CAMISA </span></div>'), [{ id: "12", title: "KIT & CAMISA" }]);
+  const option = (name: string, price: string, choose = "Escolher") => `<div class="radio bloco-radio"><div class="t-categoria col">${name}<b>${price}</b> </div><a class='btn' >${choose}</a></div>`;
+  const run = sportsTickets(option("Corrida 5km - de R$99,90 por", "R$ 1.079,90 <span>+ R$ 9,59 taxa de serviço</span>") + option("Corrida 10km", "R$ 89,90", "Esgotado") + option("Público geral e 60+", "R$ 70,00"), "Lote 1");
+  assert.deepEqual(run.map((x) => [x.name, x.audience, x.value, x.fee]), [["Corrida 5km", "Lote 1", 107990, 959], ["Público geral e 60+", "Lote 1", 7000, null]]);
+  assert.equal(summary(run, today)!.price, 7000);
 });
 
 test("entrega o cancelamento a quem acompanhava a busca", async () => {
