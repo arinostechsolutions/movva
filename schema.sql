@@ -310,6 +310,18 @@ create table if not exists race_searches (
 );
 create index if not exists race_searches_day on race_searches(created_at);
 create unique index if not exists race_searches_running on race_searches(athlete) where status='running';
+-- Atualização de uma prova pela IA. Só uma por vez, e todos na página veem a mesma.
+create table if not exists race_lookups (
+ id uuid primary key default gen_random_uuid(),
+ event uuid not null references radar_events on delete cascade,
+ athlete uuid references athletes on delete set null,
+ status text not null default 'running' check(status in ('running','done','none','error')),
+ step smallint not null default 1, filled jsonb not null default '[]', usd numeric not null default 0,
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists race_lookups_event on race_lookups(event,created_at desc);
+create index if not exists race_lookups_day on race_lookups(created_at);
+create unique index if not exists race_lookups_running on race_lookups(event) where status='running';
 
 -- One milestone per inviter. Concurrent registrations serialize on this row.
 create table if not exists friend_progress (

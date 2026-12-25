@@ -1,6 +1,7 @@
 "use client";
 import {Battles} from "./Battles";
 import "./battles.css";
+import { LiveInfo } from "./LiveInfo";
 import {Bell,CalendarCheck} from "lucide-react";
 import { tabUrl } from "../lib/navigation";
 import {CommunityOffers} from "./CommunityOffers";
@@ -815,6 +816,7 @@ export default function Home() {
                   }}
                 >
                   {eventMeta}
+                  <LiveInfo<EventItem> key={"live-"+modal.id} call={api} event={modal.id} update={(item) => show((now) => (now && typeof now === "object" && now.id === item.id ? { ...now, ...item } : now))} />
                   <RaceInfo event={modal} />
                 </RaceDetails>
               ) : (

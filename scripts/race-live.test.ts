@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { one, q } from "../lib/db";
+import { liveStatus, perDay, startLive, verify, type Live } from "../lib/race-live";
+import { clockRJ } from "../lib/races";
+import { dateAdd } from "../lib/shared";
+import type { Research } from "../lib/web-research";
+
+const today = clockRJ().slice(0, 10), day = dateAdd(today, 60), end = dateAdd(today, 40);
+const br = (d: string) => d.split("-").reverse().join("/");
+const url = "https://duna.example/prova";
+const body = `Corrida da Duna Branca, dia ${br(day)}, largada às 6h30 na Praça do Marco.
+Inscrições abertas até ${br(end)}. Lote 1: R$ 59,90 esgotado. Lote 2: R$ 89,90 até ${br(end)}. Kit premium R$ 139,00.
+A prova tem corrida infantil gratuita para crianças de 4 a 12 anos. Percursos de 5km e 10km. Realização Duna Eventos.`;
+const live = (x: Partial<Live> = {}): Live => ({
+  found: true, url, time: "06:30", venue: "Praça do Marco", organizer: "Duna Eventos", distances: ["5 km", "10 km", "21 km"],
+  registration: "Inscrições abertas até " + br(end), closes: end,
+  lots: [
+    { name: "Lote 1", audience: "", price: "R$ 59,90", until: "", current: false },
+    { name: "Lote 2", audience: "", price: "R$ 89,90", until: end, current: true },
+    { name: "Kit premium", audience: "", price: "R$ 139,00", until: "", current: true },
+    { name: "Kit premium", audience: "", price: "R$ 19,00", until: "", current: true },
+  ],
+  pickup: "", highlight: "A prova tem corrida infantil gratuita para crianças de 4 a 12 anos.", highlightType: "Família", ...x,
+});
+const found = (x: Partial<Live> = {}, text = body): Research => ({ input: live(x), links: [url], pages: [{ url, text }], usd: 0.02 });
+const base = {
+  title: "Corrida da Duna Branca", city: "Natal (RN)", starts: day + "T00:00", website: "", price: null, registration: "A confirmar" as const,
+  organizer: "", place: "Local a confirmar", details: "Horário a confirmar. Link de inscrição não confirmado.", closes: null, info: { unknown: true, noHighlight: true },
+};
+const race = async () =>
+  (await one(sql`insert into radar_events(title,city,sport,kind,starts,place,details,info) values(${base.title},${base.city},'Corrida','Prova',${base.starts}::timestamp,${base.place},${base.details},${JSON.stringify(base.info)}::jsonb) returning id`)).id as string;
+const person = async () => (await one(sql`insert into athletes(name,email) values('Bia',${randomUUID() + "@example.test"}) returning id`)).id as string;
+type Started = { status: string; work?: Promise<void> };
+
+test("aceita só o que a página desta edição mostra", () => {
+  const p = verify(base, found())!;
+  assert.equal(p.price, 8990);
+  assert.equal(p.registration, "Inscrições abertas");
+  assert.equal(p.starts, day + "T06:30");
+  assert.equal(p.website, url);
+  assert.equal(p.place, "Praça do Marco");
+  assert.equal(p.info.distance, "5 km, 10 km");
+  assert.equal(p.info.deadline, end);
+  assert.equal(p.info.highlightType, "Família");
+  assert.equal(p.details, "Horário a confirmar.");
+  assert.deepEqual((p.info.kits as { name: string; value: number }[]).map((k) => [k.name, k.value]), [["Lote 2", 89.9], ["Kit premium", 139]]);
+  assert.equal(verify(base, found({}, body.replaceAll(br(day), "01/01/2020"))), null);
+  assert.equal(verify(base, found({ found: false })), null);
+  assert.equal(verify(base, { ...found(), pages: [] }), null);
+});
+
+test("não confunde lote com inscrição nem troca dado já confirmado", () => {
+  const closed = (s: string) => verify(base, found({ registration: s }, body + "\n" + s))!.registration;
+  assert.equal(closed("Lote 1 encerrado"), undefined);
+  assert.equal(closed("Lote 1 esgotado"), undefined);
+  assert.equal(closed("Inscrições encerradas"), "Inscrições encerradas");
+  assert.equal(closed("Vagas esgotadas"), "Esgotado");
+  const kept = verify({ ...base, price: 5000, registration: "Esgotado", website: "https://oficial.example/", organizer: "Outra", info: { distance: "8 km" } }, found())!;
+  assert.deepEqual([kept.price, kept.registration, kept.website, kept.organizer, kept.starts, kept.info.distance], [undefined, undefined, undefined, undefined, undefined, undefined]);
+  assert.equal(verify({ ...base, city: "Araruama" }, found())!.info.highlight, undefined);
+});
+
+test("roda uma vez por prova e todos acompanham a mesma busca", async () => {
+  const [event, a, b] = [await race(), await person(), await person()];
+  assert.equal((await liveStatus(event)).status, "idle");
+  let calls = 0, release = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  const looker = async () => { calls++; await gate; return found(); };
+  const [x, y] = (await Promise.all([startLive(a, event, looker), startLive(b, event, looker)])) as Started[];
+  assert.deepEqual([x.status, y.status], ["running", "running"]);
+  assert.equal((await liveStatus(event)).status, "running");
+  release();
+  await Promise.all([x.work, y.work]);
+  assert.equal(calls, 1);
+  const done = await liveStatus(event);
+  assert.equal(done.status, "done");
+  assert.ok("filled" in done && done.filled!.includes("preço") && done.filled!.includes("inscrições"));
+  const saved = await one(sql`select price,registration,website,info from radar_events where id=${event}`);
+  assert.deepEqual([saved.price, saved.registration, saved.website, saved.info.unknown, saved.info.live], [8990, "Inscrições abertas", url, false, today]);
+  assert.equal(((await startLive(b, event, looker)) as Started).status, "done");
+  assert.equal(calls, 1);
+});
+
+test("libera depois de falha, respeita limites e ignora prova passada", async () => {
+  const [event, me] = [await race(), await person()];
+  await ((await startLive(me, event, async () => { throw Error("rede"); })) as Started).work;
+  assert.equal((await liveStatus(event)).status, "error");
+  await q(sql`update race_lookups set updated_at=now()-interval '11 minutes' where event=${event}`);
+  assert.equal((await liveStatus(event)).status, "idle");
+  await ((await startLive(me, event, async () => found({ found: false }))) as Started).work;
+  assert.equal((await liveStatus(event)).status, "none");
+  const other = await race();
+  await q(sql`insert into race_lookups(event,status,updated_at) values(${other},'running',now()-interval '5 minutes')`);
+  assert.equal((await liveStatus(other)).status, "error");
+  for (let i = 2; i < perDay; i++) await q(sql`insert into race_lookups(event,athlete,status) values(${event},${me},'none')`);
+  assert.equal(((await startLive(me, await race(), async () => found())) as Started).status, "limit");
+  await q(sql`update radar_events set starts='2020-01-01' where id=${event}`);
+  assert.equal((await liveStatus(event)).status, "off");
+  await assert.rejects(startLive(me, event, async () => found()), /indisponível/);
+});
