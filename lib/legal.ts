@@ -19,5 +19,6 @@ export type Ticket = {
   details: import("./pricing").SponsorDetails | null;
   quote: import("./pricing").Quote | null;
   received: string;
+  report_post?: string | null;
 };
 export const promoteSubject = "Destacar minha prova na agenda";

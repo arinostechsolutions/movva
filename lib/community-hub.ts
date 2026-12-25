@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { q, one } from "./db";
 import { check, dateAdd } from "./shared";
+import { blockAuthor, blockedBy, decent, reportPost, unblock, visiblePost } from "./safety";
 
 const U = z.uuid();
 const tags = z.enum(["Iniciantes","Caminhada","Caminhada e corrida","Corrida de rua","Maratona","Grupo espera por todos","Virtual","Presencial"]);
@@ -42,13 +43,13 @@ export async function community(action:string,b:Record<string,unknown>,id:string
     to_char(p.created at time zone 'America/Sao_Paulo','DD/MM') stamp,count(c.athlete)::int cheers,
     coalesce(bool_or(c.athlete=${me}),false) liked
     from community_posts p join athletes a on a.id=p.athlete left join community_cheers c on c.post=p.id
-    where p.team=${id} group by p.id,a.name order by p.created desc limit 25`);
+    where p.team=${id} and ${visiblePost(me)} group by p.id,a.name order by p.created desc limit 25`);
    const recent=await q(sql`select (extract(epoch from s.started)*1000)::bigint::text as stamp,
     to_char(s.started at time zone 'America/Sao_Paulo','DD/MM HH24:MI') label,s.walk,s.meters,s.seconds,p.id as post
     from rank_sessions s left join community_posts p using(team,athlete,started)
     where s.team=${id} and s.athlete=${me} order by s.started desc limit 5`);
    const prefs=await one(sql`select meetings,reactions,ranking from community_settings where team=${id} and athlete=${me}`);
-   return {stats:admin?stats:{goal:stats.goal,days:stats.days,active:stats.active,today:stats.today,position:stats.position,groupDays:stats.groupDays,groupGoal:stats.groupGoal,participants:stats.participants},plan,posts,recent,prefs,week};
+   return {stats:admin?stats:{goal:stats.goal,days:stats.days,active:stats.active,today:stats.today,position:stats.position,groupDays:stats.groupDays,groupGoal:stats.groupGoal,participants:stats.participants},plan,posts,recent,prefs,week,blocked:await blockedBy(me)};
  }
  if(action==="teamHubPrefs"){
    const x=z.object({meetings:z.boolean(),reactions:z.boolean(),ranking:z.boolean()}).parse(b.prefs);
@@ -66,6 +67,9 @@ export async function community(action:string,b:Record<string,unknown>,id:string
    check(post,"Treino não encontrado.");
    return ok;
  }
+ if(action==="teamHubReport")return reportPost(id,me,b);
+ if(action==="teamHubBlock")return blockAuthor(id,me,b);
+ if(action==="teamHubUnblock")return unblock(me,b);
  if(action==="teamHubRemove"){
    const post=U.parse(b.post);
    await q(sql`delete from community_posts where team=${id} and id=${post} and (athlete=${me} or ${admin})`);
@@ -107,6 +111,7 @@ export async function community(action:string,b:Record<string,unknown>,id:string
  }
  if(action==="teamHubNotice"){
    const message=z.string().trim().min(2).max(300).parse(b.message);
+   decent(message);
    await q(sql`insert into community_posts(team,athlete,message) values(${id},${me},${message})`);
    return ok;
  }

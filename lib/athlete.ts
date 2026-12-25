@@ -1,3 +1,4 @@
+import { decent } from "./safety";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -70,6 +71,7 @@ export async function athlete(action: string, b: any, me: string) {
   if (action === "athleteMine") return mine(me);
   if (action === "athleteSave") {
     const p = form.parse(b);
+    decent(p.name, p.bio);
     const links = Object.fromEntries(
       Object.entries(p.links)
         .map(([k, v]) => [k, handleOf(k as Network, v ?? "")])

@@ -237,7 +237,16 @@ export default function Admin() {
                         </a>
                       )}
                       {r.details&&!r.sponsor&&<OfferAdmin id={r.id} data={data} refresh={load}/>}
-                      {!data.offers?.some(o=>o.request_id===r.id)&&<Convert ticket={r} reload={load} open={openBrand}/>}
+                      {r.report_post && (
+                        <button type="button" disabled={busy} onClick={async () => {
+                          if (!confirm("Remover a publicação denunciada para todos?")) return;
+                          wait(true);
+                          try { await api("removeReported", { id: r.report_post }); await load(); say("Publicação removida."); }
+                          catch (err: any) { say(err.message); }
+                          finally { wait(false); }
+                        }}>Remover publicação</button>
+                      )}
+                      {r.subject !== "Denúncia na comunidade" && !data.offers?.some(o=>o.request_id===r.id)&&<Convert ticket={r} reload={load} open={openBrand}/>}
                       <form onSubmit={e=>{
                         if(!archive && r.details && !r.sponsor && !confirm("Arquivar sem ativar a parceria? O pedido continuará em Parcerias atendidas.")){e.preventDefault();return}
                         return submit(archive?"reopenRequest":"resolveRequest",{id:r.id})(e)
