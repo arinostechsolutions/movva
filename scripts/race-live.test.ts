@@ -120,6 +120,9 @@ test("preenche preço e ingressos com os dados da plataforma", () => {
   assert.equal(summary(symplaTickets({ tickets: [t("Lote 1", 6000, "SOLD_OUT"), t("PCD", 3000)] }), today)!.registration, "Esgotado");
   assert.equal(summary(symplaTickets({ tickets: [t("5 km", 0)] }), today)!.price, 0);
   assert.equal(summary(symplaTickets({ tickets: [t("Camisa", 0)] }), today), null);
+  // Aulão à venda não reabre a corrida nem vira o preço dela.
+  const party = summary(symplaTickets({ tickets: [t("Aulão Futevôlei 8h (iniciante)", 2000), t("After Run", 2000), t("Kit Run", 9900, "CLOSED")] }), today)!;
+  assert.deepEqual([party.price, party.registration, party.kits], [null, "Inscrições encerradas", []]);
 
   assert.deepEqual(sportsGroups('<div data-id="12" role="button"><span class="titulo-categoria-menor" > INSCREVA-SE -  KIT &amp; CAMISA </span></div>'), [{ id: "12", title: "KIT & CAMISA" }]);
   const option = (name: string, price: string, choose = "Escolher") => `<div class="radio bloco-radio"><div class="t-categoria col">${name}<b>${price}</b> </div><a class='btn' >${choose}</a></div>`;

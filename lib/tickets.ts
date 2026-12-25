@@ -58,9 +58,9 @@ export async function readTickets(link: string): Promise<Ticket[]> {
   return [];
 }
 
-// Camiseta, doação e estacionamento não são inscrição. Infantil, PCD, idoso e meia não valem como preço de entrada.
-const extra = (t: Ticket) => /^(camis|medalha|doa[cç]|estaciona|combo de foto|foto)/i.test(t.name);
-const special = /infantil|kids|crian[cç]|\bpcd\b|\bpdc\b|\bpne\b|defici|idos|60 ?\+|\+ ?60|60 anos|60 a \d\d|estudante|meia[- ]entrada|at[ée] 1[0-7] anos|s[eê]nior|assessoria|grupo|morador|alun[oa]|colaborador|funcion[aá]ri|s[oó]ci[oa]s?\b|associad|militar|convidad|cortesia/i;
+// Camiseta, doação, aulão e festa não são inscrição na corrida. Infantil, PCD, idoso e meia não valem como preço de entrada.
+const extra = (t: Ticket) => /^(venda|camis|medalha|doa[cç]|quero contribuir|contribui|estaciona|combo de foto|foto)|\baul(a|as|ão|ao|ões)(?![a-zà-ú])|\bafter\b|futev|beach tennis|v[oô]lei|\byoga\b|pilates|palestra|workshop|jantar|almo[cç]o|\bfesta\b/i.test(t.name);
+const special = /infant|juvenil|maratoninha|corridinha|c[ãa]ominhada|\bbaby\b|\bsub[ -]?1\d|j[uú]nior|cupom|kids|crian[cç]|\bpcd\b|\bpdc\b|\bpne\b|defici|idos|60 ?\+|\+ ?60|60 anos|60 a \d\d|estudante|meia[- ]entrada|at[ée] 1[0-7] anos|s[eê]nior|assessoria|grupo|morador|alun[oa]|colaborador|funcion[aá]ri|s[oó]ci[oa]s?\b|associad|militar|convidad|cortesia/i;
 // "Público geral e 60+" continua sendo o preço de todos.
 const reduced = (t: Ticket) => special.test(t.name + " " + t.audience) && !/geral e /i.test(t.name);
 export function summary(list: Ticket[], today: string) {
