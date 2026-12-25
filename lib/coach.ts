@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
 import { check } from "./shared";
+import { canClaim, friendBonus } from "./friends";
 
 const model = "claude-haiku-5-5";
 const month = sql`date_trunc('month',now() at time zone 'America/Sao_Paulo')::date`;
@@ -89,12 +90,14 @@ const base = 100;
 const credits = sql`coalesce(nullif(m.credits,0),${base}::int)`;
 export async function balance(me: string) {
   return one(sql`select coalesce(m.enabled,true) as enabled,
-    ${credits}+case when r.expires_at>now() then 100 else 0 end as credits,
-    greatest(${credits}-coalesce(m.used,0)+coalesce(m.gift_used,0),0)+coalesce(r.remaining,0) as remaining,
+    ${credits}+${friendBonus(me)}+case when r.expires_at>now() then 100 else 0 end as credits,
+    greatest(${credits}+${friendBonus(me)}-coalesce(m.used,0)+coalesce(m.gift_used,0),0)+coalesce(r.remaining,0) as remaining,
     coalesce(m.brl>=2,false) as paused,m.period::text as period,
-    coalesce(r.registrations,0) as friends,r.expires_at as "giftUntil",coalesce(r.remaining,0) as "giftLeft"
+    ${friendBonus(me)} as bonus,${canClaim(me)} as "canClaim",
+    coalesce(p.registrations,0) as friends,r.expires_at as "giftUntil",coalesce(r.remaining,0) as "giftLeft"
     from (select ${me}::uuid as athlete) viewer
     left join coach_months m on m.athlete=viewer.athlete and m.period=${month}
+    left join friend_progress p on p.athlete=viewer.athlete
     left join friend_rewards r on r.athlete=viewer.athlete`);
 }
 export async function askCoach(
@@ -116,14 +119,15 @@ export async function askCoach(
     values(${me},${month},${base})
     on conflict(athlete,period) do update set credits=excluded.credits where coach_months.credits=0`);
   // Consumir primeiro a cota mensal e registrar a origem para estornos.
-  const gift = sql`(used-gift_used>=credits)`;
+  const quota = sql`credits+${friendBonus(me)}`;
+  const gift = sql`(used-gift_used>=${quota})`;
   const refund = sql`coalesce((receipts->${id}::text->>'gift')::boolean,false)::int`;
   const ticket =
     await one(sql`update coach_months set used=used+1,updated_at=now(),
  gift_used=gift_used+${gift}::int,
  receipts=receipts||jsonb_build_object(${id}::text,jsonb_build_object('status','pending','at',now(),'gift',${gift}))
  where athlete=${me} and period=${month} and enabled and brl<2
- and (used-gift_used<credits or exists(select 1 from friend_rewards where athlete=${me} and remaining>0))
+ and (used-gift_used<${quota} or exists(select 1 from friend_rewards where athlete=${me} and remaining>0))
  and not (receipts ? ${id}) and not exists(select from jsonb_each(receipts) r where r.value->>'status'='pending' and (r.value->>'at')::timestamptz>now()-interval '45 seconds')
  and (select count(*) from jsonb_object_keys(receipts)) < 600
  returning period::text as period, (receipts->${id}::text->>'gift')::boolean as gift`);

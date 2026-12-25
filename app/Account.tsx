@@ -522,7 +522,7 @@ export default function Account({
           {registering && (
             <>
               {founderEnrollment && !legacy && !inviter && <MemberBadge invitation />}
-              {!legacy&&new URLSearchParams(location.search).has("amigo")&&<p>Você veio por convite. Seu cadastro conta para a conquista de quem convidou você, sem mostrar seu nome ou contato.</p>}
+              {!legacy&&new URLSearchParams(location.search).has("amigo")&&<p>Você veio por convite. Você e quem convidou ganham 20 perguntas a mais por mês no Coach do app. Seu nome e contato não são mostrados.</p>}
               <h2>{legacy ? "Complete seu perfil" : "Crie sua conta"}</h2>
               {!legacy && inviter && (
                 <label>

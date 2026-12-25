@@ -25,7 +25,7 @@ export async function community(action:string,b:Record<string,unknown>,id:string
     (select pos from scores where athlete=${me}) position,
     count(*) filter(where n>0)::int active,
     count(*) filter(where first_day>=${week})::int newcomers,
-    count(*) filter(where n>=goal)::int achieved,count(*)::int participants,
+    count(*) filter(where n>=goal)::int achieved,coalesce(sum(least(n,goal)),0)::int "groupDays",coalesce(sum(goal),0)::int "groupGoal",count(*)::int participants,
     (select count(distinct athlete)::int from days where d>=${week}::date-7 and d<${week}) previous,
     (select count(distinct athlete)::int from days where d=${today}) today,
     (select coalesce(sum(meters),0)::float8 from days where d>=${week}) meters,
@@ -48,7 +48,7 @@ export async function community(action:string,b:Record<string,unknown>,id:string
     from rank_sessions s left join community_posts p using(team,athlete,started)
     where s.team=${id} and s.athlete=${me} order by s.started desc limit 5`);
    const prefs=await one(sql`select meetings,reactions,ranking from community_settings where team=${id} and athlete=${me}`);
-   return {stats:admin?stats:{goal:stats.goal,days:stats.days,active:stats.active,today:stats.today,position:stats.position},plan,posts,recent,prefs,week};
+   return {stats:admin?stats:{goal:stats.goal,days:stats.days,active:stats.active,today:stats.today,position:stats.position,groupDays:stats.groupDays,groupGoal:stats.groupGoal,participants:stats.participants},plan,posts,recent,prefs,week};
  }
  if(action==="teamHubPrefs"){
    const x=z.object({meetings:z.boolean(),reactions:z.boolean(),ranking:z.boolean()}).parse(b.prefs);

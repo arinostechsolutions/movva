@@ -6,6 +6,7 @@ import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {racePrep} from "../../../lib/race-prep";
+import {claimFriend} from "../../../lib/friends";
 import {teams} from "../../../lib/teams";
 import {athlete} from "../../../lib/athlete";
 import {batch,runReport,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
@@ -248,9 +249,9 @@ async function handle(b: any, headers: Headers) {
   }
   if(action==="racePrep"||action==="accountPrep"){
     check(a?.email,"Entre na sua conta.");
-    // O app atual mostra o aviso ao lado do botão. As versões antigas dependem da opção do perfil.
+    // O aviso fica ao lado do botão, e o app só manda consent depois dele. A opção antiga do perfil deixa de ser necessária.
     if(action==="accountPrep"&&!a.prep_ai_v1_at){
-      if(b.aiNotice!==true)return {localOnly:true};
+      if((b.request as {consent?:unknown}|undefined)?.consent!==true)return {localOnly:true};
       await q(sql`update athletes set prep_ai_v1_at=now() where id=${a.id}`);
     }
     await quota("racePrep:"+a.id,8);
@@ -299,11 +300,16 @@ async function handle(b: any, headers: Headers) {
     return firstStep(a.id,b.choice);
   }
   if (action === "regionalFeed") return {items:await regionalFeed()};
+  if (action === "friendClaim") {
+    check(a?.email, "Entre na sua conta.");
+    await quota("friendClaim:"+a.id,10);
+    return claimFriend(a.id,b.username);
+  }
   if (action === "saveEvent" || action === "friendCode") {
     check(a?.email, "Entre na sua conta.");
     await quota("planner:"+a.id,120);
     if(action==="saveEvent") return saveEvent(a.id,b);
-    return one(sql`update athletes set friend_code=coalesce(friend_code,gen_random_uuid()) where id=${a.id} returning friend_code as code`);
+    return one(sql`update athletes set friend_code=coalesce(friend_code,gen_random_uuid()) where id=${a.id} returning friend_code as code,username`);
   }
   if (action === "inviteInfo" || action === "inviteAccept")
     return useInvite(action, b, a);
