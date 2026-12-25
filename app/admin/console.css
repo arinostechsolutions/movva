@@ -2,11 +2,11 @@
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
   min-height: 100dvh;
-  background: #0a0b0c;
-  color: #fafafa;
-  --bd: #292b2e;
-  --soft: #a4a8b0;
-  --card: #141517;
+  background: var(--paper);
+  color: var(--ink);
+  --bd: #dfe1dc;
+  --soft: #565c54;
+  --card: #fff;
   font-size: 14px;
 }
 .desk [hidden] {
@@ -17,7 +17,7 @@
   top: 0;
   height: 100dvh;
   padding: 34px 16px 22px;
-  background: #101113;
+  background: var(--panel);
   border-right: 1px solid var(--bd);
   display: flex;
   flex-direction: column;
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #bbbfc6;
+  color: var(--muted);
   font-weight: 700;
   font-size: 14px;
   padding: 12px 13px;
@@ -65,8 +65,8 @@
 .deskTools button:not([aria-pressed="true"]):hover,
 .desk .deskLink:hover,
 .deskRail button:hover {
-  background: #25282a;
-  color: #fff;
+  background: var(--raised);
+  color: var(--ink);
 }
 .deskRail b,
 .deskLink b {
@@ -114,7 +114,7 @@
   font-size: 13px;
 }
 .deskTitle .deskCap {
-  color: var(--lime);
+  color: var(--ink);
 }
 .deskRange {
   gap: 2px;
@@ -162,12 +162,12 @@
 }
 .deskCards > div > span {
   font-size: 13px;
-  color: #d2d6da;
+  color: var(--muted);
   font-weight: 700;
 }
 .deskCards svg,
 .deskLink b {
-  color: var(--lime);
+  color: var(--ink);
 }
 .deskBox p {
   margin: 5px 0 0;
@@ -265,7 +265,7 @@
 }
 .deskEvent strong {
   text-align: right;
-  color: var(--lime);
+  color: var(--ink);
 }
 .desk .deskContent {
   max-width: 1120px;
@@ -274,7 +274,7 @@
 }
 .desk .deskContent button:not(.cta) {
   text-decoration: none;
-  color: var(--lime);
+  color: var(--ink);
 }
 .deskContent details > summary {
   font-weight: 800;
@@ -386,5 +386,5 @@
   border-radius: 14px;
 }
 .firstPaths h4 { margin: 0 0 12px; }
-.firstPaths strong { font-size: 26px; color: var(--lime); }
+.firstPaths strong { font-size: 26px; color: var(--ink); }
 .firstPaths progress { width: 100%; height: 8px; accent-color: var(--lime); }

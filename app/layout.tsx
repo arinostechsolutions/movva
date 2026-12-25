@@ -16,7 +16,7 @@ export const metadata = {
   },
   appleWebApp: { capable: true, title: "MOVVA" },
 };
-export const viewport = { themeColor: "#070707", viewportFit: "cover" };
+export const viewport = { themeColor: "#f6f6f7", viewportFit: "cover" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
@@ -32,3 +32,4 @@ import "./challenges.css";
 import "./layout-theme.css";
 import "./calendar.css";
 import "./interactions.css";
+import "./claro.css";

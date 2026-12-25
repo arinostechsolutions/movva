@@ -40,7 +40,7 @@
 }
 .legalPage p,
 .legalPage li {
-  color: #ddd;
+  color: var(--ink);
   margin: 12px 0;
 }
 .legalPage ul {
@@ -55,7 +55,7 @@
   font-weight: 650;
 }
 .legalPage .over {
-  color: var(--lime);
+  color: var(--ink);
 }
 .legalPage form label {
   display: grid;
@@ -114,7 +114,7 @@ body:has(.legalPage, .athletePage) { background: #f6f6f7; }
 .legalPage a, .legalLinks a { color: #171917; }
 .legalPage .lead { background: var(--raised); }
 .legalPage .spread { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.legalBrand, .athletePage > a:first-child { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: #171917; }
+.legalBrand, .athletePage > a:first-child { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--panel); }
 .legalBrand img, .athletePage > a:first-child img { height: 22px; width: auto; }
 .legalPage :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea) { background: #eaeaed; color: #171917; border: 0; border-radius: 14px; font-size: 16px; }
 .legalPage form :is(button[type=submit], .cta) { background: #e3ff00; color: #171917; border: 0; border-radius: 18px; }

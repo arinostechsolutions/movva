@@ -90,12 +90,12 @@
 }
 .counter {
   font-size: 13px;
-  color: var(--lime);
+  color: var(--ink);
   gap: 3px;
 }
 .voucher {
   background: var(--raised);
-  border: 1px dashed #444;
+  border: 1px dashed var(--line);
   border-radius: 14px;
   padding: 15px;
   margin-top: auto;
@@ -107,7 +107,7 @@
   margin-top: 5px;
 }
 .ticketCode {
-  border-top: 1px dashed #444;
+  border-top: 1px dashed var(--line);
   margin-top: 10px;
   padding-top: 9px;
 }
@@ -123,7 +123,7 @@
   font-size: 14px;
 }
 .joined > span {
-  color: var(--lime);
+  color: var(--ink);
   font-weight: 750;
 }
 .campaign .cta {
@@ -161,7 +161,7 @@
 .rosterButton {
   display: block;
   padding: 12px 0;
-  color: var(--lime);
+  color: var(--ink);
 }
 .merchantLogo {
   width: 84px;
@@ -236,7 +236,7 @@
 .drawInfo,
 .drawFields {
   background: var(--raised);
-  color: #ddd;
+  color: var(--ink);
   border-radius: 16px;
   padding: 16px;
   line-height: 1.45;
@@ -279,14 +279,14 @@
   overflow-wrap: anywhere;
 }
 .roster b {
-  color: var(--lime);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .drawWinner {
   display: grid;
   justify-items: center;
   gap: 6px;
-  color: white;
+  color: var(--ink);
   background: radial-gradient(ellipse at top, #383838, #070707);
   padding: 24px 12px;
   border-radius: 20px;
@@ -294,7 +294,7 @@
 }
 .drawWinner strong,
 .drawWinner svg {
-  color: var(--lime);
+  color: var(--ink);
 }
 .drawWinner strong {
   font-size: 44px;
@@ -343,7 +343,7 @@
   margin: 8px 0;
 }
 .quantity button {
-  background: #282828;
+  background: var(--raised);
   min-height: 44px;
   min-width: 46px;
   flex: 1;
@@ -393,7 +393,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--lime);
+  color: var(--ink);
 }
 .goalProgress .cta {
   width: 100%;
@@ -422,7 +422,7 @@
   margin: 0;
 }
 .campaign.focused {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
 .sharedChallenge {
@@ -445,9 +445,9 @@
 }
 
 .drawPrizes {display:grid;gap:7px;max-height:290px;overflow:auto;overflow-wrap:anywhere}
-.drawPrizes b {color:var(--lime)}
+.drawPrizes b {color:var(--ink)}
 .drawWinner .winnerList>div {display:grid;gap:4px;overflow-wrap:anywhere}
-.drawWinner .winnerList>div:last-child b {color:var(--lime)}
+.drawWinner .winnerList>div:last-child b {color:var(--ink)}
 .drawWinner .winnerList>div:not(:last-child) strong {font-size:24px;color:var(--muted)}
 
 .campaign.sponsored {
@@ -509,7 +509,7 @@
   font-size: 14px;
 }
 .campaignBenefits > button svg:first-child {
-  color: var(--lime);
+  color: var(--ink);
 }
 .campaignBenefits > button svg:last-child {
   margin-left: auto;

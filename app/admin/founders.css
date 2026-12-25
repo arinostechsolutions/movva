@@ -10,10 +10,10 @@
 }
 .desk .founderAlert,
 .desk .founderBox :is(summary, a, strong, [role="status"]) {
-  color: var(--lime);
+  color: var(--ink);
 }
 .desk .founderBox [role="alert"] {
-  color: #ff998c;
+  color: #a3271b;
 }
 .desk .founderBox details {
   border-block: 1px solid var(--bd);
@@ -29,7 +29,7 @@
   margin: 16px 0;
 }
 .desk .founderPair > div {
-  background: #090909;
+  background: var(--paper);
   border: 1px solid var(--bd);
   border-radius: 12px;
   padding: 18px;
@@ -58,7 +58,7 @@
 .desk .founderBox :is(select, textarea, input:not([type="checkbox"])) {
   display: block;
   width: 100%;
-  background: #101011;
+  background: var(--panel);
   color: var(--ink);
   border-radius: 10px;
   border: 1px solid var(--bd);

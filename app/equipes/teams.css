@@ -32,7 +32,7 @@
 }
 .teams button,
 .teams .teamAdd {
-  background: #252525;
+  background: var(--raised);
   border: 0;
   border-radius: 13px;
   padding: 11px 14px;
@@ -67,7 +67,7 @@
 .teams h1,
 .teams h2,
 .teams h3 {
-  font: 400 32px/1.13 Anton;
+  font: 400 32px/1.13 "Manrope Variable", sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.1px;
   margin: 0;
@@ -82,7 +82,7 @@
   font-size: 24px;
 }
 .teams p {
-  color: #bcbdbd;
+  color: var(--muted);
   margin: 0;
   font: 550 14px/1.5 "Manrope Variable";
 }
@@ -95,13 +95,13 @@
 .teamRun {
   display: block;
   overflow: hidden;
-  background: #141414;
-  border: 1px solid #303030;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 22px;
   transition: border-color 0.25s;
 }
 .teams a.teamCard:hover {
-  border-color: var(--lime);
+  border-color: var(--ink);
 }
 .teamCover {
   height: clamp(115px, 35vw, 245px);
@@ -126,7 +126,7 @@
   color: #111;
   display: grid;
   place-items: center;
-  border: 4px solid #141414;
+  border: 4px solid var(--line);
   width: 76px;
   height: 76px;
   border-radius: 50%;
@@ -143,7 +143,7 @@
 }
 .teamKicker {
   font: 850 12px "Manrope Variable";
-  color: var(--lime);
+  color: var(--ink);
   letter-spacing: 1.6px;
   text-transform: uppercase;
 }
@@ -175,7 +175,7 @@
 }
 .teams summary {
   padding: 8px 0;
-  color: var(--lime);
+  color: var(--ink);
 }
 .teams details[open] summary {
   margin-bottom: 10px;
@@ -205,7 +205,7 @@
   margin:6px 0;
   border:1px solid #e3ff0070;
   background:#e3ff0012;
-  color:var(--lime);
+  color:var(--ink);
   border-radius:20px;
   font-size:12px;
   font-weight:800;
@@ -215,7 +215,7 @@
 .impactSheet dl {display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .impactSheet dl div {display:flex;flex-direction:column-reverse;padding:14px;border-radius:14px;background:var(--raised);border:1px solid var(--line)}
 .impactSheet dt {font-size:13px}
-.impactSheet dd {font:34px Anton;color:var(--lime);margin:0}
+.impactSheet dd {font:34px "Manrope Variable", sans-serif;color:var(--ink);margin:0}
 .impactSheet section {break-inside:avoid;border-top:1px solid var(--line);padding:12px 0}
 .impactSheet small {font-size:12px}
 .impactPrint {display:none}

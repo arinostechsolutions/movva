@@ -20,7 +20,7 @@
   padding: 24px 0;
 }
 .amb a:not(.cta) {
-  color: var(--lime);
+  color: var(--ink);
   font-weight: 800;
 }
 .amb .ambHero {
@@ -41,11 +41,11 @@
 .ambHero em,
 .ambCard strong,
 .ambNumbers b {
-  color: var(--lime);
+  color: var(--ink);
 }
 .amb .ambHero p {
   max-width: 410px;
-  color: white;
+  color: var(--ink);
   margin: 0;
 }
 .amb h2 {
@@ -93,7 +93,7 @@
   place-items: center;
   background: var(--lime);
   color: black;
-  font: 40px Anton;
+  font: 40px "Manrope Variable", sans-serif;
   border: 4px solid var(--panel);
 }
 .ambPair .ambFace {
@@ -152,7 +152,7 @@
 }
 .ambNumbers b {
   display: block;
-  font: 32px Anton;
+  font: 32px "Manrope Variable", sans-serif;
 }
 .ambQR {
   text-align: center;
@@ -191,10 +191,10 @@
   flex-wrap: wrap;
 }
 .amb select {
-  background: #222;
-  color: white;
+  background: var(--raised);
+  color: var(--ink);
   padding: 12px;
-  border: 1px solid #444;
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .ambPicks{border-top:1px solid var(--line);margin:16px 0;padding-top:12px}
@@ -218,11 +218,11 @@
   height: 40px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  color: var(--lime);
+  color: var(--ink);
   background: var(--panel);
 }
 .ambGalleryHeading button:disabled { opacity: .35; cursor: default }
-.ambGalleryHeading button:enabled:hover { border-color: var(--lime) }
+.ambGalleryHeading button:enabled:hover { border-color: var(--ink) }
 .ambGallery {
   display: flex;
   overflow-x: auto;
@@ -250,7 +250,7 @@
   border-radius: 18px;
 }
 .ambGallery .ambCard:focus-within,
-.ambGallery .ambCard:hover { border-color: var(--lime) }
+.ambGallery .ambCard:hover { border-color: var(--ink) }
 .ambGallery .ambCover { height: 84px; flex: none }
 .ambGallery .ambContent {
   display: flex;
@@ -274,8 +274,8 @@
 .galleryActions a + a { position: relative }
 
 .ambSetup [hidden] {display:none}
-.ambSetup h1,.ambDone h1 {font:clamp(32px,8vw,50px)/1.12 Anton; margin:20px 0 12px}
-.ambSteps {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--lime);font-size:12px;font-weight:800}
+.ambSetup h1,.ambDone h1 {font:clamp(32px,8vw,50px)/1.12 "Manrope Variable", sans-serif; margin:20px 0 12px}
+.ambSteps {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);font-size:12px;font-weight:800}
 .ambSteps progress {width:24%;height:8px;accent-color:var(--lime)}
 .ambSetup label {display:grid;gap:7px;margin:16px 0}
 .ambSetup label:has(input[type=checkbox]) {display:flex;align-items:center}
@@ -283,7 +283,7 @@
 .ambSetup small {display:block;margin-top:12px;color:var(--muted)}
 .ambSetup .ambLinks {justify-content:space-between;flex-wrap:wrap}
 .ambSetup .ambLinks button {padding:12px 0}
-.ambSetup [role=alert] {color:#ffa893}
+.ambSetup [role=alert] {color:#a3271b}
 .ambDone {text-align:center}
 .ambDone a {justify-content:center;padding:10px}
 .ambDone > img {animation:ambArrival .55s cubic-bezier(.2,.9,.35,1.25)}

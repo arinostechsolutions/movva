@@ -13,7 +13,7 @@ h1,
 .date strong,
 .raceDate strong,
 .cta {
-  font-family: Anton, Impact, sans-serif;
+  font-family: "Manrope Variable", sans-serif;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.008em;
@@ -49,14 +49,14 @@ button.entry:hover {
   color: black;
 }
 nav button[aria-current] {
-  color: var(--lime);
+  color: var(--ink);
 }
 nav button {
   font-size: 14px;
   font-weight: 800;
 }
 nav button:hover {
-  color: var(--lime);
+  color: var(--ink);
 }
 .window {
   border-radius: 9px;
@@ -67,7 +67,7 @@ nav button:hover {
 .voucher svg,
 .drawInfo svg,
 .support svg {
-  color: var(--lime);
+  color: var(--ink);
 }
 .weather {
   min-height: 320px;
@@ -97,10 +97,10 @@ dialog,
   border-radius: 10px;
 }
 .event:hover {
-  color: white;
+  color: var(--ink);
 }
 .event:hover .eventText b {
-  color: var(--lime);
+  color: var(--ink);
 }
 .date strong {
   margin-top: 5px;
@@ -114,7 +114,7 @@ dialog,
   border: 1px solid var(--line);
 }
 .filter select {
-  background: #141414;
+  background: var(--panel);
 }
 .campaign .inner > small {
   color: var(--muted);
@@ -127,16 +127,16 @@ dialog,
 }
 .drawInfo,
 .voucher {
-  background: #1b1b1b;
+  background: var(--raised);
 }
 .legalLinks a {
   color: var(--muted);
 }
 .legalLinks a:hover {
-  color: var(--lime);
+  color: var(--ink);
 }
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 @media (min-width: 901px) {

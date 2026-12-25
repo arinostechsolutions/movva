@@ -16,7 +16,7 @@
   font-weight: 800;
 }
 .adjustRadar {
-  color: var(--lime);
+  color: var(--ink);
   font-size: 13px;
   min-height: 42px;
 }
@@ -37,7 +37,7 @@
 .quickLinks svg,
 .dailyPick svg,
 .discoverPath svg {
-  color: var(--lime);
+  color: var(--ink);
   flex: none;
 }
 .moreRadar,
@@ -48,7 +48,7 @@
   width: 100%;
   min-height: 46px;
   margin: 10px 0;
-  color: var(--lime);
+  color: var(--ink);
 }
 .dailyPick,
 .discoverPath {
@@ -68,7 +68,7 @@
 }
 .dailyPick .over,
 .discovery .over {
-  color: var(--lime);
+  color: var(--ink);
 }
 .dailyPick strong,
 .discoverPath strong {
@@ -78,7 +78,7 @@
 }
 .dailyPick strong {
   font:
-    25px Anton,
+    25px "Manrope Variable", sans-serif,
     sans-serif;
   text-transform: uppercase;
   margin-block: 6px;
@@ -267,7 +267,7 @@
   .dailyPick:hover,
   .discoverPath:hover,
   .discovery fieldset button:hover {
-    border-color: var(--lime);
+    border-color: var(--ink);
   }
 }
 .radarExplain button {
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 5px;
   padding: 9px 0;
-  color: var(--lime);
+  color: var(--ink);
   font-weight: 700;
   background: transparent;
   border: 0;

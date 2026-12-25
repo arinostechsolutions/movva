@@ -3,8 +3,8 @@ dialog .popup:has(.guestWelcome) {
 }
 .popup:has(.guestWelcome) .close {
   z-index: 1;
-  color: white;
-  background: #080808cf;
+  color: var(--ink);
+  background: #ffffffe8;
 }
 .guestCover {
   background:
@@ -21,14 +21,14 @@ dialog .popup:has(.guestWelcome) {
 .guestCover h2 {
   margin: 0;
   font:
-    clamp(38px, 11vw, 54px)/1.06 Anton,
+    clamp(38px, 11vw, 54px)/1.06 "Manrope Variable", sans-serif,
     sans-serif;
   letter-spacing: -0.015em;
   text-transform: uppercase;
   transform: skewX(-7deg);
 }
 .guestCover em {
-  color: var(--lime);
+  color: var(--ink);
   font-style: normal;
 }
 .guestOptions {
@@ -40,7 +40,7 @@ dialog .popup:has(.guestWelcome) {
   text-align: left;
   font-size: 15px;
   line-height: 1.5;
-  color: #ddd;
+  color: var(--ink);
 }
 .guestOptions button {
   width: 100%;
@@ -87,13 +87,13 @@ dialog .popup:has(.guestWelcome) {
 }
 .account .memberBadge {
   background: linear-gradient(115deg, #232713, #151615);
-  border: 1px solid #414626;
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px;
 }
 .account .memberBadge summary {
   cursor: pointer;
-  color: var(--lime);
+  color: var(--ink);
   margin: 8px 0 0;
   font-size: 13px;
 }
