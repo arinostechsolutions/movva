@@ -43,6 +43,8 @@ import { subjects, promoteSubject } from "../../../lib/legal";
 import { cookies } from "next/headers";
 import { addressKey, perAddress, validTotp } from "../../../lib/guard";
 import { deleteAccount, deleteOptions } from "../../../lib/account-delete";
+import { keepAppleAccess } from "../../../lib/apple-access";
+import { removeReported } from "../../../lib/safety";
 import { dropMedia } from "../../../lib/media";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
@@ -323,7 +325,7 @@ async function handle(b: any, headers: Headers) {
     await quota(action + ":" + a.id, action === "deleteAccount" ? 8 : 60);
     if (action === "deleteOptions") return deleteOptions(a.id);
     const { password, confirm } = b;
-    const result = await deleteAccount(a.id, { password, confirm }, async (media) => after(() => dropMedia(media)));
+    const result = await deleteAccount(a.id, { password, confirm }, async (media) => after(() => dropMedia(media)), (work) => after(() => work().catch((e) => console.error("apple-revoke", e.message))));
     jar.delete("athlete");
     return result;
   }
@@ -340,7 +342,9 @@ async function handle(b: any, headers: Headers) {
     const place = givenPlace(b);
     const result = await socialLogin(b,token,quota);
     if ("needs" in result) return result;
-    if (place) await saveHome((await signedIn(token)).id, place);
+    const owner = (await signedIn(token)).id;
+    if (place) await saveHome(owner, place);
+    if (b.provider === "apple") after(() => keepAppleAccess(owner, b.code).catch((e) => console.error("apple-access", e.message)));
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
     return {};
   }
@@ -521,7 +525,7 @@ async function handle(b: any, headers: Headers) {
         from contact_requests where resolved_at is not null and details is not null and subject=${sponsorSubject} order by resolved_at desc`) : undefined,
       requests: panel
         ? await q(
-            sql`select id,sponsor_id as sponsor,email,subject,message,whatsapp,details,quote,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
+            sql`select id,sponsor_id as sponsor,email,subject,message,whatsapp,details,quote,report_post,to_char(created_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') received from contact_requests where resolved_at is null order by created_at limit 100`,
           )
         : undefined,
       sources: panel
@@ -587,6 +591,7 @@ async function handle(b: any, headers: Headers) {
     await q(sql`update contact_requests set resolved_at=null where id=${id.parse(b.id)} and subject=${sponsorSubject} and details is not null`);
     return {};
   }
+  if (action === "removeReported") return removeReported(b.id);
   if (action === "resolveRequest") {
     await q(
       sql`update contact_requests set resolved_at=now() where id=${id.parse(b.id)} and resolved_at is null`,

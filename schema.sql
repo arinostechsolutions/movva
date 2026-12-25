@@ -756,6 +756,18 @@ create or replace trigger clear_community_link after update of access_mode on te
  for each row when (old.access_mode is distinct from new.access_mode) execute function clear_community_link();
 
 -- Exclusão de conta. Uma transação só. Devolve as imagens que devem sair do Cloudinary.
+-- Segurança das comunidades: denúncias e bloqueios entre pessoas.
+create table if not exists content_reports (
+ post uuid not null references community_posts on delete cascade, reporter uuid not null references athletes on delete cascade,
+ reason text not null, created timestamptz not null default now(), primary key(post,reporter)
+);
+create table if not exists athlete_blocks (
+ athlete uuid not null references athletes on delete cascade, blocked uuid not null references athletes on delete cascade,
+ created timestamptz not null default now(), primary key(athlete,blocked), check(athlete<>blocked)
+);
+alter table contact_requests add column if not exists report_post uuid;
+alter table mobile_identities add column if not exists access text;
+
 create or replace function delete_athlete(me uuid) returns jsonb language plpgsql as $$
 declare
  media jsonb;

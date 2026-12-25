@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one } from "./db";
+import { appleRevocation } from "./apple-access";
 import { verifyPassword } from "./auth";
 import { check, Notice } from "./shared";
 
@@ -16,6 +17,7 @@ export async function deleteAccount(
   me: string,
   raw: unknown,
   drop: (media: Media[]) => Promise<void>,
+  later: (work: () => Promise<void>) => Promise<void> | void = (work) => work().catch((e) => console.error("apple-revoke", e.message)),
 ) {
   const b = z
     .object({ password: z.string().max(128).optional(), confirm: z.string().max(20).optional() })
@@ -34,7 +36,10 @@ export async function deleteAccount(
     "Sua conta tem comissões registradas no MOVVA Connect. Fale com a equipe para encerrar os pagamentos e concluir a exclusão.",
   );
   // Tudo ou nada: a função roda em uma única transação.
+  // Se a leitura falhar, a exclusão segue. O pedido da pessoa vem primeiro.
+  const revoke = await appleRevocation(me).catch(() => null);
   const { media } = await one(sql`select delete_athlete(${me}::uuid) as media`);
   await drop(media);
+  if (revoke) await later(revoke);
   return { ok: true };
 }

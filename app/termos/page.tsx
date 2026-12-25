@@ -83,6 +83,15 @@ export default function Terms() {
         Reclamações sobre a execução da prova devem ser encaminhadas também à
         organização.
       </p>
+      <h2 id="convivencia">Convivência nas comunidades</h2>
+      <p>
+        Não toleramos ofensas, assédio, ameaças, discriminação, conteúdo sexual,
+        golpes ou propaganda disfarçada. No mural, você pode denunciar uma
+        publicação e bloquear quem a escreveu. Na página da comunidade, pode
+        denunciar o grupo. Quem denuncia não é identificado para a pessoa
+        denunciada. A equipe analisa as denúncias em até 24 horas, remove o que
+        viola estas regras e pode encerrar o acesso de quem as descumprir.
+      </p>
       <h2>Conta, desafios e benefícios</h2>
       <p>
         Use dados próprios e proteja sua senha. Participar de um desafio é um
@@ -121,6 +130,11 @@ export default function Terms() {
         uso. O registro de resgate é feito pelo atleta. Os horários do Radar são
         estimativas meteorológicas e não garantem condições seguras para
         treinar.
+      </p>
+      <p>
+        Os desafios, cupons e sorteios são de responsabilidade da MOVVA e do
+        parceiro indicado em cada campanha. A Apple e o Google não patrocinam,
+        não administram e não participam deles.
       </p>
       <h2 id="coach">Coach e treinos com inteligência artificial</h2>
       <p>

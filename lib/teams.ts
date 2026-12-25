@@ -6,6 +6,7 @@ import { q, one } from "./db";
 import { check, dateAdd } from "./shared";
 import { clockRJ } from "./races";
 import { communityKinds } from "./community-types";
+import { decent, reportTeam } from "./safety";
 import { impactReport } from "./impact";
 import { sign, verify, logoUrl, teamImage } from "./media";
 
@@ -66,6 +67,7 @@ export async function teams(
         story: z.string().trim().min(5).max(900),
       })
       .parse(b);
+    decent(name, story);
     const old = b.id
       ? await one(
           sql`select t.* ${visible} where t.id=${uuid.parse(b.id)} and (t.owner_id=${me} or exists(
@@ -157,6 +159,7 @@ export async function teams(
     };
   }
   check(me, "Entre na sua conta.");
+  if(action==="teamReport")return reportTeam(id,me,b);
   if(action.startsWith("teamHub")){
     check(owner||t.approved,"Apenas membros aprovados.");
     return community(action,b,id,me,mine,current,now);
