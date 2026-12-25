@@ -1,4 +1,4 @@
-import { findRace, findStatus } from "../../../lib/race-find";
+import { findRace, findStatus, pastRaces } from "../../../lib/race-find";
 import { liveStatus, startLive } from "../../../lib/race-live";
 import {askCoach,balance,coachAdmin} from "../../../lib/coach";
 import {battle} from "../../../lib/battles";
@@ -308,6 +308,7 @@ async function handle(b: any, headers: Headers) {
     await quota("raceLive:"+a.id, 20);
     return startLive(a.id, b.event);
   }
+  if (action === "racePast") return pastRaces(b.search);
   if (action === "raceFind" || action === "raceFindStatus") {
     check(a?.email, "Entre na sua conta.");
     await quota(action+":"+a.id, action === "raceFind" ? 20 : 900);
