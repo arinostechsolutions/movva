@@ -121,8 +121,86 @@ function accountScreen(returning){
  <div data-register hidden><label><input style="display:inline;width:18px;height:18px" type="checkbox" required name="terms"> Li e aceito os <a href="/termos">Termos de Uso</a> e a <a href="/privacidade">Política de Privacidade</a>, com o envio dos dados do coach e dos meus treinos à IA da Anthropic.</label></div>
  <div class="accountInfo">Plano e treinos ficam neste aparelho, separados por conta. Usamos seu código de convite como identificador e o geramos se necessário. Nenhum convite é enviado.</div>
  <div role="alert"></div><button class="primary" type="submit">Entrar</button></form>
- ${window.movvaWeb?'<button class="newAthlete" data-forgot>Esqueci ou não tenho senha</button>':''}
+ <button class="newAthlete" data-forgot>Esqueci ou não tenho senha</button>
  ${returning?'<button class="newAthlete" onclick="go(0)">Começar um novo perfil</button>':''}</div></section>`
+}
+// Troca de senha sem sair do app: e-mail, código e senha nova.
+let codeSentAt=0
+function recoverAccess(page,returning,typed=''){
+ const body=page.querySelector('.body'),valid=v=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)
+ let email=valid(typed)?typed.toLowerCase():typed,timer
+ movvaLog('form','recuperar')
+ const leave=()=>{clearInterval(timer);go(returning?7:6)}
+ function draw(step){
+  clearInterval(timer)
+  body.innerHTML=step==='email'?`<h1 class="show">Vamos criar<br>${ink('outra senha')}</h1>
+ <p>Informe o e-mail da sua conta. Enviaremos um código.</p>
+ <form novalidate><label>E-mail<input type="email" name="email" autocomplete="username" autocapitalize="none" maxlength="254"></label>
+ <div role="alert"></div><button class="primary" type="submit">Enviar código</button></form>
+ <button class="newAthlete" data-have>Já tenho um código</button><button class="newAthlete" data-back>Voltar para entrar</button>`
+ :`<h1 class="show">Confira seu<br>${ink('e-mail')}</h1>
+ <p>Se houver uma conta com <b data-to></b>, o código chega em instantes. Olhe também o spam.</p>
+ <form novalidate><input type="email" name="username" autocomplete="username" hidden>
+ <label>Código de 6 números<input name="code" class="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>
+ <label>Senha nova<input name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="Pelo menos 6 caracteres"></label>
+ <div role="alert"></div><button class="primary" type="submit">Salvar e entrar</button></form>
+ <button class="newAthlete" data-again></button><button class="newAthlete" data-other>Usar outro e-mail</button>`
+  const form=body.querySelector('form'),f=form.elements,alertBox=form.querySelector('[role=alert]'),submit=form.querySelector('[type=submit]')
+  const fail=(text,el)=>{alertBox.textContent=text;el?.focus()}
+  for(const el of form.querySelectorAll('input'))el.oninput=()=>{alertBox.textContent='';if(el.name==='code')el.value=el.value.replace(/\D/g,'')}
+  async function run(work,label){
+   if(signing)return
+   signing=true
+   const controls=[...body.querySelectorAll('button')].filter(b=>!b.disabled),before=submit.textContent
+   controls.forEach(b=>b.disabled=true);alertBox.textContent='';submit.textContent=label
+   try{await work()}
+   catch{fail('Não foi possível conectar. Tente novamente.')}
+   finally{signing=false;controls.forEach(b=>b.disabled=false);submit.textContent=before;if(submit.isConnected)count()}
+  }
+  const ask=async()=>{
+   const r=await bridgeAccount({op:'forgotPassword',email})
+   movvaLog('auth','forgotPassword:'+(r.retry?'conexao':r.error?movvaReason(r.error):'ok'))
+   if(r.retry)throw Error()
+   if(r.error)return fail(r.error)
+   codeSentAt=Date.now();draw('code')
+  }
+  const again=body.querySelector('[data-again]')
+  function count(){
+   if(!again)return
+   const left=Math.ceil((codeSentAt+61000-Date.now())/1000)
+   again.disabled=left>0||signing
+   again.textContent=left>0?'Enviar outro código em '+left+' s':'Enviar outro código'
+  }
+  if(step==='email'){
+   f.email.value=email
+   const read=()=>{email=f.email.value.trim().toLowerCase();if(valid(email))return true;fail('Confira o e-mail. Exemplo: nome@dominio.com.',f.email)}
+   form.onsubmit=e=>{e.preventDefault();if(read())run(ask,'Enviando…')}
+   body.querySelector('[data-have]').onclick=()=>read()&&draw('code')
+   body.querySelector('[data-back]').onclick=leave
+  }else{
+   body.querySelector('[data-to]').textContent=email;f.username.value=email
+   again.onclick=()=>run(ask,'Enviando…')
+   body.querySelector('[data-other]').onclick=()=>draw('email')
+   count();timer=setInterval(()=>again.isConnected?count():clearInterval(timer),1000)
+   form.onsubmit=e=>{
+    e.preventDefault()
+    const code=f.code.value,password=f.password.value
+    if(!/^\d{6}$/.test(code))return fail('Digite os 6 números do código.',f.code)
+    if(password.length<6)return fail('Use pelo menos 6 caracteres na senha.',f.password)
+    run(async()=>{
+     const r=await bridgeAccount({op:'resetPassword',email,code,password})
+     movvaLog('auth','resetPassword:'+(r.retry?'conexao':r.error?movvaReason(r.error):'ok'))
+     if(r.retry)throw Error()
+     if(r.error)return fail(r.error,f.code)
+     clearInterval(timer)
+     const inside=await bridgeAccount({op:'signIn',email,password}).catch(()=>({retry:true}))
+     if(inside.error||inside.retry||!connectMember(inside,returning)){leave();document.querySelector('.account [role=alert]').textContent='Senha nova salva. Entre com ela.'}
+    },'Salvando…')
+   }
+  }
+  document.querySelector('.phone,main')?.scrollTo?.(0,0);window.scrollTo(0,0)
+ }
+ draw('email')
 }
 function bindAccount(page,returning){
  const form=page.querySelector('form'),f=form.elements,alertBox=form.querySelector('[role=alert]'),submit=form.querySelector('[type=submit]')
@@ -206,8 +284,7 @@ function bindAccount(page,returning){
  tabs.forEach((b,i)=>b.onclick=()=>{movvaLog('form',i?'criar':'entrar');mode(Boolean(i))})
  form.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();window.webkit.messageHandlers.openMovva.postMessage('https://movvaaplicativo.com.br'+a.getAttribute('href'))})
  // Quem entrou no iPhone com Apple ou Google cria uma senha por e-mail para usar no navegador.
- const forgot=page.querySelector('[data-forgot]')
- if(forgot)forgot.onclick=()=>bridgeAccount({op:'area',path:'/?entrar=1'})
+ page.querySelector('[data-forgot]').onclick=()=>recoverAccess(page,returning,f.email.value.trim())
  mode(false)
  form.onsubmit=async e=>{
   e.preventDefault()

@@ -74,4 +74,14 @@ test("Recuperação com Resend simulado, uso único, expiração e revogação",
   await changePassword(row.id, password, initial, "next");
   await assert.rejects(reset(codes[3]));
   assert.ok(await signedIn("next"));
+  // Conta criada com Apple ou Google recebe o código e cria a primeira senha.
+  await q(sql`update athletes set password_hash=null,reset_expires=null`);
+  await issue();
+  assert.equal(codes.length, 4);
+  await q(sql`insert into mobile_identities(provider,subject,athlete) values('apple','teste',${row.id})`);
+  await issue();
+  assert.equal(codes.length, 5);
+  await reset(codes[4]);
+  await authenticate("signIn", { email, password }, "primeira", quota);
+  assert.ok(await signedIn("primeira"));
 });
