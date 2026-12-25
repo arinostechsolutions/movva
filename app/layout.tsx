@@ -2,6 +2,7 @@ import "@fontsource-variable/manrope/index.css";
 import "@fontsource/anton/latin-400.css";
 import "./style.css";
 import CountActions from "./CountActions";
+import { phoneApp } from "../lib/phone-app";
 export const metadata = {
   title: "MOVVA · Região dos Lagos",
   description: "Treinos, provas e desafios na Região dos Lagos.",
@@ -19,7 +20,7 @@ export const viewport = { themeColor: "#070707", viewportFit: "cover" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body><CountActions/>{children}</body>
+      <body><script dangerouslySetInnerHTML={{ __html: phoneApp }} /><CountActions/>{children}</body>
     </html>
   );
 }

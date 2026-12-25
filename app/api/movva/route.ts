@@ -17,6 +17,7 @@ import { office } from "../../../lib/office";
 import { activity } from "../../../lib/activity";
 import {recordOrganic,updateEdition} from "../../../lib/creative-store";
 import { growth } from "../../../lib/growth";
+import { cityReport, givenPlace, homePlace, saveHome } from "../../../lib/home-city";
 import { classifyComments, publishFeedback } from "../../../lib/comments";
 import {
   moderation,
@@ -242,6 +243,15 @@ async function handle(b: any, headers: Headers) {
     return {};
   }
   const a = await signedIn(session);
+  if (action === "homeCity") {
+    check(a?.email, "Entre na sua conta.");
+    await quota("homeCity:" + a.id, 20);
+    return saveHome(a.id, homePlace.parse({ uf: b.uf, homeCity: b.homeCity }));
+  }
+  if (action === "cityReport") {
+    check(admin, "Entre no painel.");
+    return cityReport();
+  }
   if(action==="prepPermission"){
     check(a?.email,"Entre na sua conta.");
     await quota("prepPermission:"+a.id,30);
@@ -289,8 +299,10 @@ async function handle(b: any, headers: Headers) {
     await quota(action,6000);
     if (action === "mobileChallenge") return challenge(b.provider);
     const token = secret();
+    const place = givenPlace(b);
     const result = await socialLogin(b,token,quota);
     if ("needs" in result) return result;
+    if (place) await saveHome((await signedIn(token)).id, place);
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
     return {};
   }
@@ -361,11 +373,13 @@ async function handle(b: any, headers: Headers) {
         !a || (action === "register" && !a.email),
         "Você já está conectado.",
       );
+      const place = action === "register" ? givenPlace(b) : null;
       const ref = jar.get("movva_ref")?.value;
       if (action === "register" && b.referral != null) {
         check(b.referral === ref, "O convite mudou ou expirou. Reabra o link para confirmar a indicação.");
       }
       await authenticate(action, b, token, quota, a ? session : undefined, b.referral === null ? undefined : ref);
+      if (place) await saveHome((await signedIn(token)).id, place);
       jar.delete("movva_ref");
     }
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
@@ -456,6 +470,8 @@ async function handle(b: any, headers: Headers) {
               gender: a.gender,
               activities: a.activities,
               whatsapp: a.whatsapp,
+              uf: a.uf,
+              home_city: a.home_city,
             }
           : undefined,
       founders: panel ? await q(sql`select id,sponsor_id as sponsor,email,to_char(invited_at at time zone 'America/Sao_Paulo','DD/MM/YYYY HH24:MI') as invited,paid_from::text as paid,message,details from contact_requests where sponsor_id is not null order by created_at desc`):undefined,

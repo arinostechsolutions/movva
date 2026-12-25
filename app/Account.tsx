@@ -2,6 +2,7 @@ import { track,step,creativeSource,registeredVia } from "./CountActions";
 import MemberBadge from "./MemberBadge";
 import { DateField } from "./Calendar";
 import Loader from "./Loader";
+import HomeFields from "./HomeFields";
 import DeleteAccount from "./DeleteAccount";
 import { useRef, useState, useEffect, FormEvent } from "react";
 import {
@@ -598,6 +599,7 @@ export default function Account({
                 />
               </label>
               {registering && <ConfirmEmail initial={draft.email_confirm} />}
+              {registering && <HomeFields uf={draft.uf} city={draft.homeCity} />}
               {registering ? (
                 <Password />
               ) : (
