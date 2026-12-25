@@ -3,7 +3,7 @@
 }
 .distance {
   display: block;
-  color: var(--lime);
+  color: var(--ink);
   margin: 12px 0;
 }
 .raceKits article {
@@ -58,7 +58,7 @@
 }
 .periods button[aria-pressed="true"] {
   color: var(--ink);
-  border-color: var(--lime);
+  border-color: var(--ink);
 }
 .raceGrid {
   display: grid;
@@ -76,7 +76,7 @@
   align-items: flex-start;
 }
 .raceCard:hover {
-  border-color: var(--lime);
+  border-color: var(--ink);
 }
 .raceCard > svg {
   align-self: center;
@@ -197,13 +197,13 @@
   display: flex;
   font-weight: 750;
   font-size: 13px;
-  color: #ffd369;
+  color: #a3271b;
   gap: 4px;
   margin-top: 6px;
 }
 .stars button {
   padding: 5px;
-  color: #ffd369;
+  color: #a3271b;
   min-width: 39px;
   min-height: 44px;
 }
@@ -320,8 +320,8 @@
   background: none;
 }
 .directories button[aria-pressed="true"] {
-  color: var(--lime);
-  background: #292929;
+  color: var(--ink);
+  background: var(--raised);
 }
 .orgPage {
   max-width: 760px;
@@ -355,7 +355,7 @@
 .orgPage summary,
 .orgLink,
 .orgRating {
-  color: var(--lime);
+  color: var(--ink);
   font-weight: 750;
   cursor: pointer;
 }
@@ -384,7 +384,7 @@
 }
 .orgRow:hover,
 .directories button:hover {
-  color: var(--lime);
+  color: var(--ink);
 }
 .orgPage details,
 .orgPage article {
@@ -395,11 +395,11 @@
   margin-bottom: 18px;
 }
 .reportLine strong {
-  color: var(--lime);
+  color: var(--ink);
   margin-right: 6px;
 }
 .reportLine + .reportLine strong {
-  color: #ffc987;
+  color: #a3271b;
 }
 .catalog .more {
   display: block;
@@ -423,22 +423,22 @@
   color: var(--muted);
   white-space: nowrap;
 }
-.raceSeries {margin: 12px 0; border-left: 3px solid var(--lime); padding-left: 12px; font-size: 15px}
+.raceSeries {margin: 12px 0; border-left: 3px solid var(--ink); padding-left: 12px; font-size: 15px}
 .raceSeries p {margin: 4px 0}
-.insightLink {display: block; width: fit-content; color: var(--lime); margin: 8px 0 16px; font-size: 14px}
+.insightLink {display: block; width: fit-content; color: var(--ink); margin: 8px 0 16px; font-size: 14px}
 .specialToggle svg {
   width: 16px;
   height: 16px;
 }
 .specialToggle[aria-pressed="true"] {
-  border-color: var(--lime);
-  color: var(--lime);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .highlight {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: var(--lime);
+  color: var(--ink);
   font-size: 13px;
   line-height: 1.35;
 }
@@ -451,7 +451,7 @@
 .raceHighlight {
   margin: 4px 0 14px;
   padding: 12px 14px;
-  border: 1px solid var(--lime);
+  border: 1px solid var(--ink);
   border-radius: 14px;
 }
 .raceHighlight p {
@@ -476,10 +476,10 @@
   height: 13px;
 }
 .sponsoredBadge {
-  color: var(--lime);
+  color: var(--ink);
 }
 .hotBadge {
-  color: #ff7a2f;
+  color: #a3271b;
 }
 .promoteLink {
   display: block;
@@ -497,7 +497,7 @@
 @media (max-width: 350px) {
   .tools .specialToggle svg { display: none; }
 }
-small.pickBadge{display:inline-flex;align-items:center;gap:4px;color:#99ebff;background:#10323c;padding:4px 8px;border-radius:7px;font:800 11px/1.2 Manrope,sans-serif;white-space:nowrap}
+small.pickBadge{display:inline-flex;align-items:center;gap:4px;color:var(--ink);background:var(--raised);padding:4px 8px;border-radius:7px;font:800 11px/1.2 Manrope,sans-serif;white-space:nowrap}
 small.pickBadge svg{width:14px;height:14px}
 .badges:empty{display:none}
 .eventText .pickBadge{margin:4px 0}
@@ -532,7 +532,7 @@ small.pickBadge svg{width:14px;height:14px}
 }
 .filterToggle svg,
 .filterToggle[aria-expanded="true"] {
-  color: var(--lime);
+  color: var(--ink);
 }
 #eventFilters {
   display: grid;

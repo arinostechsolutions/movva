@@ -49,7 +49,7 @@ a:hover {
 }
 .platforms [aria-pressed="true"] {
   background: var(--lime);
-  color: var(--paper);
+  color: var(--ink);
 }
 .installGuide ol {
   list-style: none;
@@ -69,7 +69,7 @@ a:hover {
   position: absolute;
   left: 0;
   background: var(--raised);
-  color: var(--lime);
+  color: var(--ink);
   border-radius: 50%;
   width: 28px;
   line-height: 28px;
@@ -144,7 +144,7 @@ a:hover {
   }
   .installStrip button:first-child svg {
     margin-left: auto;
-    color: var(--lime);
+    color: var(--ink);
   }
   .installStrip button:last-child {
     width: 44px;
@@ -152,7 +152,7 @@ a:hover {
     border-left: 1px solid var(--line);
   }
   .installStrip button:last-child:hover {
-    color: var(--lime);
+    color: var(--ink);
   }
   main:has(.installStrip) .installLink {
     display: none;

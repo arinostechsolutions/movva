@@ -5,7 +5,7 @@
   display: block;
   margin: -6px 0 0 auto;
   padding: 7px 0;
-  color: var(--lime);
+  color: var(--ink);
 }
 .forgotLink:hover,
 .account .swap:hover {
@@ -21,7 +21,7 @@
 .resetEmail {
   overflow-wrap: anywhere;
   font-weight: 750;
-  color: var(--lime);
+  color: var(--ink);
 }
 .account h2 {
   margin: 10px 0 6px;
@@ -43,10 +43,10 @@
 }
 .swap {
   padding: 14px 0 0;
-  color: var(--lime);
+  color: var(--ink);
 }
 .account p[role="alert"] {
-  color: #ff9999;
+  color: #a3271b;
   font-weight: 700;
 }
 .testNote {
@@ -132,7 +132,7 @@
 .steps {
   font-size: 12px;
   font-weight: 800;
-  color: var(--lime);
+  color: var(--ink);
   margin: 0 0 13px;
 }
 .steps span {
@@ -223,8 +223,8 @@ button.entry {
   cursor: pointer;
 }
 .genderPick label:has(input:checked) {
-  border-color: var(--lime);
-  color: var(--lime);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .genderPick input {
   appearance: auto;

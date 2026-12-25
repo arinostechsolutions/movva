@@ -29,7 +29,7 @@
 .radarPitch strong {
   display: block;
   font:
-    400 italic clamp(27px, 3.5vw, 40px)/1.1 Anton,
+    400 italic clamp(27px, 3.5vw, 40px)/1.1 "Manrope Variable", sans-serif,
     sans-serif;
   text-transform: uppercase;
 }
@@ -45,8 +45,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #101108;
-  color: white;
+  background: var(--panel);
+  color: var(--ink);
   border-radius: 40px;
   padding: 13px 20px;
   white-space: nowrap;

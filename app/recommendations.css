@@ -12,7 +12,7 @@
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  color: var(--lime);
+  color: var(--ink);
   font-weight: 800;
 }
 .racePicks a {

@@ -476,6 +476,7 @@ begin
 end $$;
 create or replace trigger first_saved after insert on saved_events
  for each row execute function movva_first_step('race');
+alter table personal_challenges add column if not exists undone date[] not null default '{}';
 create or replace trigger first_personal after insert on personal_challenges
  for each row execute function movva_first_step('challenge');
 create or replace trigger first_sponsored after insert on coupon_claims
@@ -691,6 +692,14 @@ drop trigger if exists leave_ranking on team_members;
 create trigger leave_ranking after delete on team_members for each row execute function exit_ranking();
 
 -- Perfil do atleta. Começa privado. Dias ativos só com opção ligada: apenas a data.
+-- Plano e treinos registrados na MOVVA, para trocar de aparelho sem perder. Sem dados do Apple Saude, rota ou medidas.
+create table if not exists athlete_training (
+ athlete uuid primary key references athletes on delete cascade,
+ off boolean not null default false, agreed timestamptz, rev integer not null default 1,
+ profile jsonb, profile_at bigint not null default 0,
+ earned jsonb not null default '{}', runs jsonb not null default '[]', gone text[] not null default '{}',
+ updated timestamptz not null default now()
+);
 create table if not exists athlete_profiles (
  athlete uuid primary key references athletes on delete cascade,
  code uuid unique not null default gen_random_uuid(),

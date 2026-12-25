@@ -99,8 +99,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: #222621;
-  color: #fff;
+  background: var(--raised);
+  color: var(--ink);
   width: 52px;
   height: 52px;
   border-radius: 50%;

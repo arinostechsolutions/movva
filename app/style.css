@@ -18,14 +18,14 @@ small {
   }
 }
 :root {
-  color-scheme: dark;
-  --ink: #fafafa;
-  --muted: #b7b7ba;
-  --line: #303030;
+  color-scheme: light;
+  --ink: #171917;
+  --muted: #565c54;
+  --line: #dfe1dc;
   --lime: #e3ff00;
-  --paper: #070707;
-  --panel: #121212;
-  --raised: #222;
+  --paper: #f6f6f7;
+  --panel: #fff;
+  --raised: #eaece6;
 }
 body {
   margin: 0;
@@ -56,7 +56,7 @@ button:disabled {
 }
 button:hover,
 a {
-  color: var(--lime);
+  color: var(--ink);
 }
 svg {
   width: 1.3em;
@@ -143,10 +143,10 @@ nav button,
 }
 nav button[aria-current] {
   background: transparent;
-  color: var(--lime);
+  color: var(--ink);
 }
 nav button[aria-current] svg {
-  color: var(--lime);
+  color: var(--ink);
 }
 .filter {
   background: var(--panel);
@@ -166,7 +166,7 @@ nav button[aria-current] svg {
   cursor: pointer;
 }
 .filter:focus-within {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--ink);
 }
 .avatar {
   width: 42px;
@@ -250,7 +250,7 @@ nav button[aria-current] svg {
 }
 .window {
   width: fit-content;
-  background: #111d;
+  background: #ffffffe8;
   border: 1px solid #ffffff30;
   border-radius: 15px;
   padding: 10px 24px 10px 12px;
@@ -366,11 +366,11 @@ footer {
 .challenge {
   padding: 36px;
   background: var(--ink);
-  color: white;
+  color: var(--ink);
   border-radius: 24px;
 }
 .challenge p {
-  color: #cee6df;
+  color: var(--ink);
 }
 .challenge h2 {
   margin-top: 12px;
@@ -414,7 +414,7 @@ dialog {
   overflow: auto;
 }
 dialog::backdrop {
-  background: #000a;
+  background: #ffffffe8;
   backdrop-filter: blur(4px);
 }
 .popup {
@@ -435,7 +435,7 @@ aside {
   left: 50%;
   transform: translateX(-50%);
   background: var(--raised);
-  color: white;
+  color: var(--ink);
   padding: 14px 21px;
   border-radius: 18px;
   z-index: 9;
@@ -450,7 +450,7 @@ form label {
 input:not([type="checkbox"]),
 textarea,
 form select {
-  border: 1px solid #444;
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 11px;
   width: 100%;
@@ -493,10 +493,10 @@ form select {
     height: 22px;
   }
   nav button[aria-current] {
-    color: var(--lime);
+    color: var(--ink);
   }
   nav button[aria-current] svg {
-    color: var(--lime);
+    color: var(--ink);
   }
   main {
     padding-bottom: 90px;
@@ -650,7 +650,7 @@ form select {
 }
 .reviewsLabel {
   display: block;
-  color: var(--lime);
+  color: var(--ink);
   font-size: 12px;
   margin-top: 2px;
 }
@@ -706,7 +706,7 @@ body {
 }
 .pullArrow {
   font-size: 22px;
-  color: var(--lime);
+  color: var(--ink);
   transition: transform 0.2s;
 }
 /* New version banner (app/UpdateCheck.tsx) */
@@ -741,9 +741,9 @@ span.cancelBadge {
 }
 .cancellation {
   padding: 16px;
-  border: 1px solid #914941;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #261615;
+  background: var(--raised);
   line-height: 1.5;
 }
 .cancellation a {display: inline-flex; align-items: center; gap: 6px; font-weight: 800}
@@ -751,8 +751,8 @@ span.cancelBadge {
 .ambResume {
   display:grid; gap:7px; padding:18px; margin:12px 0 18px;
   border-radius:20px; border:1px solid #e3ff0040;
-  background:linear-gradient(120deg,#22251b,#101110); color:white;
+  background:linear-gradient(120deg,#22251b,#101110); color:var(--ink);
 }
 .ambResume strong {font-size:19px}
-.ambResume span {font-size:14px;color:#d7d8d3}
-.ambResume b {display:flex;align-items:center;gap:8px;color:var(--lime);margin-top:5px}
+.ambResume span {font-size:14px;color:var(--muted)}
+.ambResume b {display:flex;align-items:center;gap:8px;color:var(--ink);margin-top:5px}

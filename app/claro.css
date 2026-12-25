@@ -1,0 +1,22 @@
+/* Identidade clara do site, igual à do app. Carrega por último. */
+h1, .agenda h2, .campaign h2, .temp strong, .date strong, .raceDate strong, .cta {
+  font-weight: 800; text-transform: none; letter-spacing: -.02em; transform: none;
+}
+h1, .agenda h2, .campaign h2, .temp strong { padding-right: 0; }
+/* Comunidades, Connect e painel de embaixador usavam a letra alta antiga. */
+:is(.teams, .teamPage, .mcPage, .amb, .orgPage) :is(h1, h2, h3, dd), .impactSheet dd { font-weight: 800; text-transform: none; letter-spacing: -.02em; }
+h1 { font-size: clamp(30px, 5vw, 46px); }
+.agenda h2 { font-size: clamp(24px, 3.4vw, 32px); }
+.campaign .inner h2 { font-size: clamp(27px, 4vw, 42px); }
+.cta { font-size: 16px; letter-spacing: 0; border-radius: 16px; color: #171917; }
+.cta:hover, button.entry:hover { background: #d3ec00; color: #171917; }
+/* O logo claro é para fundo escuro. No claro ele fica todo escuro. */
+:is(.brand, header img, main img)[src*="/movva.svg"] { filter: brightness(0); }
+:is(.legalBrand, .clubBrand) img[src*="/movva.svg"] { filter: none; }
+/* Blocos com foto ou fundo escuro mantêm o texto claro. */
+.drawWinner, .scene, .amb .ambHero, .campaignPreview, .pitchPreview, .guestCover, .ambResume, .account .memberBadge, .campaign:has(.illustration) .inner {
+  --ink: #fff; --muted: #dcdfd6; --line: #ffffff38; --panel: #171917; --raised: #2b2e29; color: var(--ink);
+}
+/* Nenhum título volta para a letra alta, em caixa alta e inclinada. */
+:is(h1, h2, h3), :is(.radarPitch, .dailyPick, .campaign, .teams) :is(h1, h2, h3, strong) { font-weight: 800 !important; text-transform: none !important; letter-spacing: -.02em !important; transform: none !important; }
+.dailyPick, .movvers { background: var(--panel); }

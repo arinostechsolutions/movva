@@ -49,6 +49,7 @@ import { dropMedia } from "../../../lib/media";
 import { after } from "next/server";
 import { requestCode, resetPassword } from "../../../lib/recovery";
 import { personal } from "../../../lib/personal";
+import { autoGoal, training } from "../../../lib/training";
 import {connectAction,contactWithReferral} from "../../../lib/connect";
 import {registrationLink} from "../../../lib/whatsapp";
 import {offers,offerAction} from "../../../lib/community-offers";
@@ -392,6 +393,11 @@ async function handle(b: any, headers: Headers) {
     if (action !== "athleteMine")
       await quota(action+":"+a.id, action==="athletePhoto" ? 12 : 60);
     return athlete(action,b,a.id);
+  }
+  if (["trainingSync", "trainingOff", "autoGoal"].includes(action)) {
+    check(a?.email, "Entre na sua conta.");
+    await quota(action + ":" + a.id, action === "trainingSync" ? 400 : 60);
+    return action === "autoGoal" ? autoGoal(b.days, a.id, today()) : training(action, b, a.id);
   }
   if(action==="ambRecommendations"){
     if (b.recommend!==undefined && a) await quota("recommend:"+a.id,120);

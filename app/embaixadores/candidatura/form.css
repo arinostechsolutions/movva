@@ -36,7 +36,7 @@
   flex: none;
 }
 .ambApply form p[role="alert"] {
-  color: #ffab93;
+  color: #a3271b;
 }
 .ambApply input:not([type="checkbox"]),
 .ambApply textarea {

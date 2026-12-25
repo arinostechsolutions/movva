@@ -21,12 +21,12 @@
 }
 .movvers summary span:first-child {
   font:
-    italic 21px Anton,
+    italic 21px "Manrope Variable", sans-serif,
     sans-serif;
 }
 .movvers em,
 .movvers summary:after {
-  color: var(--lime);
+  color: var(--ink);
 }
 .movvers summary:after {
   content: "+";
@@ -46,7 +46,7 @@
   overflow: hidden;
 }
 .movvers progress::-webkit-progress-bar {
-  background: #353632;
+  background: var(--raised);
 }
 .movvers progress::-webkit-progress-value {
   background: var(--lime);

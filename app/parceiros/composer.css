@@ -3,7 +3,7 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: 18px;
-  background: #101010;
+  background: var(--panel);
   min-height: 232px;
   display: flex;
   align-items: end;
@@ -37,7 +37,7 @@
 }
 .merchant .campaignPreview h2 {
   font:
-    clamp(30px, 6vw, 52px)/1.12 Anton,
+    clamp(30px, 6vw, 52px)/1.12 "Manrope Variable", sans-serif,
     sans-serif;
   transform: skewX(-6deg);
   letter-spacing: 0;
@@ -45,7 +45,7 @@
   margin: 16px 0 10px;
 }
 .merchant .campaignPreview p {
-  color: white;
+  color: var(--ink);
   white-space: pre-line;
 }
 .campaignPreview span {
@@ -64,7 +64,7 @@
 }
 .brandIdeas svg {
   vertical-align: middle;
-  color: var(--lime);
+  color: var(--ink);
 }
 .merchant .brandIdeas button {
   border-radius: 18px;
@@ -74,8 +74,8 @@
   overflow-wrap: anywhere;
 }
 .merchant .brandIdeas button[aria-pressed="true"] {
-  color: var(--lime);
-  border-color: var(--lime);
+  color: var(--ink);
+  border-color: var(--ink);
   background: #e3ff0010;
 }
 .merchant form > label {
@@ -84,9 +84,9 @@
 }
 .merchant form > label :is(input, textarea) {
   width: 100%;
-  background: #090909;
+  background: var(--paper);
   border: 1px solid var(--line);
-  color: white;
+  color: var(--ink);
   border-radius: 10px;
   padding: 13px;
   font: inherit;
