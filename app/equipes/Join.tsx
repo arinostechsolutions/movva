@@ -18,7 +18,7 @@ export default function Join({ id, access }: { id: string; access: string }) {
         : "Participar grátis";
   return (
     <div className="clubAction">
-      <a className="clubJoin" href={"/m?comunidade=" + id + (code ? "#convite=" + code : "")}>
+      <a className="clubJoin" target="_top" href={"/m?comunidade=" + id + (code ? "#convite=" + code : "")}>
         {label}
       </a>
       <p>
