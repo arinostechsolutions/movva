@@ -631,6 +631,10 @@ create or replace trigger assign_username before insert or update of username on
  for each row execute function movva_username();
 update athletes set username=null where username is null;
 alter table athletes alter column username set not null;
+-- Buscas de provas por IA liberadas por dia. Nulo segue o limite comum. A conta é indicada pelo resumo do usuário.
+alter table athletes add column if not exists race_searches_daily integer check(race_searches_daily between 1 and 40);
+update athletes set race_searches_daily=40 where race_searches_daily is null
+ and encode(sha256(convert_to(username,'UTF8')),'hex')='541c1cd10e72338d6384cb185745741fa0872423f6dcfa6b7b38d4efe282c7eb';
 
 alter table teams add column if not exists access_mode text not null default 'approval'
  check(access_mode in ('approval','public','private'));

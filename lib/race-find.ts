@@ -136,7 +136,7 @@ export async function findRace(me: string, body: unknown, finder: Finder = searc
   if (finder === searchWeb) check(process.env.ANTHROPIC_API_KEY, "Busca indisponível no momento.");
   await q(sql`update race_searches set status='error' where athlete=${me} and status='running' and updated_at<now()-${lifetime}::interval`);
   const row = await one(sql`insert into race_searches(athlete,name,place) select ${me},${name},${place}
-    where (select count(*) from race_searches where athlete=${me} and status<>'error' and created_at>now()-interval '1 day')<${perDay}
+    where (select count(*) from race_searches where athlete=${me} and status<>'error' and created_at>now()-interval '1 day')<coalesce((select race_searches_daily from athletes where id=${me}),${perDay}::int)
     and (select count(*) from race_searches where created_at>now()-interval '1 day')<${allDay}
     and not exists(select 1 from race_searches where athlete=${me} and status='running') returning id`);
   if (!row) return { status: "limit" };
