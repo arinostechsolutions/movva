@@ -97,9 +97,17 @@ function connectMember(r,returning){
  }else finishWeek()
  return true
 }
+// Convite aberto pelo link, na versão do navegador.
+function inviteNote(){
+ const who=window.movvaInvite
+ if(!who?.name)return ''
+ const name=String(who.name).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+ return '<p class="inviteNote"><b>'+name+'</b> convidou você'+(who.kind==='friend'?'.<br>Vocês dois ganham 20 perguntas a mais por mês no coach.':' para a MOVVA.')+'</p>'
+}
 function accountScreen(returning){
  return `<section class="account"><header>${logo}</header>
  <div class="body"><h1 class="show">${returning?'Bom te ver<br>'+ink('de volta!'):'Seu plano está<br>'+ink('pronto!')}</h1>
+ ${returning?'':inviteNote()}
  <p>Use a mesma conta do site MOVVA.</p>
  <form novalidate>
  <button type="button" class="identity apple" data-id="apple">Continuar com Apple</button>
@@ -795,7 +803,7 @@ const part=[
 pathways(),raceFields()+options(goal===4?['5 min · Primeiros passos','10 min · Ganhar ritmo','15 min · Criar hábito']:levels,'level',level),
 
 ``]
-return `<section class="${n===0?'opening':''}">${n===0?'<header>'+logo+(member?'<button class="newAthlete" onclick="leaveAccount()">Sair</button>':'<button class="newAthlete" onclick="go(7)">Entrar</button>')+'</header>':stepHeader(n)}<div class="body ${n===0?'welcome':''}"><div class="show"><h1>${n===2&&goal===4?'Quanto quer<br>'+ink('caminhar?'):titles[n]}</h1></div><p class="show" style="--delay:.16s">${n===2&&goal===4?'Pode diminuir ou aumentar quando quiser.':sub[n]}</p>${part[n]}${n===0?track:""}</div><footer class="show"><button class="primary" onclick="go(${steps()[steps().indexOf(n)+1]})">${['Começar','Continuar','Continuar','Definir meu tempo','Ver meu resumo','Concluir prévia'][n]}</button></footer></section>`
+return `<section class="${n===0?'opening':''}">${n===0?'<header>'+logo+(member?'<button class="newAthlete" onclick="leaveAccount()">Sair</button>':'<button class="newAthlete" onclick="go(7)">Entrar</button>')+'</header>':stepHeader(n)}<div class="body ${n===0?'welcome':''}"><div class="show"><h1>${n===2&&goal===4?'Quanto quer<br>'+ink('caminhar?'):titles[n]}</h1></div><p class="show" style="--delay:.16s">${n===2&&goal===4?'Pode diminuir ou aumentar quando quiser.':sub[n]}</p>${n===0&&!member?inviteNote():''}${part[n]}${n===0?track:""}</div><footer class="show"><button class="primary" onclick="go(${steps()[steps().indexOf(n)+1]})">${['Começar','Continuar','Continuar','Definir meu tempo','Ver meu resumo','Concluir prévia'][n]}</button></footer></section>`
 }
 function go(n){if(n===.25&&window.movvaWeb)n=.5;if(pending)cancelRead();const old=step;const prior=transition(n);step=n;const main=document.querySelector('main');if(!prior)main.replaceChildren();main.insertAdjacentHTML('afterbegin',card(n));if(prior&&n>0&&n<5&&old>0&&old<5){prior.classList.add('innerExit');main.firstElementChild.classList.add('innerEnter')}main.firstElementChild.classList.toggle("back",old>n);const page=main.firstElementChild;
 if(unmountBio){const dispose=unmountBio;unmountBio=null;setTimeout(dispose,550)}

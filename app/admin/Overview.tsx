@@ -1,6 +1,7 @@
 "use client";
 import CoachCosts from "./CoachCosts";
 import Cities from "./Cities";
+import Invites from "./Invites";
 import { useEffect, useState } from "react";
 import {
   Building2, Handshake,
@@ -397,6 +398,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
             </a>
           </p>
           <Cities key={"cities-"+rev} />
+          <Invites key={"invites-"+rev} />
           <div className="deskBox">
             <h3>Eventos mais vistos</h3>
             <p>

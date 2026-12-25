@@ -48,6 +48,8 @@ test("abre o app novo só na entrada do site pelo celular", () => {
   };
   assert.equal(go(android), "/m");
   assert.equal(go(android, "?utm_source=tiktok"), "/m?utm_source=tiktok");
+  assert.equal(go(android, "?amigo=x"), "/m?amigo=x");
+  assert.equal(go(android, "?convite=x"), "/m?convite=x");
   assert.equal(go(iphone + " Version/26 Safari/604.1"), "/m");
   assert.equal(go(iphone, "", { standalone: true }), "/m");
   // Janela interna do app do iPhone, links com destino, outras páginas, computador e buscadores ficam no site.
