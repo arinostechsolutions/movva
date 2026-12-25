@@ -58,7 +58,7 @@ export function datesOk(e: EventInput) {
 }
 const nowRJ = sql`(now() at time zone 'America/Sao_Paulo')`;
 // Mirrors the "Realizado" rule of stage() in lib/races.ts.
-const finished = sql`(case when coalesce(e.ends,'')<>'' then e.ends<=to_char(${nowRJ},'YYYY-MM-DD"T"HH24:MI') else e.starts::date<${nowRJ}::date end)`;
+export const finished = sql`(case when coalesce(e.ends,'')<>'' then e.ends<=to_char(${nowRJ},'YYYY-MM-DD"T"HH24:MI') else e.starts::date<${nowRJ}::date end)`;
 export const pageSize = 30;
 // Public catalog pages. Upcoming is bounded by time; history is paginated by (starts,id) keyset.
 export async function catalogPage(

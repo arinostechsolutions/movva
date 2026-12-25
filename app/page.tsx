@@ -2,6 +2,7 @@
 import {Battles} from "./Battles";
 import "./battles.css";
 import { LiveInfo } from "./LiveInfo";
+import { FindRace } from "./FindRace";
 import {Bell,CalendarCheck} from "lucide-react";
 import { tabUrl } from "../lib/navigation";
 import {CommunityOffers} from "./CommunityOffers";
@@ -528,6 +529,7 @@ export default function Home() {
                   <button data-metric="alerts" onClick={()=>viewPanel("alerts")}><Bell size={17}/>Avisos{alerts.length>0&&<b>{alerts.length}</b>}</button>
                 </div>}
                 <Weather city={city} />
+            <FindRace<EventItem> past call={api} query="" empty={false} open={show} link={(url) => window.open(url, "_blank", "noopener")} />
                 <section>
                   <div className="spread agenda">
                     <h2>Agenda da semana</h2>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
-import { allDay, findRace, findStatus, judge, perDay, type Answer, type Found } from "../lib/race-find";
+import { allDay, findRace, findStatus, judge, pastRaces, perDay, type Answer, type Found } from "../lib/race-find";
 import { mentionsDate, mentionsTime, nameScore, sameRace } from "../lib/race-match";
 import { clockRJ } from "../lib/races";
 import { dateAdd } from "../lib/shared";
@@ -72,6 +72,22 @@ test("cadastra uma vez e mostra a mesma prova a quem procurar depois", async () 
   assert.equal((await ask(b, Error("não deve buscar"), "farol azul", false)).status, "known");
   const row = await one(sql`select id from race_searches where athlete=${a}`);
   await assert.rejects(findStatus(b, row.id), /não encontrada/);
+});
+
+test("acha e cadastra uma prova que já aconteceu", async () => {
+  const me = await person(), before = dateAdd(clockRJ().slice(0, 10), -40), said = before.split("-").reverse().join("/");
+  const old = answer({ race: race({ title: "Corrida da Pedra Verde", date: before }), pages: [page(`Corrida da Pedra Verde, ${said}, Recife`)] });
+  const query = { name: "Pedra Verde", place: "" };
+  assert.equal(judge(query, old).status, "none");
+  assert.equal(judge({ ...query, past: true }, old).status, "ok");
+  assert.equal(judge({ name: "Farol Azul", place: "", past: true }, answer()).status, "none");
+  const r = (await findRace(me, { name: "Pedra Verde", consent: true, web: true, past: true }, async () => old)) as { id: string; work: Promise<void> };
+  await r.work;
+  assert.equal((await findStatus(me, r.id)).status, "found");
+  const hits = (await pastRaces("pedra RECIFE")).items;
+  assert.deepEqual([hits.length, hits[0].title, hits[0].starts.slice(0, 10)], [1, "Corrida da Pedra Verde", before]);
+  assert.ok((await pastRaces(undefined)).items.every((e) => e.starts.slice(0, 10) < clockRJ().slice(0, 10)));
+  assert.equal((await pastRaces("farol azul")).items.length, 0);
 });
 
 test("trata falha, página sem data e limites", async () => {
