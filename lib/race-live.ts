@@ -10,7 +10,8 @@ import { mentionsDate, mentionsTime, nameScore, plain } from "./race-match";
 import { clockRJ, type Race } from "./races";
 import { catalogItem } from "./reviews";
 import { check, dateAdd } from "./shared";
-import { research, type Research } from "./web-research";
+import { pageFacts, type Facts } from "./page-facts";
+import { research, type Research as Found } from "./web-research";
 
 export const perDay = 8;
 export const allDay = 60;
@@ -26,12 +27,17 @@ const answer = z.object({
   highlightType: z.enum(["", "Percurso", "Inclusão", "Família", "Experiência", "Kit especial", "Causa social", "Premiação"]),
 });
 export type Live = z.infer<typeof answer>;
+type Research = Found & { facts?: Facts | null };
 export type Looker = (e: Race, step: (n: number) => void) => Promise<Research>;
 
 const str = { type: "string" } as const;
 const object = (properties: Record<string, unknown>) =>
   ({ type: "object" as const, additionalProperties: false, required: Object.keys(properties), properties });
-const lookup: Looker = (e, step) =>
+const lookup: Looker = async (e, step) => {
+  const [found, facts] = await Promise.all([ask(e, step), pageFacts(e.website)]);
+  return { ...found, facts };
+};
+const ask = (e: Race, step: (n: number) => void) =>
   research({
     step, searches: 2,
     data: { prova: e.title, cidade: e.city, data: e.starts.slice(0, 10), site: e.website, organizacao: e.organizer, hoje: today() },
@@ -85,9 +91,20 @@ function change(e: Row, a: Live, pages: { url: string; text: string }[]): Patch 
 }
 // Cada campo precisa aparecer numa página que cite esta prova e esta data.
 export function verify(e: Row, r: Research): Patch | null {
-  const a = answer.safeParse(r.input).data;
-  if (!a?.found) return null;
   const day = e.starts.slice(0, 10);
+  // O site de inscrição já cadastrado informa a situação em dados estruturados, na mesma data.
+  const facts = r.facts?.day === day ? r.facts : null;
+  if (facts?.cancelled)
+    return { registration: "Cancelado", info: { cancellation: { notice: "O site de inscrição informa que o evento foi cancelado.", url: e.website } }, filled: ["cancelamento"] };
+  const sale = facts?.open == null ? null : facts.open ? "Inscrições abertas" as const : "Inscrições encerradas" as const;
+  const base: Patch = { info: {}, filled: [] };
+  if (sale && sale !== e.registration && !(e.registration === "Esgotado" && !facts?.open)) {
+    base.registration = sale;
+    base.filled.push("inscrições");
+  }
+  const only = base.filled.length ? base : null;
+  const a = answer.safeParse(r.input).data;
+  if (!a?.found) return only;
   const named = r.pages.filter((p) => nameScore(e.title, p.text) >= 0.6);
   const official = (p: { url: string }) => !!e.website && host(p.url) === host(e.website);
   const news = change(e, a, named.filter(official));
@@ -96,11 +113,11 @@ export function verify(e: Row, r: Research): Patch | null {
   // Só a página oficial já cadastrada troca um dado existente. As outras apenas preenchem lacunas.
   const trusted = dated.some(official);
   const pages = trusted ? dated.filter(official) : dated;
-  if (!pages.length) return null;
+  if (!pages.length) return only;
   const all = squash(pages.map((p) => p.text).join("\n")), low = plain(all);
   const has = (s: string, max: number) => s.length > 1 && s.length <= max && !/[<>]|https?:/i.test(s) && low.includes(plain(s)) && plain(s).length > 1;
   const again = trusted || !!e.info?.live;
-  const out: Patch = { info: {}, filled: [] };
+  const out: Patch = base;
   const add = (label: string) => void (out.filled.includes(label) || out.filled.push(label));
 
   const page = pages.find((p) => linkKey(p.url) === linkKey(a.url)) ?? pages[0];
@@ -114,7 +131,7 @@ export function verify(e: Row, r: Research): Patch | null {
   const state = /esgotad/.test(quote) && !/lote/.test(quote) ? "Esgotado"
     : /inscric\w+.{0,40}(encerrad|finalizad)/.test(quote) ? "Inscrições encerradas"
     : /inscric\w+.{0,40}abert|inscreva se|comprar|garanta/.test(quote) && !/encerrad|em breve/.test(quote) ? "Inscrições abertas" : null;
-  if (state && state !== e.registration && (e.registration === "A confirmar" || again)) {
+  if (!sale && state && state !== e.registration && (e.registration === "A confirmar" || again)) {
     out.registration = state;
     add("inscrições");
   }
@@ -179,7 +196,8 @@ export function verify(e: Row, r: Research): Patch | null {
       { tipo: a.highlightType, frase: a.highlight, circuito: null, etapa: null, contexto: null },
       pages.map((p) => p.text).join("\n"),
     );
-    if (h.highlight) {
+    // Frase de propaganda não é diferencial.
+    if (h.highlight && !/[*]|muito mais (do )?que|mais do que|proporcionar|pensad[oa] para|inesquec|unic[oa]\b|venha/.test(h.highlight.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())) {
       Object.assign(out.info, { highlight: h.highlight, highlightAi: true, highlightType: h.highlightType, insightSource: page.url });
       add("diferencial");
     }

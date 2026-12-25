@@ -66,7 +66,7 @@ export function LiveInfo<T>({ call, event, update }: Props<T>) {
       </section>
     );
   if (reply.status === "done")
-    return <p className="liveDone" role="status">Atualizado pela IA em {reply.day}{reply.filled?.length ? ": " + list(reply.filled) : ""}. Confirme com a organização.</p>;
+    return <p className="liveDone" role="status">Atualizado pela IA em {reply.day}{reply.filled?.length ? ": " + list(reply.filled) : ""}. {(reply.item as { price?: number | null } | undefined)?.price == null ? "Não achamos o preço, veja no site de inscrição." : "Confirme com a organização."}</p>;
   if (reply.status === "none")
     return <p className="liveDone" role="status">{mine ? "Desculpa, não achamos mudanças nesta prova. Uma nova busca libera em alguns dias." : `Busca feita em ${reply.day}, sem mudanças nesta prova.`}</p>;
   if (reply.status === "error")

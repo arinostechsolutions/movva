@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
+import { readFacts } from "../lib/page-facts";
 import { liveStatus, perDay, startLive, verify, type Live } from "../lib/race-live";
 import { clockRJ } from "../lib/races";
 import { dateAdd } from "../lib/shared";
@@ -88,6 +89,20 @@ test("cancela ou muda a data só com aviso literal da organização", () => {
   const later = say(`A corrida foi adiada para ${br(moved)}.`, { newDate: moved });
   assert.equal(later.starts, moved + "T00:00");
   assert.notEqual(say("A corrida foi adiada para breve.", { newDate: moved }).starts, moved + "T00:00");
+});
+
+test("lê a situação nos dados do site de inscrição", () => {
+  const ld = (x: object) => `<script type="application/ld+json">${JSON.stringify({ "@type": "SportsEvent", startDate: day + "T06:00", eventStatus: "https://schema.org/EventScheduled", ...x })}</script>`;
+  const shop = readFacts(ld({ offers: { availability: "https://schema.org/SoldOut" } }))!;
+  assert.deepEqual(shop, { day, cancelled: false, open: false });
+  const none = { ...found({ found: false }), facts: shop };
+  assert.deepEqual(verify(base, none), { info: {}, filled: ["inscrições"], registration: "Inscrições encerradas" });
+  assert.equal(verify({ ...base, starts: dateAdd(day, 1) + "T00:00" }, none), null);
+  const next = readFacts(`<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { hydrationData: { eventHydration: { event: { startDate: day + " 08:00:00", cancelled: true } } } } } })}</script>`)!;
+  assert.equal(verify({ ...base, website: url }, { ...found(), facts: next })!.registration, "Cancelado");
+  assert.equal(readFacts("<html></html>"), null);
+  const pitch = "O evento foi pensado para proporcionar muito mais que uma experiência esportiva.";
+  assert.equal(verify(base, found({ highlight: pitch, highlightType: "Experiência" }, body + "\n" + pitch))!.info.highlight, undefined);
 });
 
 test("entrega o cancelamento a quem acompanhava a busca", async () => {
