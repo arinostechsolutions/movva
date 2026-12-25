@@ -3,6 +3,7 @@ import CancelledBadge from "./CancelledBadge";
 import Recommended from "./Recommended";
 import { eventCity, priority } from "../lib/event-priority";
 import Loader from "./Loader";
+import { FindRace } from "./FindRace";
 import { onPullRefresh } from "./PullRefresh";
 import { useEffect, useRef, useState } from "react";
 import { afterRace } from "../lib/navigation";
@@ -573,6 +574,9 @@ export function Events({
                 );
               })}
             </div>
+          )}
+          {period !== "Histórico" && msg !== undefined && (
+            <FindRace<Race> call={api} query={term} empty={!results.length} open={open} link={(url) => window.open(url, "_blank", "noopener")} />
           )}
           {results.length > shown ? (
             <button className="more" onClick={() => show(shown + PAGE)}>

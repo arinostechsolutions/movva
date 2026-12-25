@@ -297,6 +297,20 @@ alter table athletes add column if not exists friend_code uuid,
 create unique index if not exists friend_link on athletes(friend_code) where friend_code is not null;
 create index if not exists friend_conversions on athletes(invited_by) where invited_by is not null;
 
+-- Buscas de provas pedidas por atletas. A IA só cadastra o que a página confirma.
+create table if not exists race_searches (
+ id uuid primary key default gen_random_uuid(),
+ athlete uuid not null references athletes on delete cascade,
+ name text not null, place text not null default '',
+ status text not null default 'running' check(status in ('running','found','known','maybe','none','error')),
+ step smallint not null default 1,
+ event uuid references radar_events on delete set null,
+ note jsonb, usd numeric not null default 0,
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists race_searches_day on race_searches(created_at);
+create unique index if not exists race_searches_running on race_searches(athlete) where status='running';
+
 -- One milestone per inviter. Concurrent registrations serialize on this row.
 create table if not exists friend_progress (
  athlete uuid primary key references athletes on delete cascade,
