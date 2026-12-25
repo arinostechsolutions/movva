@@ -4,7 +4,7 @@ import { one, q } from "./db";
 
 // Jornada no app (navegador e iPhone). O aparelho tem um código aleatório próprio, sem ligação com a conta.
 // Só entram nomes fixos de telas, campos e erros: textos livres são recusados pelo formato.
-export const platforms = ["app-ios", "pwa-android", "pwa-ios", "web-android", "web-ios", "pwa-outro", "web-outro"] as const;
+export const platforms = ["app-ios", "app-android", "pwa-android", "pwa-ios", "web-android", "web-ios", "pwa-outro", "web-outro"] as const;
 const kinds = ["open", "step", "screen", "left", "fill", "field", "form", "auth", "done", "act", "fail", "crash", "install"] as const;
 export const retention = 90;
 const batch = z.object({
@@ -50,12 +50,12 @@ export async function recordJourney(raw: unknown) {
 export const steps = ["inicio", "saude", "nome", "nascimento", "genero", "cidade", "objetivo", "nivel", "medidas", "local", "equipamentos", "rotina", "resumo", "cadastro"] as const;
 export const journeyQuery = z.object({
   days: z.union([z.literal(1), z.literal(7), z.literal(30)]),
-  from: z.enum(["", "app", "web-android", "web-ios"]).catch(""),
+  from: z.enum(["", "app", "app-android", "web-android", "web-ios"]).catch(""),
 });
 export async function journeyReport(raw: unknown) {
   const { days, from } = journeyQuery.parse(raw);
   const where =
-    from === "app" ? sql`platform='app-ios'` : from === "web-android" ? sql`platform in ('web-android','pwa-android')` : from === "web-ios" ? sql`platform in ('web-ios','pwa-ios')` : sql`true`;
+    from === "app" ? sql`platform='app-ios'` : from === "app-android" ? sql`platform='app-android'` : from === "web-android" ? sql`platform in ('web-android','pwa-android')` : from === "web-ios" ? sql`platform in ('web-ios','pwa-ios')` : sql`true`;
   const base = sql`select * from journey_events where at>=now()-make_interval(days=>${days}::int) and ${where}`;
   // Quem começou o cadastro no período e onde parou. Menos de 30 minutos parado ainda conta como em andamento.
   const cohort = sql`ev as (${base}), begun as (select device,min(n) as first from ev where kind='step' and detail='inicio' group by device),
