@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { one, q } from "../lib/db";
 import { allDay, findRace, findStatus, judge, pastRaces, perDay, type Answer, type Found } from "../lib/race-find";
-import { mentionsDate, mentionsTime, nameScore, sameRace } from "../lib/race-match";
+import { mentionsDate, mentionsTime, nameScore, sameRace, similar } from "../lib/race-match";
 import { clockRJ } from "../lib/races";
 import { dateAdd } from "../lib/shared";
 
@@ -37,6 +37,18 @@ test("compara nomes de provas", () => {
   assert.ok(mentionsDate("07/03/27", "2027-03-07"));
   assert.ok(!mentionsDate("7 de março de 2026", "2027-03-07"));
   assert.ok(mentionsTime("Largada às 6h", "06:00"));
+});
+
+test("sugere nomes parecidos antes de ir à internet", async () => {
+  const fire = "Fire Run, Correndo com Heróis";
+  for (const s of ["fire run araruama 2026", "frie run", "firerun araruama", "correndo com herois", "fire run araruma", "corendo com heroi"]) assert.ok(similar(s, fire, "Araruama") >= 0.65, s);
+  for (const s of ["corrida do farol araruama", "volta da pampulha", "night run", "fluir run"]) assert.ok(similar(s, fire, "Araruama") < 0.65, s); assert.equal(similar("frie run", "Uma Onda de Inclusão", "Cabo Frio"), 0);
+  const before = dateAdd(clockRJ().slice(0, 10), -30), me = await person();
+  await q(sql`insert into radar_events(title,city,sport,kind,starts,place) values('Travessia Pedra Ruiva','Búzios (RJ)','Corrida','Prova',${before}::timestamp,'Orla')`);
+  assert.equal((await pastRaces("travesia pedra ruiva")).items[0].title, "Travessia Pedra Ruiva");
+  // Mesmo na busca de provas futuras, sem gastar IA.
+  const r = (await findRace(me, { name: "pedra ruva", consent: true }, async () => { throw Error("não deve buscar"); })) as { status: string; items: { title: string }[] };
+  assert.deepEqual([r.status, r.items[0].title], ["known", "Travessia Pedra Ruiva"]);
 });
 
 test("só confirma o que está na página aberta", () => {
