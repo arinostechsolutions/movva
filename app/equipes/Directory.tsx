@@ -94,7 +94,7 @@ export default function Directory() {
         <>
           <div className="teamGrid">
             {data.items.map((t) => (
-              <a key={t.id} className="teamCard" href={"/equipes?id=" + t.id}>
+              <a key={t.id} className="teamCard" href={"/equipes?id=" + t.id + (t.mine ? "&gestao=1" : "")}>
                 <Banner team={t} />
                 <section>
                   <div className="teamKicker">

@@ -1,0 +1,35 @@
+body:has(.clubPage) { background: #f6f6f7; }
+.clubPage { color-scheme: light; box-sizing: border-box; width: 100%; max-width: 520px; min-height: 100dvh; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 0; display: flex; flex-direction: column; gap: 16px; color: #171917; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.clubPage :is(h1, h2, p, em) { margin: 0; color: inherit; font-style: normal; }
+.clubBrand { align-self: flex-start; display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: #171917; }
+.clubCover { position: relative; aspect-ratio: 2.6; margin-bottom: 42px; border-radius: 24px; background: linear-gradient(125deg, #1a2421, #465842); }
+.clubCover > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.clubFace { position: absolute; left: 16px; bottom: -34px; display: grid; place-items: center; width: 84px; height: 84px; box-sizing: border-box; border: 4px solid #f6f6f7; border-radius: 50%; background: #e3ff00; overflow: hidden; font-size: 34px; font-weight: 800; }
+.clubFace img { width: 100%; height: 100%; object-fit: cover; }
+.clubPage .clubKind { color: #5a6058; font-size: 14px; font-weight: 700; }
+.clubPage h1 { margin: 2px 0 8px; font: normal 800 32px/1.1 "Manrope Variable", sans-serif; color: #171917; letter-spacing: -.02em; text-transform: none; }
+.clubFacts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 700; font-size: 15px; }
+.clubFacts span { display: inline-flex; align-items: center; gap: 5px; }
+.clubPage .clubLeader { margin-top: 4px; color: #5a6058; font-size: 14px; }
+.clubBadges, .clubTags { display: flex; flex-wrap: wrap; gap: 6px; }
+.clubBadges { margin-top: 10px; }
+.clubBadges span { padding: 6px 12px; border-radius: 20px; background: #e3ff00; font-size: 13px; font-weight: 800; }
+.clubTags span { padding: 6px 12px; border-radius: 20px; background: #e7e8e6; font-size: 13px; font-weight: 700; }
+.clubStory { white-space: pre-line; }
+.clubGallery { display: flex; flex-shrink: 0; align-items: flex-start; gap: 10px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; }
+.clubGallery img { flex: 0 0 78%; width: 78%; height: auto; min-width: 0; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; background: #e7e8e6; scroll-snap-align: start; }
+.clubMeetings { display: grid; padding: 16px; border-radius: 24px; background: #fff; }
+.clubPage h2 { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; font: normal 800 18px/1.2 "Manrope Variable", sans-serif; text-transform: none; letter-spacing: 0; }
+.clubMeetings div { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid #e7e8e6; }
+.clubMeetings div:last-child { padding-bottom: 0; }
+.clubMeetings b::first-letter { text-transform: uppercase; }
+.clubPage .clubMeetings em { color: #5a6058; font-size: 14px; }
+.clubAction { position: sticky; bottom: 0; display: grid; gap: 8px; margin: auto -16px 0; padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#f6f6f700, #f6f6f7 22%); text-align: center; }
+.clubJoin { display: grid; place-items: center; min-height: 56px; padding: 0 20px; border-radius: 20px; background: #e3ff00; color: #171917; font-size: 18px; font-weight: 800; text-decoration: none; }
+.clubJoin:active { background: #d2ec00; }
+.clubPage .clubAction p { color: #5a6058; font-size: 13px; line-height: 1.35; }
+.clubPage :is(a, .clubGallery):focus-visible { outline: 3px solid #171917; outline-offset: 2px; }
+.clubReport { align-self: center; display: grid; place-items: center; min-height: 44px; margin: -12px 0 12px; color: #5a6058; font-size: 13px; }
+.clubMissing { display: grid; gap: 14px; margin: auto 0; text-align: center; }
+.clubLoading { align-items: center; justify-content: center; }
+.clubLoading img { padding: 14px; border-radius: 14px; background: #171917; }
