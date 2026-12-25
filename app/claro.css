@@ -20,3 +20,5 @@ h1 { font-size: clamp(30px, 5vw, 46px); }
 /* Nenhum título volta para a letra alta, em caixa alta e inclinada. */
 :is(h1, h2, h3), :is(.radarPitch, .dailyPick, .campaign, .teams) :is(h1, h2, h3, strong) { font-weight: 800 !important; text-transform: none !important; letter-spacing: -.02em !important; transform: none !important; }
 .dailyPick, .movvers { background: var(--panel); }
+.legalBrand, .athletePage > a:first-child { background: #171917; }
+.scene .window { background: #171917d9; color: #fff; }
