@@ -11,7 +11,7 @@ import { clockRJ, type Race } from "./races";
 import { catalogItem } from "./reviews";
 import { check, dateAdd } from "./shared";
 import { pageFacts, type Facts } from "./page-facts";
-import { readTickets, summary, type Ticket } from "./tickets";
+import { activities, readTickets, summary, type Ticket } from "./tickets";
 import { research, type Research as Found } from "./web-research";
 
 export const perDay = 8;
@@ -119,6 +119,12 @@ export function verify(e: Row, r: Research): Patch | null {
     base.info.kits = shop.kits;
     base.filled.push("ingressos");
   }
+  // Atividade à venda junto com a prova é um diferencial comprovado e substitui só a frase escolhida pela IA.
+  const more = facts && r.tickets ? activities(r.tickets, today()) : "";
+  if (more && more !== e.info?.highlight && (e.info?.highlight ? e.info.highlightAi : !(e.info?.noHighlight && isRegional(e.city)))) {
+    Object.assign(base.info, { highlight: more, highlightAi: false, highlightType: "Experiência", insightSource: e.website });
+    base.filled.push("diferencial");
+  }
   const only = base.filled.length ? base : null;
   const a = answer.safeParse(r.input).data;
   if (!a?.found) return only;
@@ -210,7 +216,7 @@ export function verify(e: Row, r: Research): Patch | null {
     add("retirada do kit");
   }
   // Na região, noHighlight registra uma escolha do painel. Fora dela, só evita a análise automática.
-  if (!e.info?.highlight && !(e.info?.noHighlight && isRegional(e.city)) && a.highlightType) {
+  if (!out.info.highlight && !e.info?.highlight && !(e.info?.noHighlight && isRegional(e.city)) && a.highlightType) {
     const h = verifyInsight(
       { tipo: a.highlightType, frase: a.highlight, circuito: null, etapa: null, contexto: null },
       pages.map((p) => p.text).join("\n"),

@@ -58,8 +58,18 @@ export async function readTickets(link: string): Promise<Ticket[]> {
   return [];
 }
 
-// Camiseta, doação, aulão e festa não são inscrição na corrida. Infantil, PCD, idoso e meia não valem como preço de entrada.
-const extra = (t: Ticket) => /^(venda|camis|medalha|doa[cç]|quero contribuir|contribui|estaciona|combo de foto|foto)|\baul(a|as|ão|ao|ões)(?![a-zà-ú])|\bafter\b|futev|beach tennis|v[oô]lei|\byoga\b|pilates|palestra|workshop|jantar|almo[cç]o|\bfesta\b/i.test(t.name);
+// Camiseta, doação, aulão e festa não são inscrição na corrida. Aulão e festa viram diferencial. Infantil, PCD, idoso e meia não valem como preço de entrada.
+const goods = /^(venda|camis|medalha|doa[cç]|quero contribuir|contribui|estaciona|combo de foto|foto)/i;
+const activity = /\baul(a|as|ão|ao|ões)(?![a-zà-ú])|\bafter\b|futev|beach tennis|v[oô]lei|\byoga\b|pilates|palestra|workshop|jantar|almo[cç]o|\bfesta\b/i;
+const extra = (t: Ticket) => goods.test(t.name) || activity.test(t.name);
+export function activities(list: Ticket[], today: string) {
+  const open = list.filter((t) => !goods.test(t.name) && activity.test(t.name) && t.state === "open" && !(t.until && t.until < today));
+  // "Aulão Futevôlei 8h (iniciante)" e "9h (intermediário)" são a mesma atividade.
+  const names = [...new Set(open.map((t) => t.name.replace(/\([^)]*\)/g, "").replace(/\b\d{1,2}h(\d\d)?\b/gi, "").replace(/\s+/g, " ").trim().slice(0, 40)))].filter(Boolean).slice(0, 3);
+  if (!names.length) return "";
+  const least = Math.min(...open.map((t) => t.value));
+  return `Além da corrida, tem ${names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names.at(-1) : names[0]}${least ? `, a partir de ${(least / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` : ""}.`;
+}
 const special = /infant|juvenil|maratoninha|corridinha|c[ãa]ominhada|\bbaby\b|\bsub[ -]?1\d|j[uú]nior|cupom|kids|crian[cç]|\bpcd\b|\bpdc\b|\bpne\b|defici|idos|60 ?\+|\+ ?60|60 anos|60 a \d\d|estudante|meia[- ]entrada|at[ée] 1[0-7] anos|s[eê]nior|assessoria|grupo|morador|alun[oa]|colaborador|funcion[aá]ri|s[oó]ci[oa]s?\b|associad|militar|convidad|cortesia/i;
 // "Público geral e 60+" continua sendo o preço de todos.
 const reduced = (t: Ticket) => special.test(t.name + " " + t.audience) && !/geral e /i.test(t.name);

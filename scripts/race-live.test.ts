@@ -7,7 +7,7 @@ import { readFacts } from "../lib/page-facts";
 import { liveStatus, perDay, startLive, verify, type Live } from "../lib/race-live";
 import { clockRJ } from "../lib/races";
 import { dateAdd } from "../lib/shared";
-import { sportsGroups, sportsTickets, summary, symplaTickets } from "../lib/tickets";
+import { activities, sportsGroups, sportsTickets, summary, symplaTickets } from "../lib/tickets";
 import type { Research } from "../lib/web-research";
 
 const today = clockRJ().slice(0, 10), day = dateAdd(today, 60), end = dateAdd(today, 40);
@@ -123,6 +123,11 @@ test("preenche preço e ingressos com os dados da plataforma", () => {
   // Aulão à venda não reabre a corrida nem vira o preço dela.
   const party = summary(symplaTickets({ tickets: [t("Aulão Futevôlei 8h (iniciante)", 2000), t("After Run", 2000), t("Kit Run", 9900, "CLOSED")] }), today)!;
   assert.deepEqual([party.price, party.registration, party.kits], [null, "Inscrições encerradas", []]);
+  const extras = symplaTickets({ tickets: [t("Aulão Futevôlei 8h (iniciante)", 2000), t("Aulão Futevôlei 9h", 2000), t("Aulão Beach Tennis 8h", 2500), t("After Run", 2000, "CLOSED"), t("Camisa", 100)] });
+  assert.match(activities(extras, today), /^Além da corrida, tem Aulão Futevôlei e Aulão Beach Tennis, a partir de R\$\s20,00\.$/);
+  const lit = (info: object) => verify({ ...base, city: "Natal (RN)", website: url, info }, { ...found(), facts, tickets: extras })!.info.highlight;
+  assert.match(String(lit({ highlight: "Frase da IA", highlightAi: true })), /^Além da corrida/);
+  assert.equal(lit({ highlight: "Escolha do painel" }), undefined);
 
   assert.deepEqual(sportsGroups('<div data-id="12" role="button"><span class="titulo-categoria-menor" > INSCREVA-SE -  KIT &amp; CAMISA </span></div>'), [{ id: "12", title: "KIT & CAMISA" }]);
   const option = (name: string, price: string, choose = "Escolher") => `<div class="radio bloco-radio"><div class="t-categoria col">${name}<b>${price}</b> </div><a class='btn' >${choose}</a></div>`;
