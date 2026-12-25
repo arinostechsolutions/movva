@@ -84,9 +84,23 @@ async function startLocal(){
    return
   }
   if(r.retry&&openOffline())return
+  await restoreTraining(r)
   if(!connectMember(r,true))gate('Não foi possível validar sua conta. Confira a conexão.',true)
  }catch{if(!window.movvaMember&&openOffline())return
   gate('Não foi possível abrir sua conta. Confira a conexão.',true)}
+}
+// Aparelho novo: traz plano e treinos da conta antes de abrir o app.
+async function restoreTraining(r){
+ try{
+  if(!/^[a-f0-9]{64}$/.test(r.key||''))return
+  sessionStorage.setItem(sessionName,'server-v2-'+r.key);window.movvaMember=r
+  const key=window.profileKey(),old=JSON.parse(localStorage.getItem(key)||'{}')
+  if(old.profile?.ready)return
+  const t=await Promise.race([bridgeAccount({op:'trainingSync'}),new Promise(ok=>setTimeout(ok,8000))])
+  if(!t?.profile?.ready)return
+  localStorage.setItem(key,JSON.stringify({marks:{},...old,earned:{...old.earned,...t.earned},history:old.history?.length?old.history:t.runs||[],
+   profile:{...t.profile,birthDate:r.birthDate||null,gender:r.gender||null,uf:r.uf||'',homeCity:r.homeCity||''}}))
+ }catch{}
 }
 function connectMember(r,returning){
  if(!/^[a-f0-9]{64}$/.test(r.key||'')||!r.email||!r.name)return false
@@ -131,7 +145,7 @@ function accountScreen(returning){
  <div data-register hidden><label>Confirme seu e-mail<input type="email" name="email_confirm" required autocapitalize="none" maxlength="254"></label></div>
  <label>Senha<input name="password" type="password" required maxlength="128"></label>
  <div data-register hidden><label><input style="display:inline;width:18px;height:18px" type="checkbox" required name="terms"> Li e aceito os <a href="/termos">Termos de Uso</a> e a <a href="/privacidade">Política de Privacidade</a>, com o envio dos dados do coach e dos meus treinos à IA da Anthropic.</label></div>
- <div class="accountInfo">Plano e treinos ficam neste aparelho, separados por conta. Usamos seu código de convite como identificador e o geramos se necessário. Nenhum convite é enviado.</div>
+ <div class="accountInfo">${returning?'':'Plano e treinos feitos na MOVVA ficam guardados na sua conta. '}Usamos seu código de convite como identificador e o geramos se necessário. Nenhum convite é enviado.</div>
  <div role="alert"></div><button class="primary" type="submit">Entrar</button></form>
  <button class="newAthlete" data-forgot>Esqueci ou não tenho senha</button>
  ${returning?'<button class="newAthlete" onclick="go(0)">Começar um novo perfil</button>':''}</div></section>`
@@ -206,6 +220,7 @@ function recoverAccess(page,returning,typed=''){
      if(r.error)return fail(r.error,f.code)
      clearInterval(timer)
      const inside=await bridgeAccount({op:'signIn',email,password}).catch(()=>({retry:true}))
+     if(returning&&inside.key)await restoreTraining(inside)
      if(inside.error||inside.retry||!connectMember(inside,returning)){leave();document.querySelector('.account [role=alert]').textContent='Senha nova salva. Entre com ela.'}
     },'Salvando…')
    }
@@ -339,6 +354,7 @@ function bindAccount(page,returning){
    }
    if(r.error){alertBox.textContent=r.error;return}
    f.password.value=''
+   if(returning)await restoreTraining(r)
    if(!connectMember(r,returning))gate('Confira a conexão e retome o acesso.',true)
   }catch{gate('Não foi possível confirmar o acesso. Tente novamente.',true)}
   finally{if(!signing)return;controls.forEach(b=>b.disabled=false);submit.textContent=label;signing=false}
@@ -800,6 +816,7 @@ function mountMeter(root,host,onChange){
 }
 
 function finishWeek(){
+ window.movvaNewPlan=true
  movvaLog('done','onboarding')
  launch({...bio,...trainingSpace,name:nickname||'Atleta',...(saveMeasures&&sourceName?measures:{}),ready:true,goal:['begin','five','ten','half','walk','back','performance','habit','marathon'][goal],target:raceGoals.includes(goal)?raceDay:'',walkLevel:goal===4?level:0,level:goal===4?'start':['start','returning','frequent'][level],...weekPlan(mins),normal:Math.min(mins,40),note:thought.trim()})
 }

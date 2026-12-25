@@ -42,6 +42,16 @@ export default function Privacy() {
           privado, apagamos essas datas do servidor. A foto fica no Cloudinary
           e é apagada quando você a troca ou remove.
         </li>
+        <li id="treinos">
+          <b>Plano e treinos.</b> Guardamos na sua conta o plano que você
+          montou, com meta, rotina e exercícios, e os treinos registrados na
+          MOVVA: data, hora do fim, tipo, duração, distância e esforço
+          informado. Serve para você trocar de aparelho sem perder nada. Não
+          guardamos rota, altura, peso ou o que vem do Apple Saúde. Só você vê
+          esses registros no app. Para desligar, abra o perfil e desmarque
+          Guardar plano e treinos na conta: a cópia da conta é apagada e a do
+          aparelho continua. Apagar um treino no app também o apaga da conta.
+        </li>
         <li>
           <b>Opiniões.</b> Vinculamos nota, comentário, edição, data e situação
           de moderação à conta para limitar duplicidades e calcular médias. A
@@ -58,7 +68,10 @@ export default function Privacy() {
           Relatórios de impacto incluem totais de participação e resultados declarados pela organização, sem lista nominal.
         </li>
         <li>
-          <b>Desafios.</b> Registramos a participação ao entrar no desafio. Não
+          <b>Desafios.</b> Registramos a participação ao entrar no desafio. Nos
+          desafios pessoais, as datas dos seus treinos, inclusive os lidos do
+          Apple Saúde com sua permissão, marcam os dias sozinhas. Enviamos só
+          data, tipo e minutos, e você pode desfazer. Não
           pedimos GPS, distância ou comprovante de treino. Guardamos o apelido
           usado na adesão e o número de inscrição. O parceiro responsável vê
           esses dois dados, a elegibilidade e o resultado para acompanhar a
@@ -113,8 +126,8 @@ export default function Privacy() {
         Com sua permissão no iPhone, o aplicativo lê treinos, sono, batimentos
         em repouso, variação entre batimentos, passos, altura e peso para
         ajustar a sugestão do dia. Esses dados ficam no aparelho, exceto o
-        resumo descrito acima e o que você enviar a batalhas, rankings ou ao
-        perfil público. Não os usamos em publicidade. Você muda o acesso quando
+        resumo descrito acima, as datas que marcam seus desafios pessoais e o
+        que você enviar a batalhas, rankings ou ao perfil público. Não os usamos em publicidade. Você muda o acesso quando
         quiser nos Ajustes do iPhone.
       </p>
       <h2>Redes sociais e inteligência artificial</h2>
