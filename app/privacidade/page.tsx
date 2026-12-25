@@ -173,6 +173,7 @@ export default function Privacy() {
         contadores. Para o destaque de eventos, guardamos no dispositivo uma
         marca por evento e dia para evitar contagens repetidas. Guardamos também no dispositivo a data de primeira visita e marcas de retorno no 7º e no 30º dia para contar esses retornos sem identificar a pessoa. Suas preferências de cidade e modalidade ficam neste dispositivo.
       </p>
+      <p><b>Uso do app.</b> No app do iPhone e na versão do navegador para celular, registramos as telas e etapas abertas, o tempo em cada uma, quais campos do cadastro foram preenchidos, pulados ou tiveram aviso, as funções usadas e os erros. Serve para achar dificuldades e corrigir falhas. O registro leva o tipo de aparelho, a versão do app e um código aleatório criado no aparelho, que não ligamos à sua conta. Não inclui nome, e-mail, localização, dados de saúde ou o que você digita. Não é compartilhado para publicidade e é apagado após 90 dias. Você pode desligar no perfil, em Ajudar a melhorar o app, e o que já foi enviado por aquele aparelho é apagado. Também respeitamos Do Not Track e Global Privacy Control.</p>
       <h2>Cookies, segurança e duração</h2>
       <p>
         O cookie de sessão do atleta dura até 30 dias e os de parceiros e

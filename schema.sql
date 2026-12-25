@@ -181,6 +181,14 @@ create table if not exists app_metrics (
  primary key(day,metric)
 );
 
+-- Jornada no app. O código do aparelho é aleatório e não se liga à conta. Apagado após 90 dias.
+create table if not exists journey_events (
+ device uuid not null, n int not null, at timestamptz not null, platform text not null, build text not null default '',
+ kind text not null, detail text not null default '', ms int,
+ primary key(device,n)
+);
+create index if not exists journey_events_at on journey_events(at);
+
 create table if not exists creative_organic (
  n smallint primary key check(n between 1 and 30),
  campaign text unique not null,

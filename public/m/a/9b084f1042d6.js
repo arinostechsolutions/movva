@@ -40,7 +40,7 @@
 })()
 
 const sessionName='movva-local-session'
-const bridgeAccount = msg => window.webkit.messageHandlers.movvaAccount.postMessage(msg)
+const bridgeAccount = msg => movvaWatch(msg.op,window.webkit.messageHandlers.movvaAccount.postMessage(msg))
 let member=null, signing=false
 function gate(text, retry=false){
  const main=document.querySelector('main')
@@ -149,7 +149,7 @@ function bindAccount(page,returning){
   const error=document.createElement('span')
   error.id='err-'+el.name;error.className='fieldError';error.setAttribute('aria-live','polite')
   el.closest('label').after(error);el.setAttribute('aria-describedby',error.id)
-  el.onblur=()=>validate(el)
+  el.onblur=()=>{const fine=validate(el);if(fine||el.value.trim())noteField(el,fine)}
   el.oninput=()=>{
    alertBox.textContent=''
    if(el.getAttribute('aria-invalid')==='true'||el===f.email_confirm)validate(el)
@@ -157,6 +157,14 @@ function bindAccount(page,returning){
   }
  }
  let register=false,provider='',needs=''
+ // Só o nome do campo e o tipo de problema. O valor nunca sai daqui.
+ const noted={}
+ function noteField(el,fine){
+  const said=page.querySelector('#err-'+el.name).textContent
+  const state=fine?'ok':/Preencha/.test(said)?'vazio':/conferem/.test(said)?'diferente':/Falta o @/.test(said)?'sem-arroba':/6 caracteres/.test(said)?'curta':/Aceite/.test(said)?'nao-aceitou':'invalido'
+  if(noted[el.name]===state)return
+  noted[el.name]=state;movvaLog('field',(register?'criar.':'entrar.')+el.name+':'+state)
+ }
  const help=form.querySelector('[data-help]')
  const social=form.querySelectorAll('[data-id]')
  function socialMode(id,step){
@@ -195,7 +203,7 @@ function bindAccount(page,returning){
   f.password.minLength=create?6:1
   submit.textContent=create?'Criar conta e ver meu plano':'Entrar'
  }
- tabs.forEach((b,i)=>b.onclick=()=>mode(Boolean(i)))
+ tabs.forEach((b,i)=>b.onclick=()=>{movvaLog('form',i?'criar':'entrar');mode(Boolean(i))})
  form.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();window.webkit.messageHandlers.openMovva.postMessage('https://movvaaplicativo.com.br'+a.getAttribute('href'))})
  // Quem entrou no iPhone com Apple ou Google cria uma senha por e-mail para usar no navegador.
  const forgot=page.querySelector('[data-forgot]')
@@ -205,7 +213,7 @@ function bindAccount(page,returning){
   e.preventDefault()
   if(signing)return
   const invalid=inputs.filter(el=>!validate(el))
-  if(invalid.length){invalid[0].focus();return}
+  if(invalid.length){movvaLog('auth',(register?'register':'signIn')+':campo');invalid.forEach(el=>noteField(el,false));invalid[0].focus();return}
   if(provider)return send({op:'social',provider,...(needs==='link'?{password:f.password.value}:{accepted:f.terms.checked,prepAIv1:f.terms.checked,full_name:f.full_name.value.trim(),uf:bio.uf,homeCity:bio.homeCity})})
   const input={op:register?'register':'signIn',email:f.email.value.trim().toLowerCase(),password:f.password.value}
   if(register){
@@ -223,7 +231,8 @@ function bindAccount(page,returning){
   const label=submit.textContent
   submit.textContent='Conectando…'
   try{
-   const r=await bridgeAccount(input)
+   const r=await bridgeAccount(input),kind=input.op==='social'?input.provider:input.op
+   movvaLog('auth',kind+':'+(r.cancelled?'cancelou':r.retry?'conexao':r.needs?'falta-dado':r.error?movvaReason(r.error):'ok'))
    if(r.cancelled)return
    if(r.retry){alertBox.textContent='Não foi possível conectar. Tente novamente.';return}
    if(r.needs){
@@ -695,6 +704,7 @@ function mountMeter(root,host,onChange){
 }
 
 function finishWeek(){
+ movvaLog('done','onboarding')
  launch({...bio,...trainingSpace,name:nickname||'Atleta',...(saveMeasures&&sourceName?measures:{}),ready:true,goal:['begin','five','ten','half','walk','back','performance','habit','marathon'][goal],target:raceGoals.includes(goal)?raceDay:'',walkLevel:goal===4?level:0,level:goal===4?'start':['start','returning','frequent'][level],...weekPlan(mins),normal:Math.min(mins,40),note:thought.trim()})
 }
 function calendar(){
@@ -805,7 +815,13 @@ pathways(),raceFields()+options(goal===4?['5 min · Primeiros passos','10 min ·
 ``]
 return `<section class="${n===0?'opening':''}">${n===0?'<header>'+logo+(member?'<button class="newAthlete" onclick="leaveAccount()">Sair</button>':'<button class="newAthlete" onclick="go(7)">Entrar</button>')+'</header>':stepHeader(n)}<div class="body ${n===0?'welcome':''}"><div class="show"><h1>${n===2&&goal===4?'Quanto quer<br>'+ink('caminhar?'):titles[n]}</h1></div><p class="show" style="--delay:.16s">${n===2&&goal===4?'Pode diminuir ou aumentar quando quiser.':sub[n]}</p>${n===0&&!member?inviteNote():''}${part[n]}${n===0?track:""}</div><footer class="show"><button class="primary" onclick="go(${steps()[steps().indexOf(n)+1]})">${['Começar','Continuar','Continuar','Definir meu tempo','Ver meu resumo','Concluir prévia'][n]}</button></footer></section>`
 }
-function go(n){if(n===.25&&window.movvaWeb)n=.5;if(pending)cancelRead();const old=step;const prior=transition(n);step=n;const main=document.querySelector('main');if(!prior)main.replaceChildren();main.insertAdjacentHTML('afterbegin',card(n));if(prior&&n>0&&n<5&&old>0&&old<5){prior.classList.add('innerExit');main.firstElementChild.classList.add('innerEnter')}main.firstElementChild.classList.toggle("back",old>n);const page=main.firstElementChild;
+const stepNames={0:'inicio',.25:'saude',.5:'nome',.75:'nascimento',.875:'genero',.9:'cidade',1:'objetivo',2:'nivel',2.5:'medidas',2.6:'local',2.7:'equipamentos',3:'rotina',5:'resumo',6:'cadastro',7:'entrar'}
+function noteStep(old,n){
+ const filled={.25:()=>consumed,.5:()=>nickname,.75:()=>bio.birthDate,.875:()=>bio.gender,.9:()=>bio.homeCity,2.5:()=>measures.height||measures.weight}[old]
+ if(filled&&n>old)movvaLog('fill',stepNames[old]+(filled()?':ok':':pulou'))
+ movvaPlace('step',stepNames[n])
+}
+function go(n){if(n===.25&&window.movvaWeb)n=.5;if(pending)cancelRead();const old=step;noteStep(old,n);const prior=transition(n);step=n;const main=document.querySelector('main');if(!prior)main.replaceChildren();main.insertAdjacentHTML('afterbegin',card(n));if(prior&&n>0&&n<5&&old>0&&old<5){prior.classList.add('innerExit');main.firstElementChild.classList.add('innerEnter')}main.firstElementChild.classList.toggle("back",old>n);const page=main.firstElementChild;
 if(unmountBio){const dispose=unmountBio;unmountBio=null;setTimeout(dispose,550)}
 if(n===2.6||n===2.7)unmountBio=window.mountGear(page.querySelector('.gearMount'),n===2.6,trainingSpace)
 if(n===.75||n===.875){

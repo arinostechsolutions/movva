@@ -4,7 +4,7 @@ import Cities from "./Cities";
 import Invites from "./Invites";
 import { useEffect, useState } from "react";
 import {
-  Building2, Handshake,
+  Building2, Handshake, Route,
   Activity,
   MousePointer2,
   Users,
@@ -33,6 +33,7 @@ import "./console.css";
 export const areas = [
   ["inicio", "Visão geral", ChartNoAxesCombined],
   ["escritorio", "Escritório", Building2],
+  ["jornada", "Jornada", Route],
   ["metricas", "Acessos e cliques", Activity],
   ["agenda", "Agenda", CalendarDays],
   ["radar", "Radar e IA", ScanSearch],
