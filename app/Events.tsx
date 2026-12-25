@@ -659,7 +659,7 @@ export function RaceDetails({
               ? "Sua avaliação"
               : "Como foi a prova?"}
           </h3>
-          {detail && detail.stats.votes > 0 && <Score {...detail.stats} />}
+          {detail && (detail.stats.votes > 0 ? <Score {...detail.stats} /> : !own && <p>Ainda sem notas. Seja quem começa.</p>)}
           {!name ? (
             <button className="cta" onClick={join}>
               Entrar para avaliar

@@ -34,6 +34,9 @@ test("carga do Brasil roda uma vez, preserva as provas atuais e não repete", as
   assert.deepEqual([fixed.website, fixed.details], ["", loose[0].details]);
   const [past]: any[] = await tx`delete from radar_events where title='Antiga' returning info`;
   assert.deepEqual(past.info, { proof: "Pago" });
+  // Carregada duas vezes acima, entra uma vez só.
+  const held: any[] = await tx`delete from radar_events where info->>'batch' like 'avaliar-%' returning title`;
+  assert.equal(held.length, 1);
   const rows: any[] = await tx`select *,to_char(starts,'YYYY-MM-DD"T"HH24:MI') at from radar_events order by starts`;
   assert.equal(rows.length, 317 + more.length);
   const own = rows.find((r) => r.title === kept.title);
