@@ -1141,7 +1141,7 @@
     "price": null,
     "website": "",
     "registration": "A confirmar",
-    "details": "Campo da Aviação. CorridasBR e Esporte Corrida listam Cabo Frio, mas a organização informa Saquarema.",
+    "details": "Campo da Aviação. A organização informa Saquarema.",
     "info": {
       "unknown": true,
       "distance": "10 e 5 km; caminhada 3 km; kids",
@@ -1293,7 +1293,7 @@
       "unknown": true,
       "distance": "5 km; desafio de 10 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1329,7 +1329,7 @@
       "unknown": true,
       "distance": "21, 10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1379,7 +1379,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1399,7 +1399,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1455,7 +1455,7 @@
       "unknown": true,
       "distance": "42 km solo, dupla e quarteto",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1498,7 +1498,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -1525,7 +1525,7 @@
       "unknown": true,
       "distance": "12 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1568,7 +1568,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -1623,7 +1623,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1643,7 +1643,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -1671,7 +1671,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1691,7 +1691,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1734,7 +1734,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -1761,7 +1761,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1781,7 +1781,7 @@
       "unknown": true,
       "distance": "16 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1852,7 +1852,7 @@
       "unknown": true,
       "distance": "16 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -1899,7 +1899,7 @@
       "unknown": true,
       "distance": "21 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -1935,7 +1935,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -1955,7 +1955,7 @@
       "unknown": true,
       "distance": "5 km; caminhada 3 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2046,7 +2046,7 @@
       "unknown": true,
       "distance": "25 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2086,7 +2086,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2134,7 +2134,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2154,7 +2154,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2174,7 +2174,7 @@
       "unknown": true,
       "distance": "9 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2194,7 +2194,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jun/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2222,7 +2222,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jun/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2290,7 +2290,7 @@
       "unknown": true,
       "distance": "30, 21 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2310,7 +2310,7 @@
       "unknown": true,
       "distance": "10, 5 e 3 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -2421,7 +2421,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, abr/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2513,7 +2513,7 @@
       "unknown": true,
       "distance": "12 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mar/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2533,7 +2533,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mar/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -2605,7 +2605,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mar/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2632,7 +2632,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, fev/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2717,7 +2717,7 @@
       "unknown": true,
       "distance": null,
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jan/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2737,7 +2737,7 @@
       "unknown": true,
       "distance": "4 e 2 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jan/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2757,7 +2757,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jan/2026",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2827,7 +2827,7 @@
       "unknown": true,
       "distance": "15 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, dez/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -2891,7 +2891,7 @@
       "unknown": true,
       "distance": "21, 10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, dez/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2918,7 +2918,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2946,7 +2946,7 @@
       "unknown": true,
       "distance": "21, 10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -2973,7 +2973,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -2993,7 +2993,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, nov/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3021,7 +3021,7 @@
       "unknown": true,
       "distance": "42 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3049,7 +3049,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3069,7 +3069,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3096,7 +3096,7 @@
       "unknown": true,
       "distance": "5 e 3 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3116,7 +3116,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, out/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3144,7 +3144,7 @@
       "unknown": true,
       "distance": "12 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -3180,7 +3180,7 @@
       "unknown": true,
       "distance": "12 e 6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [
         {
@@ -3215,7 +3215,7 @@
       "unknown": true,
       "distance": "21 e 8 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3243,7 +3243,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, set/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3271,7 +3271,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3318,7 +3318,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3346,7 +3346,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, ago/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3401,7 +3401,7 @@
       "unknown": true,
       "distance": "21 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3421,7 +3421,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3441,7 +3441,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jul/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3469,7 +3469,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jun/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3497,7 +3497,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jun/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3517,7 +3517,7 @@
       "unknown": true,
       "distance": "10, 5 e 3 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jun/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3537,7 +3537,7 @@
       "unknown": true,
       "distance": "8 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3557,7 +3557,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3584,7 +3584,7 @@
       "unknown": true,
       "distance": "7 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3604,7 +3604,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mai/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3632,7 +3632,7 @@
       "unknown": true,
       "distance": "21 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, abr/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3660,7 +3660,7 @@
       "unknown": true,
       "distance": "10 e 5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, abr/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3687,7 +3687,7 @@
       "unknown": true,
       "distance": "8 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mar/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3707,7 +3707,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, mar/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3735,7 +3735,7 @@
       "unknown": true,
       "distance": "10, 5 e 3 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, fev/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {
@@ -3791,7 +3791,7 @@
       "unknown": true,
       "distance": "5 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jan/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": []
     },
@@ -3811,7 +3811,7 @@
       "unknown": true,
       "distance": "6 km",
       "proof": "Resultado publicado",
-      "source": "CorridasBR, jan/2025",
+      "source": "",
       "unconfirmed": false,
       "reports": [],
       "profile": {

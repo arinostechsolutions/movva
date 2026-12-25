@@ -6,7 +6,23 @@ import { importInfo } from "../lib/event-place";
 // Cada carga roda uma vez e nunca altera prova já cadastrada.
 // A de 25/12 já veio cruzada com a agenda e com a página oficial, quando ela abriu.
 export async function importBrasil(tx: TransactionSql) {
-  return (await load(tx, "2026-12-24")) + (await load(tx, "2026-12-25"));
+  const added = (await load(tx, "2026-12-24")) + (await load(tx, "2026-12-25"));
+  await clearLinks(tx);
+  return added;
+}
+// Sem página oficial conhecida, a prova fica sem link e diz isso no texto.
+async function clearLinks(tx: TransactionSql) {
+  const patch = "brasil-20261225-links";
+  const applied =
+    await tx`insert into radar_imports(batch) values(${patch}) on conflict do nothing returning batch`;
+  if (!applied.length) return;
+  // A fonte de consulta é interna. Na tela fica só o que a organização informa.
+  await tx`update radar_events set info=info-'source' where info->>'source' ilike '%corridasbr%'`;
+  await tx`update radar_events set details=replace(details,'CorridasBR e Esporte Corrida listam Cabo Frio, mas a organização informa Saquarema.','A organização informa Saquarema.') where details ilike '%corridasbr%'`;
+  for (const e of JSON.parse(readFileSync("scripts/brasil-20261225.json", "utf8")))
+    if (!e.website)
+      await tx`update radar_events set website='',details=${e.details}
+        where info->>'batch'='brasil-20261225' and title=${e.title} and city=${e.city} and starts=${e.starts}::timestamp`;
 }
 async function load(tx: TransactionSql, checked: string) {
   const batch = "brasil-" + checked.replaceAll("-", "");
@@ -25,7 +41,7 @@ async function load(tx: TransactionSql, checked: string) {
   const titles = new Set(list.map(title));
   let added = 0;
   for (const e of JSON.parse(readFileSync(`scripts/${batch}.json`, "utf8"))) {
-    if (links.has(link(e)) || titles.has(title(e)))
+    if ((e.website && links.has(link(e))) || titles.has(title(e)))
       continue;
     await tx`insert into radar_events(title,city,sport,kind,organizer,starts,place,details,registration,price,website,checked,info)
       values (${e.title},${e.city},${e.sport},${e.kind},'',${e.starts},${e.place},${e.details},'A confirmar',null,${e.website},${checked},${tx.json({ ...importInfo(e), batch })})`;
