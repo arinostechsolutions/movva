@@ -285,7 +285,7 @@ export async function startLive(me: string, raw: unknown, looker: Looker = looku
   // O índice único garante uma busca por prova, mesmo com dois toques no mesmo instante.
   const row = await one(sql`insert into race_lookups(event,athlete) select ${event},${me}
     where not exists(select 1 from race_lookups where event=${event} and (${resting(e)}))
-    and (select count(*) from race_lookups where athlete=${me} and created_at>now()-interval '1 day')<${perDay}
+    and (select count(*) from race_lookups where athlete=${me} and created_at>now()-interval '1 day')<coalesce((select race_searches_daily from athletes where id=${me}),${perDay}::int)
     and (select count(*) from race_lookups where created_at>now()-interval '1 day')<${allDay}
     on conflict do nothing returning id`);
   if (!row) {

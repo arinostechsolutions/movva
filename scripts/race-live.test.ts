@@ -179,6 +179,10 @@ test("libera depois de falha, respeita limites e ignora prova passada", async ()
   assert.equal((await liveStatus(other)).status, "error");
   for (let i = 2; i < perDay; i++) await q(sql`insert into race_lookups(event,athlete,status) values(${event},${me},'none')`);
   assert.equal(((await startLive(me, await race(), async () => found())) as Started).status, "limit");
+  await q(sql`update athletes set race_searches_daily=40 where id=${me}`);
+  const freed = (await startLive(me, await race(), async () => found())) as Started;
+  await freed.work;
+  assert.equal(freed.status, "running");
   await q(sql`update radar_events set starts='2020-01-01' where id=${event}`);
   assert.equal((await liveStatus(event)).status, "off");
   await assert.rejects(startLive(me, event, async () => found()), /indisponível/);
