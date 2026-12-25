@@ -25,7 +25,7 @@ const steps: [string, string][] = [
 const names: Record<string, string> = {
   ...Object.fromEntries(steps), entrar: "Entrar na conta",
   hub: "Início", home: "Treino", week: "Plano da semana", events: "Radar", community: "Comunidades", goals: "Desafios", club: "Meu clube", profile: "Perfil", chat: "Coach", checkin: "Check-in", health: "Saúde", log: "Histórico", record: "Registro de treino", run: "Corrida ou caminhada", settings: "Ajustes", setup: "Ajustar plano", watch: "Relógio", pro: "Área do profissional",
-  "app-ios": "App do iPhone", "web-android": "Android no navegador", "pwa-android": "Android instalado", "web-ios": "iPhone no Safari", "pwa-ios": "iPhone na tela inicial", "web-outro": "Outro navegador", "pwa-outro": "Outro instalado",
+  "app-ios": "App do iPhone", "app-android": "App do Android", "web-android": "Android no navegador", "pwa-android": "Android instalado", "web-ios": "iPhone no Safari", "pwa-ios": "iPhone na tela inicial", "web-outro": "Outro navegador", "pwa-outro": "Outro instalado",
   "treino-iniciou": "Iniciou treino", "treino-salvou": "Salvou treino", view: "Abriu prova", rate: "Avaliou prova", saveEvent: "Salvou prova", teamDetail: "Abriu comunidade", teamJoin: "Entrou em comunidade", teamLeave: "Saiu de comunidade", teamSave: "Criou ou editou comunidade", teamRun: "Criou encontro", teamCheck: "Confirmou presença",
   joinGoal: "Entrou em desafio", markGoal: "Marcou dia do desafio", participate: "Participou de campanha", use: "Usou cupom", coachAsk: "Perguntou ao coach", shareFriend: "Convidou amigo", shareTeam: "Compartilhou comunidade", shareAthlete: "Compartilhou perfil",
   raceCalendar: "Pôs prova na agenda", organizer: "Abriu site da prova", raceFind: "Buscou prova com IA", racePrep: "Preparação de prova", friendClaim: "Informou quem convidou", athleteSave: "Editou perfil", athletePhoto: "Trocou foto", homeCity: "Salvou cidade", logout: "Saiu da conta", battleCreate: "Criou batalha", battleJoin: "Entrou em batalha",
@@ -60,7 +60,7 @@ export default function Journey() {
   const controls = (
     <div className="deskFilters">
       <select aria-label="Período" value={days} onChange={(e) => period(+e.target.value)}><option value={1}>Últimas 24 horas</option><option value={7}>7 dias</option><option value={30}>30 dias</option></select>
-      <select aria-label="Onde" value={from} onChange={(e) => pick(e.target.value)}><option value="">Todos os aparelhos</option><option value="app">App do iPhone</option><option value="web-android">Android</option><option value="web-ios">iPhone no navegador</option></select>
+      <select aria-label="Onde" value={from} onChange={(e) => pick(e.target.value)}><option value="">Todos os aparelhos</option><option value="app">App do iPhone</option><option value="app-android">App do Android</option><option value="web-android">Android no navegador</option><option value="web-ios">iPhone no navegador</option></select>
       <button onClick={() => again(rev + 1)}>Atualizar</button>
     </div>
   );
