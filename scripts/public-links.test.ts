@@ -14,5 +14,5 @@ test("links públicos usam o domínio oficial e preservam o identificador", () =
 test("a página /app não volta para uma pasta app/app, que na Railway tomou o lugar da home", async () => {
   assert.equal(existsSync("app/app"), false);
   const { default: config } = await import("../next.config");
-  assert.deepEqual(await config.rewrites(), [{ source: "/app", destination: "/aplicativo" }]);
+  assert.deepEqual(await config.rewrites(), [{ source: "/app", destination: "/aplicativo" }, { source: "/m", destination: "/m/index.html" }]);
 });

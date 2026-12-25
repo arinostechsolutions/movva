@@ -6,10 +6,13 @@ export default {
   devIndicators: false,
   // The folder cannot be app/app: Railway builds in /app and Next then serves that page at "/".
   async rewrites() {
-    return [{ source: "/app", destination: "/aplicativo" }];
+    // "/m" é o app no navegador do celular, gerado pelo repositório do aplicativo.
+    return [{ source: "/app", destination: "/aplicativo" }, { source: "/m", destination: "/m/index.html" }];
   },
   async headers() {
     return [
+      { source: "/m/a/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/m", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       {
         source: "/:path*",
         headers: [

@@ -1,4 +1,4 @@
-const name = "movva-v5";
+const name = "movva-v6";
 const assets = [
   "/movva.svg?v=5",
   "/movva-loading.svg?v=5",
@@ -37,10 +37,21 @@ self.addEventListener("fetch", (event) => {
   const req = event.request,
     u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== location.origin) return;
-  if (req.mode === "navigate")
+  // O app do celular guarda a última página para abrir sem internet, como no iPhone.
+  if (req.mode === "navigate" && (u.pathname === "/m" || u.pathname === "/m/"))
+    event.respondWith(
+      fetch(req)
+        .then(async (response) => {
+          if (response.ok) await (await caches.open(name)).put("/m", response.clone());
+          return response;
+        })
+        .catch(async () => (await caches.match("/m")) || caches.match("/offline.html")),
+    );
+  else if (req.mode === "navigate")
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
   else if (
     assets.includes(u.pathname + u.search) ||
+    u.pathname.startsWith("/m/a/") ||
     u.pathname.startsWith("/clima/") ||
     u.pathname.startsWith("/_next/static/")
   )

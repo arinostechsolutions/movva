@@ -25,7 +25,9 @@ export default function Privacy() {
         <li>
           <b>Conta e perfil.</b> Nome, apelido e e-mail identificam sua conta.
           Guardamos a senha em forma de hash, a versão dos termos e o momento do
-          aceite. Depois do cadastro pedimos data de nascimento, gênero
+          aceite. Pedimos seu estado e sua cidade para mostrar provas perto de
+          você e buscar parcerias locais. Parceiros veem só totais por cidade.
+          Depois do cadastro pedimos data de nascimento, gênero
           (feminino ou masculino) e modalidades. Eles personalizam a agenda e
           compõem estatísticas agregadas do público da MOVVA, sem identificar
           pessoas. O WhatsApp é opcional.

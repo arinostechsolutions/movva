@@ -1,5 +1,6 @@
 "use client";
 import CoachCosts from "./CoachCosts";
+import Cities from "./Cities";
 import { useEffect, useState } from "react";
 import {
   Building2, Handshake,
@@ -395,6 +396,7 @@ export function Overview({ data, full }: { data: Data; full: boolean }) {
               movvaaplicativo.com.br/?utm_source=instagram
             </a>
           </p>
+          <Cities key={"cities-"+rev} />
           <div className="deskBox">
             <h3>Eventos mais vistos</h3>
             <p>
