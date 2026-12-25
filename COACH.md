@@ -1,14 +1,16 @@
-# Coach no iPhone · piloto
+# Coach no iPhone
+
+Toda conta cadastrada usa o coach, com 100 perguntas por mês civil de São Paulo
+e teto de R$ 2 por atleta. O bônus de indicação soma 100. A permissão para enviar
+dados à Anthropic fica no aceite do cadastro e no aviso ao lado do botão de envio.
 
 O app usa a sessão do atleta em `POST /api/movva`. Aplique a seção
 `coach_months` de `schema.sql` no ambiente de destino antes de ativar.
 Somente o servidor recebe `ANTHROPIC_API_KEY` e `COACH_BRL_PER_USD`
 (decimal, padrão 5.50). Não há processamento em segundo plano no PC.
 
-Em Admin → Métricas → Coach → Gerenciar acesso piloto, informe o e-mail
-de uma conta existente e a franquia de 1 a 500 créditos (padrão 100).
-O acesso vale apenas para o mês civil de São Paulo. Reativar ou mudar a
-franquia preserva o uso. Ainda não existe renovação pelo gateway.
+Em Admin → Métricas → Coach, informe o e-mail para bloquear uma conta ou mudar
+a franquia do mês, de 1 a 500 créditos. Reativar ou mudar preserva o uso.
 
 O app consulta `coachBalance`. Com aceite, `coachAsk` recebe UUID, pergunta
 de até 240 caracteres, objetivo, nível e assunto anterior opcional. Só os

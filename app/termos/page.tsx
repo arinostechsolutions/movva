@@ -122,6 +122,19 @@ export default function Terms() {
         estimativas meteorológicas e não garantem condições seguras para
         treinar.
       </p>
+      <h2 id="coach">Coach e treinos com inteligência artificial</h2>
+      <p>
+        Toda conta pode usar o coach do aplicativo, com um limite mensal de
+        perguntas que pode mudar. Ao se cadastrar, você permite o envio à
+        Anthropic dos dados descritos na{" "}
+        <a href="/privacidade#ia">Política de Privacidade</a> para gerar as
+        respostas.
+      </p>
+      <p>
+        As respostas são sugestões gerais para adultos, podem conter erros e não
+        substituem médico, nutricionista ou profissional de educação física. Em
+        caso de dor ou mal-estar, interrompa o treino e procure orientação.
+      </p>
       <h2>Dados e atualizações</h2>
       <p>
         Consulte a <a href="/privacidade">Política de Privacidade</a> para saber

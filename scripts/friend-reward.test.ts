@@ -6,7 +6,7 @@ import { one, q } from "../lib/db";
 import { balance, askCoach } from "../lib/coach";
 import { myPlan } from "../lib/agenda";
 
-test("Convide e ganhe: um mês e 100 créditos únicos", async () => {
+test("Convide e ganhe: um mês e 100 perguntas a mais", async () => {
   delete process.env.DATABASE_URL;
   assert.notEqual(process.env.NODE_ENV, "production");
   const { id } = await one(
@@ -18,10 +18,12 @@ test("Convide e ganhe: um mês e 100 créditos únicos", async () => {
     );
   await add(29);
   assert.equal((await myPlan(id)).friends, 29);
-  assert.equal((await balance(id)).enabled, false);
+  assert.equal((await balance(id)).remaining, 100);
   await add(1);
   const earned = await balance(id);
-  assert.equal(earned.remaining, 100);
+  assert.equal(earned.remaining, 200);
+  // Cota do mês esgotada: a partir daqui só o bônus é consumido.
+  await q(sql`insert into coach_months(athlete,period,credits,used) values(${id},date_trunc('month',now() at time zone 'America/Sao_Paulo')::date,100,100)`);
   assert.ok(earned.giftUntil);
   await add(1);
   assert.deepEqual((await balance(id)).giftUntil, earned.giftUntil);
@@ -51,6 +53,8 @@ test("Convide e ganhe: um mês e 100 créditos únicos", async () => {
   await q(
     sql`update coach_months set period=period-interval '1 month' where athlete=${id}`,
   );
+  assert.equal((await ask()).wallet.remaining, 198);
+  await q(sql`update coach_months set used=100 where athlete=${id} and period=date_trunc('month',now() at time zone 'America/Sao_Paulo')::date`);
   assert.equal((await ask()).wallet.remaining, 98);
   await q(sql`update friend_progress set spent=99 where athlete=${id}`);
   const pair = await Promise.all([ask(), ask()]);
@@ -62,6 +66,6 @@ test("Convide e ganhe: um mês e 100 créditos únicos", async () => {
   await add(29);
   assert.equal((await ask()).status, "blocked");
   assert.equal((await myPlan(id)).giftLeft, 0);
-  await q(sql`update coach_months set credits=4 where athlete=${id}`);
+  await q(sql`update coach_months set credits=credits+4 where athlete=${id}`);
   assert.equal((await ask()).wallet.remaining, 3);
 });

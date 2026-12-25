@@ -309,11 +309,11 @@ export function Invite({ plan }: { plan: Plan }) {
   return (
     <div className="friendInvite">
       <h3>Convide e ganhe</h3>
-      <p>30 cadastros novos pelo seu link liberam 1 mês de Coach de IA com 100 créditos. Uma vez por conta, sem renovação.</p>
+      <p>30 cadastros novos pelo seu link liberam mais 100 perguntas ao Coach de IA por 1 mês, além das 100 de toda conta. Uma vez por conta, sem renovação.</p>
       <progress max={30} value={Math.min(plan.friends,30)} aria-label="Cadastros por convite" />
       <p>{Math.min(plan.friends,30)}/30 cadastros {plan.giftUntil && (
         new Date(plan.giftUntil).getTime() > Date.now()
-          ? `· ${plan.giftLeft} créditos de bônus até ${new Date(plan.giftUntil).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}`
+          ? `· ${plan.giftLeft} perguntas de bônus até ${new Date(plan.giftUntil).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}`
           : "· Mês de bônus encerrado"
       )}</p>
       <button

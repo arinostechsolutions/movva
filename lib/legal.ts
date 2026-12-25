@@ -1,4 +1,6 @@
-export const version = "2026-12-20.1";
+export const version = "2026-12-25.1";
+// Versões do app já instaladas ainda enviam o aceite anterior.
+export const acceptedVersions: unknown[] = [version, "2026-12-20.1"];
 export const subjects = [
   "Privacidade e dados pessoais",
   "Correção de evento ou resumo",
