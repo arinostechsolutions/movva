@@ -1,5 +1,5 @@
 // Dados estruturados que as plataformas de inscrição publicam no HTML e a leitura por IA não enxerga.
-// As APIs de preço delas são vetadas a robôs no robots.txt, por isso não são usadas aqui.
+// Os preços e lotes ficam em tickets.ts.
 export type Facts = { day: string; cancelled: boolean; open: boolean | null };
 const hosts = ["www.sympla.com.br", "www.ticketsports.com.br"];
 const obj = (x: unknown) => (x && typeof x === "object" ? (x as Record<string, any>) : null);

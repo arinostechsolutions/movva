@@ -11,6 +11,7 @@ import { clockRJ, type Race } from "./races";
 import { catalogItem } from "./reviews";
 import { check, dateAdd } from "./shared";
 import { pageFacts, type Facts } from "./page-facts";
+import { readTickets, summary, type Ticket } from "./tickets";
 import { research, type Research as Found } from "./web-research";
 
 export const perDay = 8;
@@ -27,15 +28,20 @@ const answer = z.object({
   highlightType: z.enum(["", "Percurso", "Inclusão", "Família", "Experiência", "Kit especial", "Causa social", "Premiação"]),
 });
 export type Live = z.infer<typeof answer>;
-type Research = Found & { facts?: Facts | null };
+type Research = Found & { facts?: Facts | null; tickets?: Ticket[] };
 export type Looker = (e: Race, step: (n: number) => void) => Promise<Research>;
 
 const str = { type: "string" } as const;
 const object = (properties: Record<string, unknown>) =>
   ({ type: "object" as const, additionalProperties: false, required: Object.keys(properties), properties });
 const lookup: Looker = async (e, step) => {
-  const [found, facts] = await Promise.all([ask(e, step), pageFacts(e.website)]);
-  return { ...found, facts };
+  const [found, facts, tickets] = await Promise.all([ask(e, step).catch((x) => x as Error), pageFacts(e.website), readTickets(e.website)]);
+  // Os ingressos vêm direto da plataforma: valem mesmo se a IA falhar.
+  if (found instanceof Error) {
+    if (!tickets.length) throw found;
+    return { input: null, links: [], pages: [], usd: 0, facts, tickets };
+  }
+  return { ...found, facts, tickets };
 };
 const ask = (e: Race, step: (n: number) => void) =>
   research({
@@ -56,6 +62,7 @@ const cents = (s: string) => {
   const m = /(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?(?!\d)/.exec(s);
   return m ? Number(m[1].replace(/\./g, "")) * 100 + Number(m[2] ?? 0) : null;
 };
+const money = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const amounts = (s: string) => new Set([...s.matchAll(/R\$\s*[\d.]+(?:,\d{2})?/g)].map((m) => cents(m[0])));
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 type Row = Pick<Race, "title" | "city" | "starts" | "website" | "price" | "registration" | "organizer" | "place" | "details" | "closes"> & {
@@ -96,11 +103,21 @@ export function verify(e: Row, r: Research): Patch | null {
   const facts = r.facts?.day === day ? r.facts : null;
   if (facts?.cancelled)
     return { registration: "Cancelado", info: { cancellation: { notice: "O site de inscrição informa que o evento foi cancelado.", url: e.website } }, filled: ["cancelamento"] };
-  const sale = facts?.open == null ? null : facts.open ? "Inscrições abertas" as const : "Inscrições encerradas" as const;
+  const shop = facts && r.tickets?.length ? summary(r.tickets, today()) : null;
+  const sale = shop?.registration ?? (facts?.open == null ? null : facts.open ? "Inscrições abertas" as const : "Inscrições encerradas" as const);
   const base: Patch = { info: {}, filled: [] };
-  if (sale && sale !== e.registration && !(e.registration === "Esgotado" && !facts?.open)) {
+  if (sale && sale !== e.registration && !(e.registration === "Esgotado" && sale !== "Inscrições abertas")) {
     base.registration = sale;
     base.filled.push("inscrições");
+  }
+  if (shop?.price != null && shop.price !== e.price) {
+    base.price = shop.price;
+    base.filled.push(e.price ? `preço (antes ${money(e.price)})` : "preço");
+  }
+  const kits = JSON.stringify((e.info?.kits ?? []).map((k) => [k.name, k.audience, k.value, k.fee, k.lot]));
+  if (shop?.kits.length && JSON.stringify(shop.kits.map((k) => [k.name, k.audience, k.value, k.fee, k.lot])) !== kits) {
+    base.info.kits = shop.kits;
+    base.filled.push("ingressos");
   }
   const only = base.filled.length ? base : null;
   const a = answer.safeParse(r.input).data;
@@ -146,13 +163,15 @@ export function verify(e: Row, r: Research): Patch | null {
     .map((l) => ({ ...l, value: cents(l.price) }))
     .filter((l) => l.value && l.value >= 500 && l.value <= 500_000 && known.has(l.value) && has(l.name, 80));
   const open = lots.filter((l) => l.current && !(l.until && l.until < today()));
-  if (open.length && (e.price == null || again)) {
+  if (shop?.kits.length) {
+    // Preço e ingressos já vieram da plataforma.
+  } else if (open.length && (e.price == null || again)) {
     // Infantil, PCD e outros descontos não valem como preço de entrada da prova.
     const general = open.filter((l) => !/infantil|kids|crianc|pcd|deficien|idos|60 ?\+|60 anos|estudante|meia entrada/.test(plain(l.name + " " + l.audience)));
     const price = Math.min(...(general.length ? general : open).map((l) => l.value!));
     if (price !== e.price) {
       out.price = price;
-      add(e.price ? `preço (antes ${(e.price / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })})` : "preço");
+      add(e.price ? `preço (antes ${money(e.price)})` : "preço");
     }
   } else if (!known.size && e.price == null && /(inscric\w+|evento|participacao) (e |sao )?gratuit/.test(low)) {
     out.price = 0;
@@ -160,7 +179,7 @@ export function verify(e: Row, r: Research): Patch | null {
   }
   const old = e.info?.kits ?? [];
   // Mantém os kits cadastrados enquanto a página ainda mostra os mesmos valores.
-  if (open.length && (!old.length || (again && old.some((k) => k.value != null && !open.some((l) => l.value === Math.round(k.value! * 100)))))) {
+  if (!shop?.kits.length && open.length && (!old.length || (again && old.some((k) => k.value != null && !open.some((l) => l.value === Math.round(k.value! * 100)))))) {
     out.info.kits = open.slice(0, 8).map((l) => ({
       name: l.name, audience: has(l.audience, 80) ? l.audience : "", value: l.value! / 100, fee: null, total: null, items: "",
       lot: z.iso.date().safeParse(l.until).success && mentionsDate(all, l.until) ? "até " + l.until.split("-").reverse().join("/") : "",
@@ -208,7 +227,9 @@ export function verify(e: Row, r: Research): Patch | null {
 const eligible = (e: Race | null): e is Race =>
   !!e && e.kind === "Prova" && !e.sample && e.registration !== "Cancelado" && !e.info?.unconfirmed && e.starts.slice(0, 10) >= today();
 // Depois de uma busca, a prova descansa: 7 dias, ou 2 dias no último mês, quando lotes e avisos mudam mais. Falha libera em 10 minutos.
-const resting = (e: Pick<Race, "starts">) => sql`(status in ('done','none') and updated_at>now()-make_interval(days=>${e.starts.slice(0, 10) <= dateAdd(today(), 30) ? 2 : 7}::int))
+// Buscas feitas antes da leitura de ingressos não contam: a prova pode ser consultada de novo.
+const ticketsSince = "2026-12-25T14:10:00Z";
+const resting = (e: Pick<Race, "starts">) => sql`(created_at>${ticketsSince}::timestamptz and status in ('done','none') and updated_at>now()-make_interval(days=>${e.starts.slice(0, 10) <= dateAdd(today(), 30) ? 2 : 7}::int))
   or (status='error' and updated_at>now()-interval '10 minutes') or status='running'`;
 const expire = (event: string) =>
   q(sql`update race_lookups set status='error',updated_at=now() where event=${event} and status='running' and updated_at<now()-${lifetime}::interval`);
