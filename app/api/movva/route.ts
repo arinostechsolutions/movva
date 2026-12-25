@@ -62,6 +62,7 @@ import { sponsorDetails, sponsorSubject } from "../../../lib/pricing";
 import { verify, sign } from "../../../lib/media";
 import { recommendations } from "../../../lib/recommendations";
 import { community } from "../../../lib/community";
+import { journeyReport, recordJourney } from "../../../lib/journey";
 import { founderAction } from "../../../lib/founders";
 import { media, merchantAction, participate } from "../../../lib/slots";
 const secret = () => randomBytes(32).toString("hex");
@@ -125,6 +126,14 @@ async function handle(b: any, headers: Headers) {
     await quota("metrics-total",30000);
     await recordMetrics(hill?[pace,hill]:[pace]);
     return {};
+  }
+  if (action === "journey") {
+    await quota("journey", 100000);
+    return recordJourney(b);
+  }
+  if (action === "journeyReport") {
+    check(admin, "Entre no painel.");
+    return journeyReport(b);
   }
   if (action === "track") {
     const events = batch.parse(b.events)

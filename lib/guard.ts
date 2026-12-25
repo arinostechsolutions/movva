@@ -9,6 +9,7 @@ export const perAddress: Record<string, number> = {
   forgotPassword: 10,
   resetPassword: 30,
   login: 10,
+  journey: 3000,
 };
 // O sal nasce com o processo: o banco nunca guarda um IP que possa ser lido depois.
 const salt = randomBytes(32);
