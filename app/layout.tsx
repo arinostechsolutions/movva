@@ -24,6 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 import "./events.css";
+import "./find-race.css";
 import "./account.css";
 import "./legal.css";
 import "./challenges.css";

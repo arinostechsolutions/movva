@@ -3,9 +3,9 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { catalogPage, catalogItem, organizers } from "../../../lib/reviews";
+import { memo } from "../../../lib/catalog-cache";
 
 const TTL = 60_000;
-const memo = new Map<string, { at: number; body: string; etag: string }>();
 const query = z.union([
   z.object({ scope: z.literal("upcoming") }),
   z.object({

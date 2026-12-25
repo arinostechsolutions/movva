@@ -127,6 +127,12 @@ export default function Privacy() {
         identificar quem comentou.
       </p>
       <p>
+        Quando você pede para procurar uma prova, enviamos ao Claude o nome e o
+        local que você digitou, sem identificar você. Guardamos o pedido na sua
+        conta para limitar o uso e o apagamos se você excluir a conta. A prova
+        encontrada entra na agenda pública, sem dizer quem pediu.
+      </p>
+      <p>
         O Claude também pode estruturar anúncios de eventos.{" "}
         <a href="/contato">Peça uma explicação ou revisão humana</a> se
         discordar de uma análise.
