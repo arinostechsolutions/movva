@@ -316,6 +316,10 @@ $$;
 create or replace trigger count_friend after insert on athletes
  for each row when (new.invited_by is not null and new.invited_by<>new.id and new.email is not null)
  execute function register_friend();
+-- Quem cria a conta no app informa o convite depois do cadastro.
+create or replace trigger count_claimed_friend after update of invited_by on athletes
+ for each row when (old.invited_by is null and new.invited_by is not null and new.invited_by<>new.id and new.email is not null)
+ execute function register_friend();
 insert into friend_progress(athlete,registrations,earned_at)
  select invited_by,count(*)::int,case when count(*)>=30 then now() end
  from athletes where invited_by is not null and invited_by<>id and email is not null

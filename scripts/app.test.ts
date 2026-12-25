@@ -264,11 +264,11 @@ test("Banco isolado, duplicidade, sorteios, cupons e painel", async (t) => {
   );
   assert.equal(acceptance.terms_version, version);
   assert.ok(acceptance.accepted_at);
-  // Sem o aviso de IA na tela, o plano fica no aparelho. Com ele, a permissão é registrada.
+  // Sem consent, o plano fica no aparelho. Com ele, a permissão é registrada.
   const allowed = () => one(sql`select prep_ai_v1_at from athletes where email='teste@example.org'`);
   assert.deepEqual(await call("accountPrep"), { localOnly: true });
   assert.equal((await allowed()).prep_ai_v1_at, null);
-  await call("accountPrep", { aiNotice: true }, 400);
+  await call("accountPrep", { request: { consent: true } }, 400);
   assert.ok((await allowed()).prep_ai_v1_at);
   const firstToken = map.get("athlete");
   const { needsDetails } = await import("../lib/shared");

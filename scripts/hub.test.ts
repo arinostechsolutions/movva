@@ -26,6 +26,9 @@ test("Clube privado, presença, desafio, publicação e remoção",async()=>{
  await call("HubPost",b,{start});
  const hub=await call("Hub",a);
  assert.equal(hub.stats.active,1);
+ const seen=(await call("Hub",b)).stats;
+ assert.deepEqual([seen.groupDays,seen.groupGoal,seen.participants],[1,3,1]);
+ assert.equal(seen.newcomers,undefined);
  await call("HubCheer",a,{post:hub.posts[0].id,accept:true});
  assert.equal((await call("Hub",b)).posts[0].cheers,1);
  await call("HubPrefs",b,{prefs:{meetings:true,reactions:false,ranking:false}});
