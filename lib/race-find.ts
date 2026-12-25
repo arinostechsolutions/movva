@@ -5,7 +5,7 @@ import { linkKey } from "./agent";
 import { clearCatalog } from "./catalog-cache";
 import { one, q } from "./db";
 import { importInfo, states } from "./event-place";
-import { mentionsDate, mentionsTime, nameScore, plain, sameRace } from "./race-match";
+import { mentionsDate, mentionsTime, nameScore, plain, sameRace, similar } from "./race-match";
 import { clockRJ } from "./races";
 import { catalogItem, finished } from "./reviews";
 import { check, dateAdd } from "./shared";
@@ -130,11 +130,14 @@ export async function runSearch(id: string, query: Query, finder: Finder) {
 export async function findRace(me: string, body: unknown, finder: Finder = searchWeb) {
   const { web, name, place, past } = request.parse(body);
   if (!web) {
-    const near = (await listed(past))
-      .map((e) => ({ id: e.id as string, score: nameScore(name + " " + place, e.title, e.city) }))
-      .filter((e) => e.score >= 0.75)
+    // Primeiro o que já temos: provas futuras e, se nenhuma parecer, as que já aconteceram.
+    const like = async (old: boolean) => (await listed(old))
+      .map((e) => ({ id: e.id as string, score: similar(name + " " + place, e.title, e.city) }))
+      .filter((e) => e.score >= 0.65)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
+      .slice(0, 5);
+    let near = await like(past);
+    if (!near.length && !past) near = await like(true);
     if (near.length) return { status: "known", items: await items(near.map((e) => e.id)) };
   }
   if (finder === searchWeb) check(process.env.ANTHROPIC_API_KEY, "Busca indisponível no momento.");
@@ -149,11 +152,15 @@ export async function findRace(me: string, body: unknown, finder: Finder = searc
 }
 // Provas que já terminaram, para a pessoa achar a que correu. Sem texto, mostra as mais recentes.
 export async function pastRaces(raw: unknown) {
-  const words = plain(z.string().max(100).default("").parse(raw)).split(" ").filter(Boolean);
+  const query = z.string().max(170).default("").parse(raw), words = plain(query).split(" ").filter(Boolean);
   const all = await q(sql`select e.id,e.title,e.city,to_char(e.starts,'YYYY') as year from radar_events e where e.kind='Prova' and not coalesce(e.sample,false)
     and e.registration<>'Cancelado' and not coalesce((e.info->>'unconfirmed')::boolean,false) and ${finished} order by e.starts desc limit 3000`);
   const hits = all.filter((e) => { const text = plain(`${e.title} ${e.city} ${e.year}`); return words.every((w) => text.includes(w)); });
-  return { items: await items(hits.slice(0, 6).map((e) => e.id)) };
+  // Depois das que têm todas as palavras, sugere nomes parecidos.
+  const near = hits.length < 6 && words.length
+    ? all.filter((e) => !hits.includes(e)).map((e) => ({ e, score: similar(query, e.title, e.city) })).filter((x) => x.score >= 0.65).sort((a, b) => b.score - a.score).map((x) => x.e)
+    : [];
+  return { items: await items([...hits, ...near].slice(0, 6).map((e) => e.id)) };
 }
 export async function findStatus(me: string, raw: unknown) {
   const id = z.uuid().parse(raw);

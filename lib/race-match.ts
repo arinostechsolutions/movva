@@ -35,6 +35,30 @@ export function nameScore(query: string, title: string, city = "") {
   );
   return total ? hit / total : 0;
 }
+// Erros de digitação que ainda contam: 1 letra em palavras de 4 a 7, 2 nas maiores. Trocar duas vizinhas vale 1.
+function typo(a: string, b: string) {
+  const max = Math.min(a.length, b.length) > 7 ? 2 : Math.min(a.length, b.length) > 3 ? 1 : 0;
+  if (!max || Math.abs(a.length - b.length) > max) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i && j ? 0 : i + j)));
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length] <= max;
+}
+// Parecido com o que a pessoa digitou, de 0 a 1. Aceita erro de digitação e palavras juntas, como "firerun".
+export function similar(query: string, title: string, city = "") {
+  const asked = words(query), name = plain(title).split(" "), local = plain(city).split(" ");
+  const names = [...name, ...name.slice(1).map((w, i) => name[i] + w)];
+  // Grafia exata vale mais que erro de digitação, para vir primeiro na lista.
+  const hit = (list: string[], w: string) => (list.some((f) => f === w || (w.length > 2 && f.startsWith(w))) ? 1 : list.some((f) => typo(w, f)) ? 0.9 : 0);
+  const total = asked.reduce((n, w) => n + weight(w), 0);
+  if (!total) return 0;
+  // Só a cidade em comum não torna uma prova parecida, a menos que a pessoa tenha digitado só a cidade.
+  if (!asked.some((w) => hit(names, w) && hit(local, w) < 1)) return asked.every((w) => hit(local, w) === 1) ? 0.7 : 0;
+  return asked.reduce((n, w) => n + Math.max(hit(names, w), hit(local, w)) * weight(w), 0) / total;
+}
 // Mesma prova: nomes que se contêm nos dois sentidos ou quase isso.
 export function sameRace(a: string, b: string) {
   const x = words(a),

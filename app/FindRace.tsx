@@ -49,13 +49,15 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
     if (shown && !dialog.current?.open) dialog.current?.showModal();
   }, [shown]);
   useEffect(() => () => void run.current++, []);
-  const term = name.trim();
+  const term = name.trim(), local = place.trim();
   useEffect(() => {
     if (!past || !shown) return;
     let live = true;
-    const timer = setTimeout(() => call("racePast", { search: term }).then((r) => live && list(r.items), () => live && list([])), term ? 300 : 0);
+    // O botão da IA só volta depois que a busca na MOVVA responder.
+    list(null);
+    const timer = setTimeout(() => call("racePast", { search: (term + " " + local).trim() }).then((r) => live && list(r.items), () => live && list([])), term ? 300 : 0);
     return () => { live = false; clearTimeout(timer); };
-  }, [past, shown, term]);
+  }, [past, shown, term, local]);
   function start() {
     type(query.trim());
     set(null);
@@ -108,7 +110,7 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
   }
   const text: Record<string, [string, string]> = {
     found: ["Achamos sua prova!", past ? "Ela já está na MOVVA. Toque para avaliar." : "Ela já está no Radar, para você e para todo mundo."],
-    known: ["Ela já está na MOVVA", "Veja se é uma destas."],
+    known: ["Já temos na MOVVA", "Veja se é uma destas."],
     maybe: ["Achamos uma pista", "Encontramos esta página, mas não deu para confirmar a data. Por isso, não incluímos na MOVVA."],
     none: ["Poxa, não encontramos", "Desculpa! Procuramos na internet e não achamos essa prova " + (past ? "já realizada" : "com data marcada") + ". Confira o nome ou diga a cidade."],
     error: ["A busca falhou", "O problema foi do nosso lado, desculpa. Tente de novo em instantes."],
@@ -161,10 +163,10 @@ export function FindRace<T>({ call, query, empty, open, link, past }: Props<T>) 
                   <b>{e.title}</b><small>{day(e.starts)} · {e.city}</small>
                 </button>
               ))}
-              {(!past || (old && term.length > 2)) && <>
-              {past && <b className="frAsk">{old?.length ? "Não é nenhuma destas?" : "Ainda não temos essa prova."}</b>}
+              {(!past || term.length > 2) && <>
+              {past && <b className="frAsk">{!old ? "Procurando na MOVVA…" : old.length ? "Não é nenhuma destas?" : "Ainda não temos essa prova."}</b>}
               <label>Cidade ou estado (opcional)<input value={place} onChange={(e) => locate(e.target.value)} maxLength={60} placeholder="Ex. Niterói, RJ" enterKeyHint="search" /></label>
-              <button className="frMain" disabled={term.length < 3}>{past ? "Procurar com a IA" : "Procurar"}</button>
+              <button className="frMain" disabled={term.length < 3 || (past && !old)}>{past ? "Procurar com a IA" : "Procurar"}</button>
               <small>O que você escrever aqui vai para a IA da Anthropic, que faz a busca.</small>
               </>}
             </form>
