@@ -39,7 +39,7 @@ export async function requestCode(
     try {
       const saved =
         await one(sql`update athletes set reset_hash=${hash},reset_expires=now()+interval '15 minutes',reset_tries=0
-       where email=${email} and password_hash is not null and (reset_expires is null or reset_expires<=now()+interval '14 minutes') returning id`);
+       where email=${email} and (password_hash is not null or exists(select from mobile_identities i where i.athlete=athletes.id)) and (reset_expires is null or reset_expires<=now()+interval '14 minutes') returning id`);
       if (!saved) return;
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
