@@ -40,14 +40,14 @@ export default function RaceInfo({ event: e }: { event: EventItem }) {
         <details className="raceKits">
           <summary data-metric="kits">Kits e preços ({info.kits.length})</summary>
           <p className="fine">
-            Valores consultados em 15/12/2026. Confirme o lote e as taxas no
+            {e.checked ? `Valores consultados em ${e.checked.split("-").reverse().join("/")}. ` : ""}Confirme o lote e as taxas no
             site de inscrição.
           </p>
           {info.kits.map((k, i) => (
             <article key={i}>
               <b>{k.name}</b>
               <p>
-                {k.audience} · {k.lot}
+                {[k.audience, k.lot].filter(Boolean).join(" · ")}
               </p>
               {k.value != null && (
                 <b>

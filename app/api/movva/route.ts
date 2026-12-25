@@ -1,4 +1,5 @@
 import { findRace, findStatus } from "../../../lib/race-find";
+import { liveStatus, startLive } from "../../../lib/race-live";
 import {askCoach,balance,coachAdmin} from "../../../lib/coach";
 import {battle} from "../../../lib/battles";
 import { challenge, socialLogin } from "../../../lib/mobile-auth";
@@ -301,6 +302,12 @@ async function handle(b: any, headers: Headers) {
     return firstStep(a.id,b.choice);
   }
   if (action === "regionalFeed") return {items:await regionalFeed()};
+  if (action === "raceLiveStatus") return liveStatus(b.event);
+  if (action === "raceLive") {
+    check(a?.email, "Entre na sua conta.");
+    await quota("raceLive:"+a.id, 20);
+    return startLive(a.id, b.event);
+  }
   if (action === "raceFind" || action === "raceFindStatus") {
     check(a?.email, "Entre na sua conta.");
     await quota(action+":"+a.id, action === "raceFind" ? 20 : 900);
