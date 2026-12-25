@@ -322,6 +322,9 @@ export default function Home() {
     } catch {
       locate(cities[0]);
     }
+    // Guarda o convite de amigo por 7 dias, caso a pessoa se cadastre depois.
+    const friend = new URLSearchParams(location.search).get("amigo");
+    if (friend) api("invited", { amigo: friend }).catch(() => {});
     load().catch((e) => say(e.message));
     if ("serviceWorker" in navigator) {
       if (process.env.NODE_ENV === "production")

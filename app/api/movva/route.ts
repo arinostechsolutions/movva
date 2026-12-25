@@ -8,7 +8,7 @@ import {myPlan,regionalFeed,saveEvent} from "../../../lib/agenda";
 import { applications } from "../../../lib/applications";
 import { useInvite } from "../../../lib/amb-invites";
 import {racePrep} from "../../../lib/race-prep";
-import {claimFriend} from "../../../lib/friends";
+import {claimFriend, inviteReport, readInvite} from "../../../lib/friends";
 import {teams} from "../../../lib/teams";
 import {athlete} from "../../../lib/athlete";
 import {batch,runReport,recordMetrics,readMetrics,firstStep} from "../../../lib/metric-store";
@@ -248,6 +248,35 @@ async function handle(b: any, headers: Headers) {
     await quota("homeCity:" + a.id, 20);
     return saveHome(a.id, homePlace.parse({ uf: b.uf, homeCity: b.homeCity }));
   }
+  // Abre um link de convite no app do navegador ou lembra o último aberto. Vale o mais recente.
+  if (action === "invited") {
+    if (a) return { invite: null };
+    const week = { ...cookie, maxAge: 7 * 86400 };
+    if (b.convite != null) {
+      const invite = await readInvite("ambassador", b.convite);
+      if (invite) {
+        if (jar.get("movva_ref")?.value !== invite.code) await community("ambVisit", { code: invite.code }, a, admin, quota);
+        jar.set("movva_ref", invite.code, week);
+        jar.delete("movva_friend");
+      }
+      return { invite: invite && { kind: invite.kind, name: invite.name } };
+    }
+    if (b.amigo != null) {
+      await quota("friendVisits", 10000);
+      const invite = await readInvite("friend", b.amigo);
+      if (invite) {
+        jar.set("movva_friend", invite.code, week);
+        jar.delete("movva_ref");
+      }
+      return { invite: invite && { kind: invite.kind, name: invite.name } };
+    }
+    const saved = (await readInvite("friend", jar.get("movva_friend")?.value)) ?? (await readInvite("ambassador", jar.get("movva_ref")?.value));
+    return { invite: saved && { kind: saved.kind, name: saved.name } };
+  }
+  if (action === "inviteReport") {
+    check(admin, "Entre no painel.");
+    return inviteReport();
+  }
   if (action === "cityReport") {
     check(admin, "Entre no painel.");
     return cityReport();
@@ -378,9 +407,11 @@ async function handle(b: any, headers: Headers) {
       if (action === "register" && b.referral != null) {
         check(b.referral === ref, "O convite mudou ou expirou. Reabra o link para confirmar a indicação.");
       }
-      await authenticate(action, b, token, quota, a ? session : undefined, b.referral === null ? undefined : ref);
+      // O convite de amigo aberto há até 7 dias neste navegador ainda vale.
+      await authenticate(action, { ...b, friend: b.friend ?? jar.get("movva_friend")?.value }, token, quota, a ? session : undefined, b.referral === null ? undefined : ref);
       if (place) await saveHome((await signedIn(token)).id, place);
       jar.delete("movva_ref");
+      jar.delete("movva_friend");
     }
     jar.set("athlete", token, { ...cookie, maxAge: lifetime });
     return {};
@@ -420,6 +451,7 @@ async function handle(b: any, headers: Headers) {
         const visit = await community("ambVisit", { code }, a, admin, quota);
         if (!("valid" in visit && visit.valid)) return null;
         jar.set("movva_ref", code, { ...cookie, maxAge: 7 * 86400 });
+        jar.delete("movva_friend");
       }
       const person = await one(sql`select m.code,a.name from ambassadors m join athletes a on a.id=m.athlete
         where m.code=${code} and m.active and m.published`);

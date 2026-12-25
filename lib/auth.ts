@@ -4,6 +4,7 @@ import { validPost } from "./creative";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { one, q } from "./db";
+import { ambassadorOf } from "./friends";
 import { check, genders, Notice, sports, today, passwordMin } from "./shared";
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -151,9 +152,10 @@ export async function authenticate(
       const encoded = await encode(raw.password);
       const legacy = existingSession ? digest(existingSession) : null;
       const prepAt=raw.prepAIv1===true?sql`now()`:sql`null`;
+      const friend = z.uuid().safeParse(raw.friend).data ?? null;
       const account = legacy
         ? sql`update athletes set name=${p.name},full_name=${p.full_name},email=${email},password_hash=${encoded},terms_version=${version},accepted_at=now(),prep_ai_v1_at=${prepAt},session_hash=null where session_hash=${legacy} and email is null returning id`
-        : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at,prep_ai_v1_at,founding_member_at,referred_by,invited_by) values(${p.name},${p.full_name},${email},${encoded},${version},now(),${prepAt},case when ${founderEnrollmentOpen()} then now() end,(select code from ambassadors where active and published and code::text=${referral??""}),(select id from athletes where friend_code=${z.uuid().safeParse(raw.friend).data??null} and email is not null)) returning id`;
+        : sql`insert into athletes(name,full_name,email,password_hash,terms_version,accepted_at,prep_ai_v1_at,founding_member_at,referred_by,invited_by) values(${p.name},${p.full_name},${email},${encoded},${version},now(),${prepAt},case when ${founderEnrollmentOpen()} then now() end,coalesce((select code from ambassadors where active and published and code::text=${referral??""}),(select ${ambassadorOf(sql`i.id`)} from athletes i where i.friend_code=${friend} and i.email is not null)),(select id from athletes where friend_code=${friend} and email is not null)) returning id`;
       check(
         await one(
           sql`with account as (${account}), attribution as (

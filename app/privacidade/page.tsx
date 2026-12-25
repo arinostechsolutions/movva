@@ -48,7 +48,7 @@ export default function Privacy() {
           equipe pode ler avaliações enviadas, inclusive antes de aprová-las.
         </li>
         <li>
-          <b>Agenda e comunidade.</b> Salvamos em sua conta os eventos escolhidos e os dados públicos da prova no momento em que você a salvou, para avisar sobre mudanças. Remover o favorito apaga esse registro. Os treinos consideram seus vínculos com equipes. O calendário exportado fica no dispositivo. Ao criar conta com um link de amigo, registramos a indicação para contar cadastros e conceder selos. Quem convidou vê só o total.
+          <b>Agenda e comunidade.</b> Salvamos em sua conta os eventos escolhidos e os dados públicos da prova no momento em que você a salvou, para avisar sobre mudanças. Remover o favorito apaga esse registro. Os treinos consideram seus vínculos com equipes. O calendário exportado fica no dispositivo. Ao criar conta com um link de amigo, registramos a indicação para contar cadastros e conceder selos. O link fica guardado por até sete dias em um cookie. Ao abrir o convite, você vê o apelido de quem convidou. Quem convidou vê só o total.
         </li>
         <li>
           <b>Equipes e comunidades.</b> Nome, instituição, história, fotos e agenda são públicos.
