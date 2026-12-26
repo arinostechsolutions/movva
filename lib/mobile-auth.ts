@@ -10,12 +10,13 @@ const providers = {
   apple: {
     issuer: ["https://appleid.apple.com"],
     keys: "https://appleid.apple.com/auth/keys",
-    audience: "br.com.movva.lab",
+    audience: ["br.com.movva.lab"],
   },
   google: {
     issuer: ["https://accounts.google.com","accounts.google.com"],
     keys: "https://www.googleapis.com/oauth2/v3/certs",
-    audience: "592923529348-adm1pg6414d2qlvo07v28cavlgiu9g5h.apps.googleusercontent.com",
+    // O do iPhone e o do servidor, usado pelo app Android.
+    audience: ["592923529348-adm1pg6414d2qlvo07v28cavlgiu9g5h.apps.googleusercontent.com", "592923529348-oi0sn6ncmnq09jmf0krekrd4k1e3qraq.apps.googleusercontent.com"],
   },
 };
 const provider = z.enum(["apple","google"]);
@@ -46,9 +47,10 @@ async function identity(p:Provider, token:string, nonce:string) {
     createPublicKey({format:"jwk",key:{kty:key.kty,n:key.n,e:key.e}}),Buffer.from(s,"base64url")), failed);
   const now = Math.floor(Date.now()/1000);
   const claims = z.object({
-    iss:z.string(),aud:z.literal(source.audience),sub:z.string().min(1).max(255),
+    iss:z.string(),aud:z.enum(source.audience as [string,...string[]]),sub:z.string().min(1).max(255),
     nonce:z.literal(nonce),exp:z.number().gt(now),iat:z.number().min(now-660).max(now+60),
-    azp:z.literal(source.audience).optional(),email:z.string().optional(),
+    // No Android, quem pede é o app e quem recebe é o servidor: os dois são do mesmo projeto.
+    azp:z.string().refine(x=>source.audience.includes(x)||p==="google"&&/^592923529348-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(x)).optional(),email:z.string().optional(),
     email_verified:z.union([z.boolean(),z.string()]).optional()
   }).parse(parse(b));
   check(source.issuer.includes(claims.iss),failed);
