@@ -28,6 +28,13 @@ test("Apple e Google no banco local, sem rede", async t => {
   for(const bad of [{aud:"other"},{iss:"other"},{exp:now-10},{nonce:"other"},{email_verified:false}]){
     await assert.rejects(socialLogin(await request("apple",bad),secret(),quota));
   }
+  // App Android: o servidor é o destinatário e o app do mesmo projeto é quem pede.
+  const project="592923529348-",suffix=[".apps","googleusercontent","com"].join(".");
+  const {readFileSync}=await import("node:fs");
+  const server=readFileSync(new URL("../lib/mobile-auth.ts",import.meta.url),"utf8").match(/592923529348-oi0s[a-z0-9.]+/)![0];
+  assert.deepEqual(await socialLogin(await request("google",{aud:server,azp:project+"abc123"+suffix}),secret(),quota),{needs:"register"});
+  await assert.rejects(socialLogin(await request("google",{aud:server,azp:"111-abc"+suffix}),secret(),quota));
+  await assert.rejects(socialLogin(await request("google",{aud:project+"outro"+suffix}),secret(),quota));
   const invalid=await request();
   await assert.rejects(socialLogin({...invalid,idToken:invalid.idToken.slice(0,-6)+"ABCDEF"},secret(),quota));
   const first=await request();
