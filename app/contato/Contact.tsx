@@ -22,6 +22,7 @@ export default function Contact({
       return;
     }
     const q = new URLSearchParams(location.search);
+    if (q.get("assunto") === "privacidade") choose(subjects.find((s) => s.startsWith("Privacidade")) || "");
     if (q.get("assunto") === "destaque") {
       choose(promoteSubject);
       const race = q.get("prova")?.slice(0, 200);
